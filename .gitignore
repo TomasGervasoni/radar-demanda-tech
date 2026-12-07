@@ -28,3 +28,6 @@ desktop.ini
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
+
+# Logs de la importación diaria
+data/logs/

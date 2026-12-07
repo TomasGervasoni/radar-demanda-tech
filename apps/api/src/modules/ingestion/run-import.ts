@@ -1,6 +1,7 @@
 import { createPool } from "../../db/pool.ts";
 import { importSource } from "./import-source.ts";
-import { countRecentRuns } from "./repository.ts";
+import { fetchUsdRates, toMonthlyUsd } from "./exchange-rates.ts";
+import { countRecentRuns, jobsPendingUsd, saveExchangeRates, setSalaryUsd } from "./repository.ts";
 import type { SourceAdapter } from "./source-adapter.ts";
 import { getOnBoardAdapter } from "./sources/getonboard.ts";
 import { himalayasAdapter } from "./sources/himalayas.ts";
@@ -28,6 +29,20 @@ try {
     } catch {
       failed.push(adapter.slug);
     }
+  }
+  // RN-14: cotizaciones del día y sueldos en USD mensual.
+  try {
+    const { date, rates } = await fetchUsdRates();
+    await saveExchangeRates(pool, date, rates);
+    const pending = await jobsPendingUsd(pool);
+    for (const job of pending) {
+      const usd = toMonthlyUsd(job, job.unitsPerUsd);
+      if (usd !== null) await setSalaryUsd(pool, job.id, usd);
+    }
+    console.log(`Cotizaciones: ${Object.keys(rates).length} monedas; ${pending.length} sueldos convertidos a USD mensual.`);
+  } catch (error) {
+    failed.push("cotizaciones");
+    console.log(`Cotizaciones: falló (${error instanceof Error ? error.message : String(error)}).`);
   }
 } finally {
   await pool.end();
