@@ -60,7 +60,11 @@ export async function upsertJob(db: pg.Pool, sourceId: number, job: JobInput): P
        salary_min = EXCLUDED.salary_min, salary_max = EXCLUDED.salary_max,
        currency = EXCLUDED.currency, salary_period = EXCLUDED.salary_period,
        published_at = EXCLUDED.published_at,
-       is_active = TRUE, last_seen_at = now(), updated_at = now()
+       is_active = TRUE, last_seen_at = now(), updated_at = now(),
+       -- si cambió el sueldo, se recalcula su valor en USD
+       salary_usd_monthly = CASE WHEN (job.salary_min, job.salary_max, job.currency, job.salary_period)
+         IS NOT DISTINCT FROM (EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.currency, EXCLUDED.salary_period)
+         THEN job.salary_usd_monthly ELSE NULL END
      RETURNING (xmax = 0) AS inserted`,
     [
       sourceId, job.externalId, job.title, job.description, job.originalUrl, job.company,
@@ -151,4 +155,52 @@ export async function countRecentRuns(db: pg.Pool, slug: SourceSlug): Promise<{ 
   );
   const row = result.rows[0];
   return { count: Number(row?.count ?? 0), limit: row?.limit ?? null };
+}
+
+/** Guarda las cotizaciones del día (una fila por moneda). */
+export async function saveExchangeRates(db: pg.Pool, date: Date, rates: Record<string, number>): Promise<void> {
+  const currencies = Object.keys(rates);
+  await db.query(
+    `INSERT INTO exchange_rate (currency, rate_date, units_per_usd)
+     SELECT c, $1::date, r FROM unnest($2::text[], $3::numeric[]) AS t(c, r)
+     ON CONFLICT (currency, rate_date) DO UPDATE SET units_per_usd = EXCLUDED.units_per_usd`,
+    [date, currencies, currencies.map((c) => rates[c])],
+  );
+}
+
+/**
+ * RN-14: completa salary_usd_monthly con la cotización más cercana a la fecha de publicación
+ * (la del mismo día o la anterior; si no hay, la más vieja disponible).
+ * Devuelve las filas a convertir para que la conversión la haga toMonthlyUsd, que está testeada.
+ */
+export async function jobsPendingUsd(db: pg.Pool): Promise<
+  Array<{ id: number; salaryMin: number | null; salaryMax: number | null; currency: string; salaryPeriod: "hour" | "month" | "year"; unitsPerUsd: number }>
+> {
+  const result = await db.query<{
+    id: number; salary_min: string | null; salary_max: string | null; currency: string;
+    salary_period: "hour" | "month" | "year"; units_per_usd: string;
+  }>(
+    `SELECT j.id, j.salary_min, j.salary_max, trim(j.currency) AS currency, j.salary_period, r.units_per_usd
+       FROM job j
+       CROSS JOIN LATERAL (
+         SELECT units_per_usd FROM exchange_rate er
+          WHERE er.currency = j.currency
+          ORDER BY (er.rate_date <= j.published_at::date) DESC, abs(er.rate_date - j.published_at::date)
+          LIMIT 1
+       ) r
+      WHERE j.salary_usd_monthly IS NULL AND j.currency IS NOT NULL AND j.salary_period IS NOT NULL
+        AND (j.salary_min IS NOT NULL OR j.salary_max IS NOT NULL)`,
+  );
+  return result.rows.map((r) => ({
+    id: r.id,
+    salaryMin: r.salary_min === null ? null : Number(r.salary_min),
+    salaryMax: r.salary_max === null ? null : Number(r.salary_max),
+    currency: r.currency,
+    salaryPeriod: r.salary_period,
+    unitsPerUsd: Number(r.units_per_usd),
+  }));
+}
+
+export async function setSalaryUsd(db: pg.Pool, jobId: number, usdMonthly: number): Promise<void> {
+  await db.query("UPDATE job SET salary_usd_monthly = $2 WHERE id = $1", [jobId, usdMonthly]);
 }
