@@ -2,25 +2,77 @@
 
 ## Qué es este proyecto
 
-Herramienta que mide **qué tecnologías está pidiendo el mercado laboral** y cómo
-evoluciona esa demanda en el tiempo. La idea es ingerir avisos de empleo de
-varias fuentes, normalizar los stacks mencionados y exponer series temporales
-por tecnología, seniority y ubicación.
+Plataforma **web + app móvil** que analiza con IA ofertas de trabajo en relación
+de dependencia y proyectos freelance para medir **qué lenguajes y tecnologías
+pide el mercado** y cómo evoluciona esa demanda en el tiempo.
 
-Es un proyecto de portfolio: la prioridad es que el pipeline sea legible y
-reproducible, por encima de la escala.
+El pipeline ingiere ofertas de varias fuentes, extrae y normaliza las
+tecnologías mencionadas con un LLM y expone series temporales por tecnología,
+seniority, modalidad (empleo / freelance) y ubicación.
 
-> ⚠️ **Supuestos a confirmar.** El alcance de arriba está inferido del nombre del
-> proyecto, no fue especificado. Si el radar apunta a otra cosa (tendencias de
-> repos de GitHub, encuestas tipo Stack Overflow, demanda interna de una
-> empresa), corregí esta sección antes de construir sobre ella.
+**Objetivo:** proyecto de portfolio para conseguir el primer empleo y clientes
+freelance. La prioridad es que el código sea legible, testeado y reproducible,
+por encima de la escala.
 
 ## Stack
 
-- **Runtime:** Node.js 24 (ESM nativo, `"type": "module"`)
-- **Lenguaje:** TypeScript 7 en modo estricto reforzado (ver `tsconfig.json`)
-- **Base de datos:** PostgreSQL en Docker (no instalado de forma nativa)
-- **LLM local:** Ollama con `qwen2.5-coder:7b` sobre Vulkan (AMD RX 5700 XT)
+TypeScript de punta a punta, salvo la clasificación en Python.
+
+| Capa | Tecnología |
+| --- | --- |
+| Web | Next.js + React (TypeScript) |
+| Móvil | React Native + Expo (TypeScript) |
+| Backend / API | Node.js 24 + TypeScript 7 (ESM nativo, `"type": "module"`) |
+| Clasificación | Python (extracción y normalización de tecnologías) |
+| Base de datos | PostgreSQL en Docker (nunca nativo) |
+| IA | Ollama local por defecto (`qwen2.5-coder:7b` sobre Vulkan, AMD RX 5700 XT) + Gemini como alternativa |
+| Deploy | Google Cloud Run |
+| Reportes | Power BI |
+
+**Proveedores de IA:** Ollama y Gemini se usan detrás de una **interfaz común de
+proveedor** (por ejemplo `LlmProvider`). El resto del código depende de la
+interfaz, nunca de un proveedor concreto; cambiar de uno a otro es configuración.
+
+## Funcionalidades
+
+**Web (Next.js)**
+- Dashboard de demanda: ranking de tecnologías y su evolución en el tiempo.
+- Filtros por seniority, modalidad (empleo / freelance), ubicación y período.
+- Detalle por tecnología: tendencia, tecnologías que suelen pedirse juntas y
+  ofertas de ejemplo.
+- Comparador entre tecnologías.
+
+**Móvil (React Native + Expo)**
+- Consulta rápida del ranking y las tendencias desde la misma API.
+- Seguimiento de tecnologías favoritas.
+
+**Backend**
+- API que sirve los datos a la web y a la app.
+- Ingesta de ofertas y clasificación con IA (Python + proveedor de LLM).
+- Exportación de datos para los reportes de Power BI.
+
+## Reglas del proyecto
+
+- **Idioma:** todo en español (docs, commits, comentarios). El `README` va
+  también en inglés. Identificadores de código en inglés.
+- **Todo gratis:** solo herramientas, servicios y capas gratuitas. Nada que
+  requiera pagar.
+- **Orden de construcción:** primero el MVP de web + API; la app móvil viene
+  después.
+- **Explicar los conceptos:** al introducir una herramienta, patrón o decisión
+  nueva, explicar brevemente qué es y por qué se usa (es un proyecto para
+  aprender).
+- **Calidad:** tests, validación de datos de entrada y CI desde el principio.
+- **Scraping responsable:** antes de scrapear una fuente, revisar sus Términos
+  de Servicio y su `robots.txt`. Si no lo permiten, no se scrapea; se busca una
+  API oficial u otra fuente.
+
+## Ahorro de tokens
+
+- El código repetitivo (boilerplate, tipos, tests sencillos, CRUD) se genera
+  con **Continue + Ollama** en local, no con Claude.
+- Validar los cambios con `npm run typecheck` y los tests en vez de releer
+  archivos enteros para comprobarlos.
 
 ## Comandos
 
