@@ -139,3 +139,30 @@ Todo vive en `apps/api/src/modules/ingestion/` (el **módulo de Ingesta**):
 ```powershell
 npm run import
 ```
+
+---
+
+## Etapa 1 · Paso 5: API mínima con Fastify
+
+- `apps/api/src/app.ts`: arma el servidor con dos rutas. `GET /health` dice si
+  la API está viva; `GET /jobs?limit=20&offset=0` lista las ofertas vigentes,
+  cada una con su fuente y enlace original (RN-18). Los parámetros se validan
+  con Zod y, si están mal, responde 400 con un mensaje claro.
+- `apps/api/src/index.ts`: conecta la app con la base real y la pone a escuchar.
+- `listJobs` en `modules/ingestion/repository.ts`: la consulta SQL, paginada.
+- `apps/api/src/app.test.ts`: tests de las rutas sin base de datos.
+
+**Conceptos**
+
+- **Inyección de dependencias.** `buildApp` no crea la conexión a la base:
+  recibe una función `listJobs`. En producción se le pasa la real; en los tests,
+  una falsa que devuelve datos fijos. Así los tests son rápidos y no necesitan
+  Docker.
+- **Paginación** (`limit` y `offset`): nunca se devuelven miles de filas de
+  una; se piden de a páginas.
+
+```powershell
+npm run dev -w @radar/api
+```
+
+y abrir <http://localhost:3000/jobs?limit=5>.

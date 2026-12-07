@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { JobListItemSchema } from "@radar/shared";
+import type { JobListItem } from "@radar/shared";
+import { buildApp } from "./app.ts";
+
+const sampleJob: JobListItem = {
+  id: 1,
+  title: "Backend Developer",
+  company: "Acme",
+  source: { slug: "getonboard", name: "Get on Board" },
+  originalUrl: "https://www.getonbrd.com/jobs/backend-dev-acme",
+  countries: ["Remote"],
+  workMode: "remote",
+  jobType: "employment",
+  seniority: "junior",
+  salaryMin: 2000,
+  salaryMax: 2500,
+  currency: "USD",
+  salaryPeriod: "month",
+  publishedAt: "2026-12-01T00:00:00.000Z",
+};
+
+function appWithJobs(jobs: JobListItem[]) {
+  const calls: Array<{ limit: number; offset: number }> = [];
+  const app = buildApp({
+    listJobs: async (params) => {
+      calls.push(params);
+      return { total: jobs.length, items: jobs };
+    },
+  });
+  return { app, calls };
+}
+
+describe("API", () => {
+  it("GET /health responde ok", async () => {
+    const { app } = appWithJobs([]);
+    const response = await app.inject({ method: "GET", url: "/health" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ status: "ok" });
+  });
+
+  it("GET /jobs devuelve ofertas con fuente y enlace original (RN-18)", async () => {
+    const { app, calls } = appWithJobs([sampleJob]);
+    const response = await app.inject({ method: "GET", url: "/jobs" });
+    expect(response.statusCode).toBe(200);
+    const body = response.json<{ total: number; items: unknown[] }>();
+    expect(body.total).toBe(1);
+    expect(JobListItemSchema.safeParse(body.items[0]).success).toBe(true);
+    expect(calls[0]).toEqual({ limit: 20, offset: 0 });
+  });
+
+  it("GET /jobs rechaza un limit fuera de rango con un mensaje claro", async () => {
+    const { app } = appWithJobs([]);
+    const response = await app.inject({ method: "GET", url: "/jobs?limit=500" });
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ error: string }>().error).toBe("Parámetros inválidos");
+  });
+});
