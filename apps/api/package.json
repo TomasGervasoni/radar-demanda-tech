@@ -10,7 +10,8 @@
     "dev": "node --watch src/index.ts",
     "start": "node dist/index.js",
     "test": "vitest run --passWithNoTests",
-    "db:migrate": "node --env-file=../../.env src/db/migrate.ts"
+    "db:migrate": "node --env-file=../../.env src/db/migrate.ts",
+    "import": "node --env-file=../../.env src/modules/ingestion/run-import.ts"
   },
   "dependencies": {
     "@radar/shared": "^0.1.0",
