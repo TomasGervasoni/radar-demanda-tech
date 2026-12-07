@@ -1,4 +1,5 @@
 import { createPool } from "../../db/pool.ts";
+import { refreshAnalytics } from "../analytics/repository.ts";
 import { classifyJob } from "./client.ts";
 import { countPending, markNeedsReview, pendingJobs, saveClassification } from "./repository.ts";
 
@@ -28,9 +29,12 @@ try {
       }
       const n = done + failed;
       const secondsLeft = ((Date.now() - started) / 1000 / n) * (total - n);
+      // Cada 25 ofertas se actualiza el panel, así los datos aparecen mientras se clasifica.
+      if (n % 25 === 0) await refreshAnalytics(pool);
       console.log(`  ${n} de ${total} (${failed} para revisión) · faltan ~${Math.round(secondsLeft / 60)} min`);
     }
   }
+  await refreshAnalytics(pool);
   console.log(`Listo: ${done} clasificadas, ${failed} para revisión.`);
 } finally {
   await pool.end();

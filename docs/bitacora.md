@@ -245,3 +245,26 @@ npm run classify         # en otra
 veces?* Porque un LLM puede devolver cualquier cosa. Python la valida al
 recibirla y Node la vuelve a validar con el esquema compartido antes de tocar
 la base: si alguien cambia un lado, el otro igual protege los datos.
+
+---
+
+## Etapa 4: analítica y API pública
+
+- `db/migrations/0005_analitica.sql`: dos **vistas materializadas**.
+  `mv_job_competency` tiene una fila por (oferta, competencia aprobada) y
+  `mv_classified_job` una por oferta clasificada. Son tablas de resultados que
+  PostgreSQL recalcula (`REFRESH ... CONCURRENTLY`, sin bloquear lecturas)
+  después de importar y cada 25 ofertas clasificadas. Power BI se conecta a
+  estas mismas vistas.
+- `packages/shared/src/analytics.ts`: umbrales (`THRESHOLDS`: 50%, 5%, 30
+  ofertas, 90 días) y esquemas de las respuestas.
+- `apps/api/src/modules/analytics/`: `buildFilters` arma el `WHERE`
+  parametrizado (tests de Ollama, corregidos); `repository.ts` calcula el
+  Perfil comodín, el ranking con sueldo promedio en USD y la tendencia mensual.
+- Rutas nuevas: `GET /stats/wildcard-profile`, `/stats/ranking`,
+  `/stats/trend/:competencyId` y `/stats/status` (fuentes y fecha de la última
+  importación, para mostrar siempre de dónde salen los datos).
+
+**Simplificación a defender:** si una oferta pide "React o Vue", cuenta para
+las dos en el Perfil comodín. Es una aproximación consciente; el cálculo exacto
+por grupos de alternativas queda para la etapa de recomendación.

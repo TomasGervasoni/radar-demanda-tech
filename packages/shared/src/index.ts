@@ -2,3 +2,4 @@
 // importar desde la API, la web o la app con `from "@radar/shared"`.
 export * from "./job.ts";
 export * from "./classification.ts";
+export * from "./analytics.ts";

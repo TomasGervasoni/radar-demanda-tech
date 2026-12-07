@@ -1,0 +1,125 @@
+import type pg from "pg";
+import { THRESHOLDS } from "@radar/shared";
+import type { CompetencyType, DataStatus, Ranking, SourceSlug, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
+import { buildFilters, isInsufficient } from "./filters.ts";
+
+/** Módulo de Analítica: solo lee las vistas materializadas. */
+
+interface CountRow {
+  competency_id: number;
+  competency_name: string;
+  competency_type: CompetencyType;
+  jobs: string;
+  required_jobs: string;
+  avg_salary: string | null;
+  salary_sample: string;
+}
+
+async function sampleSize(db: pg.Pool, where: string, params: unknown[]): Promise<number> {
+  const result = await db.query<{ n: string }>(`SELECT count(*) AS n FROM mv_classified_job WHERE ${where}`, params);
+  return Number(result.rows[0]?.n ?? 0);
+}
+
+async function competencyCounts(db: pg.Pool, where: string, params: unknown[]): Promise<CountRow[]> {
+  const result = await db.query<CountRow>(
+    `SELECT competency_id, competency_name, competency_type,
+            count(*) AS jobs,
+            count(*) FILTER (WHERE is_required) AS required_jobs,
+            avg(salary_usd_monthly) AS avg_salary,
+            count(salary_usd_monthly) AS salary_sample
+       FROM mv_job_competency WHERE ${where}
+      GROUP BY competency_id, competency_name, competency_type`,
+    params,
+  );
+  return result.rows;
+}
+
+const ref = (r: CountRow) => ({ id: r.competency_id, name: r.competency_name, type: r.competency_type });
+
+/** RN-19: competencias indispensables en más del 50% de las ofertas del período. */
+export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise<WildcardProfile> {
+  const { where, params } = buildFilters(filter);
+  const total = await sampleSize(db, where, params);
+  const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
+  const rows = insufficientData ? [] : await competencyCounts(db, where, params);
+  const items = rows
+    .map((r) => ({ competency: ref(r), jobs: Number(r.required_jobs), share: Number(r.required_jobs) / total }))
+    .filter((i) => i.share > THRESHOLDS.wildcard)
+    .sort((a, b) => b.share - a.share);
+  return { sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items };
+}
+
+/** RF-07 y RF-09: las competencias más pedidas, con su sueldo promedio en USD. */
+export async function ranking(db: pg.Pool, filter: StatsFilter, limit: number): Promise<Ranking> {
+  const { where, params } = buildFilters(filter);
+  const total = await sampleSize(db, where, params);
+  const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
+  const rows = insufficientData ? [] : await competencyCounts(db, where, params);
+  const items = rows
+    .map((r) => ({
+      competency: ref(r),
+      jobs: Number(r.jobs),
+      share: Number(r.jobs) / total,
+      requiredJobs: Number(r.required_jobs),
+      avgSalaryUsd: r.avg_salary === null ? null : Math.round(Number(r.avg_salary)),
+      salarySample: Number(r.salary_sample),
+    }))
+    .sort((a, b) => b.jobs - a.jobs)
+    .slice(0, limit);
+  return { sampleSize: total, insufficientData, days: filter.days, items };
+}
+
+/** RF-09: cuántas ofertas por mes piden la competencia, sobre el total del mes. */
+export async function trend(db: pg.Pool, competencyId: number, filter: StatsFilter): Promise<Trend | null> {
+  const competency = await db.query<{ id: number; name: string; type: CompetencyType }>(
+    "SELECT id, name, type FROM competency WHERE id = $1 AND is_approved",
+    [competencyId],
+  );
+  const c = competency.rows[0];
+  if (c === undefined) return null;
+  const { where, params } = buildFilters(filter, 2);
+  const result = await db.query<{ month: string; jobs: string; total_jobs: string }>(
+    `SELECT to_char(date_trunc('month', published_at), 'YYYY-MM') AS month,
+            count(*) FILTER (WHERE EXISTS (
+              SELECT 1 FROM mv_job_competency m WHERE m.job_id = j.job_id AND m.competency_id = $1)) AS jobs,
+            count(*) AS total_jobs
+       FROM mv_classified_job j WHERE ${where}
+      GROUP BY 1 ORDER BY 1`,
+    [competencyId, ...params],
+  );
+  return {
+    competency: c,
+    points: result.rows.map((r) => ({
+      month: r.month,
+      jobs: Number(r.jobs),
+      totalJobs: Number(r.total_jobs),
+      share: Number(r.total_jobs) === 0 ? 0 : Number(r.jobs) / Number(r.total_jobs),
+    })),
+  };
+}
+
+export async function dataStatus(db: pg.Pool): Promise<DataStatus> {
+  const [counts, sources] = await Promise.all([
+    db.query<{ classified: string; pending: string }>(
+      `SELECT count(*) FILTER (WHERE classification_status = 'classified') AS classified,
+              count(*) FILTER (WHERE classification_status = 'pending') AS pending
+         FROM job WHERE is_active`,
+    ),
+    db.query<{ slug: SourceSlug; name: string; last: Date | null }>(
+      `SELECT s.slug, s.name, max(r.finished_at) FILTER (WHERE r.status = 'succeeded') AS last
+         FROM source s LEFT JOIN import_run r ON r.source_id = s.id
+        WHERE s.is_active GROUP BY s.id ORDER BY s.id`,
+    ),
+  ]);
+  return {
+    classifiedJobs: Number(counts.rows[0]?.classified ?? 0),
+    pendingJobs: Number(counts.rows[0]?.pending ?? 0),
+    sources: sources.rows.map((s) => ({ slug: s.slug, name: s.name, lastImportAt: s.last?.toISOString() ?? null })),
+  };
+}
+
+/** Recalcula las vistas sin bloquear las lecturas del panel. */
+export async function refreshAnalytics(db: pg.Pool): Promise<void> {
+  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_job_competency");
+  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_classified_job");
+}

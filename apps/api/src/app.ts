@@ -1,12 +1,26 @@
 import Fastify from "fastify";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import type { JobListItem } from "@radar/shared";
+import { StatsFilterSchema } from "@radar/shared";
+import type { DataStatus, JobListItem, Ranking, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
 import type { ListJobsParams } from "./modules/ingestion/repository.ts";
 
 /** Lo que la API necesita de afuera. Se inyecta para poder testear sin base de datos. */
 export interface AppDeps {
   listJobs: (params: ListJobsParams) => Promise<{ total: number; items: JobListItem[] }>;
+  wildcardProfile: (filter: StatsFilter) => Promise<WildcardProfile>;
+  ranking: (filter: StatsFilter, limit: number) => Promise<Ranking>;
+  trend: (competencyId: number, filter: StatsFilter) => Promise<Trend | null>;
+  dataStatus: () => Promise<DataStatus>;
+}
+
+const RankingQuerySchema = StatsFilterSchema.extend({
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});
+
+/** Respuesta 400 con mensajes claros (heurística 9: ayudar a reconocer el error). */
+function invalid(issues: z.core.$ZodIssue[]) {
+  return { error: "Parámetros inválidos", details: issues.map((i) => `${i.path.join(".")}: ${i.message}`) };
 }
 
 const ListJobsQuerySchema = z.object({
@@ -22,14 +36,37 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.get("/jobs", async (request, reply) => {
     const query = ListJobsQuerySchema.safeParse(request.query);
     if (!query.success) {
-      return reply.status(400).send({
-        error: "Parámetros inválidos",
-        details: query.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`),
-      });
+      return reply.status(400).send(invalid(query.error.issues));
     }
     const { total, items } = await deps.listJobs(query.data);
     return { total, limit: query.data.limit, offset: query.data.offset, items };
   });
+
+  // Panel público (módulo de Analítica).
+  app.get("/stats/wildcard-profile", async (request, reply) => {
+    const query = StatsFilterSchema.safeParse(request.query);
+    if (!query.success) return reply.status(400).send(invalid(query.error.issues));
+    return deps.wildcardProfile(query.data);
+  });
+
+  app.get("/stats/ranking", async (request, reply) => {
+    const query = RankingQuerySchema.safeParse(request.query);
+    if (!query.success) return reply.status(400).send(invalid(query.error.issues));
+    const { limit, ...filter } = query.data;
+    return deps.ranking(filter, limit);
+  });
+
+  app.get("/stats/trend/:competencyId", async (request, reply) => {
+    const params = z.object({ competencyId: z.coerce.number().int().positive() }).safeParse(request.params);
+    const query = StatsFilterSchema.safeParse(request.query);
+    if (!params.success) return reply.status(400).send(invalid(params.error.issues));
+    if (!query.success) return reply.status(400).send(invalid(query.error.issues));
+    const result = await deps.trend(params.data.competencyId, query.data);
+    if (result === null) return reply.status(404).send({ error: "No existe esa competencia" });
+    return result;
+  });
+
+  app.get("/stats/status", async () => deps.dataStatus());
 
   return app;
 }

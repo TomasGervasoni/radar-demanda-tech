@@ -27,6 +27,10 @@ function appWithJobs(jobs: JobListItem[]) {
       calls.push(params);
       return { total: jobs.length, items: jobs };
     },
+    wildcardProfile: async (filter) => ({ sampleSize: 40, insufficientData: false, days: filter.days, threshold: 0.5, items: [] }),
+    ranking: async (filter) => ({ sampleSize: 10, insufficientData: true, days: filter.days, items: [] }),
+    trend: async () => null,
+    dataStatus: async () => ({ classifiedJobs: 0, pendingJobs: 0, sources: [] }),
   });
   return { app, calls };
 }
@@ -54,5 +58,24 @@ describe("API", () => {
     const response = await app.inject({ method: "GET", url: "/jobs?limit=500" });
     expect(response.statusCode).toBe(400);
     expect(response.json<{ error: string }>().error).toBe("Parámetros inválidos");
+  });
+
+  it("GET /stats/wildcard-profile usa 90 días por defecto (RN-19)", async () => {
+    const { app } = appWithJobs([]);
+    const response = await app.inject({ method: "GET", url: "/stats/wildcard-profile?profile=backend" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json<{ days: number }>().days).toBe(90);
+  });
+
+  it("GET /stats/ranking rechaza un perfil que no existe", async () => {
+    const { app } = appWithJobs([]);
+    const response = await app.inject({ method: "GET", url: "/stats/ranking?profile=chef" });
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("GET /stats/trend responde 404 si la competencia no existe", async () => {
+    const { app } = appWithJobs([]);
+    const response = await app.inject({ method: "GET", url: "/stats/trend/999" });
+    expect(response.statusCode).toBe(404);
   });
 });
