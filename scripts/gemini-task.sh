@@ -5,4 +5,6 @@
 # Uso: bash scripts/gemini-task.sh ruta/a/tarea.txt
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export GEMINI_CLI_TRUST_WORKSPACE=true # es nuestro propio repo
+set -a; [ -f .env ] && . ./.env; set +a # toma GEMINI_API_KEY
 gemini --approval-mode auto_edit -p "$(cat "$1")" < /dev/null
