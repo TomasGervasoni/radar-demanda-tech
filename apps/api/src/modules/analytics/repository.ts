@@ -42,11 +42,11 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const total = await sampleSize(db, where, params);
   const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
   const rows = insufficientData ? [] : await competencyCounts(db, where, params);
-  const items = rows
+  const all = rows
     .map((r) => ({ competency: ref(r), jobs: Number(r.required_jobs), share: Number(r.required_jobs) / total }))
-    .filter((i) => i.share > THRESHOLDS.wildcard)
     .sort((a, b) => b.share - a.share);
-  return { sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items };
+  const items = all.filter((i) => i.share > THRESHOLDS.wildcard);
+  return { sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12) };
 }
 
 /** RF-07 y RF-09: las competencias más pedidas, con su sueldo promedio en USD. */

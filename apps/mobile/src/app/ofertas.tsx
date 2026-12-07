@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { FeedSchema, type FeedItem, type TrackingStatus } from "@radar/shared";
+import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useConnection } from "@/lib/connection";
 import { useSession } from "@/lib/session";
@@ -55,7 +56,7 @@ export default function OffersScreen() {
           <Text style={common.title} accessibilityRole="header">Ofertas para vos</Text>
           {data !== null && <Text style={common.muted}>{data.compatible} compatibles · {data.almost} casi compatibles{feed.savedAt !== null ? ` · ${formatDate(feed.savedAt)}` : ""}</Text>}
           {data === null && feed.loading && <><View style={common.skeleton} /><View style={common.skeleton} /></>}
-          {feed.error !== null && <Text style={common.error} accessibilityRole="alert">{feed.error}</Text>}
+          {feed.error !== null && <ErrorBox message={feed.error} detail={feed.errorDetail} />}
           {notice !== null && <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text>}
           {data !== null && !data.hasCompetencies && <Text style={common.muted}>Cargá tus competencias en la web para ver ofertas compatibles.</Text>}
         </View>

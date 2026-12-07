@@ -19,7 +19,8 @@
     "import": "npm run import -w @radar/api",
     "classify": "npm run classify -w @radar/api --",
     "classifier:dev": "cd services/classifier && .venv\\Scripts\\python -m uvicorn app.main:app --port 8000",
-    "make-admin": "npm run make-admin -w @radar/api --"
+    "make-admin": "npm run make-admin -w @radar/api --",
+    "estado": "npm run estado -w @radar/api --silent"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

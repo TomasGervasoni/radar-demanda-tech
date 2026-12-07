@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "./api.ts";
+import { describeError } from "../components/ErrorBox.tsx";
 import { readCache, saveCache } from "./offline.ts";
 
 /**
@@ -12,18 +13,22 @@ export function useCachedFetch<T>(path: string | null, schema: { parse(data: unk
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(path !== null);
   const [error, setError] = useState<string | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (path === null) return;
     setLoading(true);
     setError(null);
+    setErrorDetail(null);
     try {
       const fresh = await apiFetch(path, schema);
       setData(fresh);
       setSavedAt(new Date().toISOString());
       await saveCache(AsyncStorage, path, fresh);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No pudimos actualizar los datos.");
+      const described = describeError(err);
+      setError(described.message);
+      setErrorDetail(described.detail);
     } finally {
       setLoading(false);
     }
@@ -44,7 +49,7 @@ export function useCachedFetch<T>(path: string | null, schema: { parse(data: unk
     })();
   }, [path, schema, reload]);
 
-  return { data, setData, savedAt, loading, error, reload };
+  return { data, setData, savedAt, loading, error, errorDetail, reload };
 }
 
 export const formatDate = (iso: string) =>

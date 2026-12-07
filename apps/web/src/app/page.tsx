@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { THRESHOLDS } from "@radar/shared";
+import { THRESHOLDS, type WildcardProfile } from "@radar/shared";
 import { CompetencyGroups } from "@/components/CompetencyGroups";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
 import { FilterForm } from "@/components/FilterForm";
@@ -24,6 +24,10 @@ export default function HomePage(props: PageProps<"/">) {
             Una IA lee cada oferta y marca qué pide como indispensable o deseable. Entra al Perfil comodín toda
             competencia indispensable en más del {THRESHOLDS.wildcard * 100}% de las ofertas del filtro. Con menos de{" "}
             {THRESHOLDS.minSample} ofertas no mostramos porcentajes para no engañar.
+          </p>
+          <p className="mt-1">
+            Es un <strong>porcentaje de ofertas</strong>, no un promedio: competencia ÷ ofertas clasificadas. Si de 100
+            ofertas 26 piden Inglés como indispensable, Inglés vale 26%. Solo cuentan las ofertas que la IA ya clasificó.
           </p>
         </details>
       </div>
@@ -51,6 +55,19 @@ async function StatusSection() {
   }
 }
 
+function TopNotice({ profile }: { profile: WildcardProfile }) {
+  const first = profile.topItems[0];
+  if (first === undefined) return null;
+  return (
+    <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      Ninguna competencia llega al {profile.threshold * 100}% de las {profile.sampleSize} ofertas, así que todavía no hay
+      un Perfil comodín. Mostramos las más pedidas: por ejemplo, {first.competency.name} es requisito indispensable en{" "}
+      {first.jobs} de {profile.sampleSize} ofertas ({Math.round(first.share * 100)}%). Con más ofertas clasificadas y
+      un perfil elegido (arriba) los porcentajes se concentran.
+    </p>
+  );
+}
+
 async function Filters({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const filter = parseFilters(await searchParams);
   return <FilterForm profiles={PROFILE_OPTIONS} current={filter} />;
@@ -74,7 +91,14 @@ async function WildcardSection({ searchParams }: Pick<PageProps<"/">, "searchPar
         <h2 id="perfil-titulo" className="text-sm text-gray-700">
           {scope} · {profile.sampleSize} ofertas
         </h2>
-        <CompetencyGroups items={profile.items} />
+        {profile.items.length > 0 ? (
+          <CompetencyGroups items={profile.items} />
+        ) : (
+          <>
+            <TopNotice profile={profile} />
+            <CompetencyGroups items={profile.topItems} />
+          </>
+        )}
       </section>
     );
   } catch (error) {
