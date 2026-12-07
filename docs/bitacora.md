@@ -192,3 +192,56 @@ npm run import -- hn
 
 
 **Pendiente para decidir:** la API de cotizaciones a USD (Himalayas trae sueldos anuales y en otras monedas) y la programación diaria automática (Programador de tareas de Windows).
+
+---
+
+## Etapa 2 (cierre): sueldos en USD e importación diaria
+
+- `db/migrations/0002_cotizaciones.sql`: tabla `exchange_rate` y columna
+  `job.salary_usd_monthly` (RN-14).
+- `modules/ingestion/exchange-rates.ts` (borrador de Ollama): baja las
+  cotizaciones del día de open.er-api.com (gratis, con atribución, sin
+  redistribuir) y `toMonthlyUsd` pasa cualquier sueldo a USD por mes: anual /12,
+  por hora ×160, promedio entre mínimo y máximo.
+- `scripts/import-diario.ps1` + tarea "Radar de demanda tech - importacion
+  diaria" en el Programador de tareas de Windows (6:00). Si la PC estaba
+  apagada, corre al encenderla. Deja un log en `data/logs/`.
+
+## Etapa 3: clasificación con IA
+
+- `packages/shared/src/classification.ts`: el **contrato** entre Python y Node
+  (perfil, seniority, modalidad, países y requisitos con alternativas).
+- `services/classifier/` (Python + FastAPI, borrador de Ollama muy corregido):
+  - `providers.py`: interfaz común `ClassifierProvider` con `OllamaProvider`
+    (por defecto, en tu GPU) y `GeminiProvider` (respaldo, solo si hay
+    `GEMINI_API_KEY`). `FallbackClassifier` reintenta una vez y pasa al
+    siguiente (RF-04, RF-05).
+  - Ollama usa **salida estructurada**: se le pasa el esquema JSON y el modelo
+    está obligado a respetarlo; igual se valida con Pydantic.
+  - `tests/`: 7 tests con proveedores falsos (sin IA real).
+- `db/migrations/0003_clasificacion.sql`: `profile`, `competency`,
+  `competency_alias`, `requirement`, `requirement_option`.
+- `db/migrations/0004_catalogo_inicial.sql`: 118 competencias aprobadas con sus
+  alias (Ollama generó el borrador; se cortó en un bucle y se limpió con un
+  script).
+- `apps/api/src/modules/catalog/`: `resolveCompetency` lleva "ReactJS" a React;
+  lo desconocido entra **sin aprobar** (RN-03).
+- `apps/api/src/modules/classification/`: `npm run classify` manda cada oferta
+  pendiente al clasificador, vuelve a validar con Zod y guarda todo en **una
+  transacción**. Lo que falla queda "para revisión" (HU-02). Los datos de la
+  fuente ganan: la IA solo completa lo que falta.
+
+**Ajuste de calidad:** la primera prueba tardaba 57 s por oferta y anotaba
+tareas del puesto como "tecnologías". Recortando el texto y precisando el
+prompt bajó a ~23 s y los requisitos salen limpios (Go, gRPC, Docker, Inglés,
+"3+ años de experiencia"; los deseables como `nice_to_have`).
+
+```powershell
+npm run classifier:dev   # en una terminal
+npm run classify         # en otra
+```
+
+**Pregunta de entrevista:** *¿Por qué validar la respuesta de la IA dos
+veces?* Porque un LLM puede devolver cualquier cosa. Python la valida al
+recibirla y Node la vuelve a validar con el esquema compartido antes de tocar
+la base: si alguien cambia un lado, el otro igual protege los datos.

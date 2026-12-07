@@ -1,3 +1,4 @@
 // Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 // importar desde la API, la web o la app con `from "@radar/shared"`.
 export * from "./job.ts";
+export * from "./classification.ts";

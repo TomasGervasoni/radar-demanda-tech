@@ -31,3 +31,8 @@ desktop.ini
 
 # Logs de la importación diaria
 data/logs/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
