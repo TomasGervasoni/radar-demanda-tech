@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { colors, common } from "@/components/theme";
+import { useAlerts } from "@/lib/alerts";
+import { useSession } from "@/lib/session";
+
+// Borrador de Ollama corregido: tragaba todos los errores (catch vacío con any), los textos del
+// botón estaban invertidos y faltaban las pestañas, la validación y el estado de "cerrando".
+type Mode = "login" | "register";
+const LABELS: Record<Mode, { tab: string; pending: string }> = {
+  login: { tab: "Ingresar", pending: "Ingresando…" },
+  register: { tab: "Crear cuenta", pending: "Creando cuenta…" },
+};
+
+export default function AccountScreen() {
+  const { user, loading } = useSession();
+  if (loading) {
+    return <View style={[common.screen, styles.center]}><ActivityIndicator color={colors.primary} accessibilityLabel="Cargando sesión" /></View>;
+  }
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={common.screen}>
+      <ScrollView contentContainerStyle={common.content} keyboardShouldPersistTaps="handled">
+        {user === null ? <AuthForm /> : <SessionPanel email={user.email} />}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+function AuthForm() {
+  const { login, register } = useSession();
+  const [mode, setMode] = useState<Mode>("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async () => {
+    if (password.length < 8) {
+      setError("La contraseña tiene que tener al menos 8 caracteres.");
+      return;
+    }
+    setPending(true);
+    setError(null);
+    try {
+      await (mode === "login" ? login : register)(email.trim(), password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Algo salió mal. Probá de nuevo.");
+      setPending(false);
+    }
+  };
+
+  return (
+    <>
+      <Text style={common.title} accessibilityRole="header">Tu cuenta</Text>
+      <View style={styles.tabs} accessibilityRole="tablist">
+        {(Object.keys(LABELS) as Mode[]).map((m) => (
+          <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}
+            onPress={() => { setMode(m); setError(null); }} style={[styles.tab, mode === m && styles.tabActive]}>
+            <Text style={[styles.tabText, mode === m && styles.tabTextActive]}>{LABELS[m].tab}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.label} nativeID="email-label">Email</Text>
+      <TextInput accessibilityLabelledBy="email-label" value={email} onChangeText={setEmail} keyboardType="email-address"
+        autoCapitalize="none" autoComplete="email" textContentType="emailAddress" style={styles.input} />
+      <Text style={styles.label} nativeID="password-label">Contraseña</Text>
+      <TextInput accessibilityLabelledBy="password-label" value={password} onChangeText={setPassword} secureTextEntry
+        autoComplete={mode === "login" ? "current-password" : "new-password"} style={styles.input} onSubmitEditing={() => void submit()} />
+      {mode === "register" && <Text style={common.muted}>Mínimo 8 caracteres.</Text>}
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: pending, busy: pending }} disabled={pending}
+        onPress={() => void submit()} style={[styles.button, pending && styles.disabled]}>
+        {pending && <ActivityIndicator size="small" color="#ffffff" />}
+        <Text style={styles.buttonText}>{pending ? LABELS[mode].pending : LABELS[mode].tab}</Text>
+      </Pressable>
+      {error !== null && <Text style={common.error} accessibilityRole="alert">{error}</Text>}
+    </>
+  );
+}
+
+function SessionPanel({ email }: { email: string }) {
+  const { logout } = useSession();
+  const alerts = useAlerts();
+  const [leaving, setLeaving] = useState(false);
+  const alertLabel = alerts.busy ? (alerts.enabled ? "Desactivando…" : "Activando…") : alerts.enabled ? "Activados" : "Desactivados";
+
+  return (
+    <>
+      <Text style={common.title} accessibilityRole="header">Tu cuenta</Text>
+      <Text style={styles.label}>Sesión iniciada como {email}</Text>
+      <View style={common.card}>
+        <Text style={styles.cardTitle}>Avisos de ofertas compatibles</Text>
+        <Text style={common.muted}>Te avisamos cuando aparece una oferta que cumplís al 100%. El teléfono revisa cada tanto, aunque la app esté cerrada.</Text>
+        <Pressable accessibilityRole="switch" accessibilityState={{ checked: alerts.enabled, busy: alerts.busy }} disabled={alerts.busy}
+          onPress={() => void alerts.toggle()} style={[styles.switch, alerts.enabled && styles.switchOn]}>
+          {alerts.busy && <ActivityIndicator size="small" color={alerts.enabled ? "#ffffff" : colors.primary} />}
+          <Text style={[styles.switchText, alerts.enabled && styles.switchTextOn]}>{alertLabel}</Text>
+        </Pressable>
+        {alerts.error !== null && <Text style={common.error} accessibilityRole="alert">{alerts.error}</Text>}
+      </View>
+      <Text style={common.muted}>Para cargar tus competencias usá la web.</Text>
+      <Pressable accessibilityRole="button" disabled={leaving} accessibilityState={{ busy: leaving }}
+        onPress={() => { setLeaving(true); void logout(); }} style={[styles.secondary, leaving && styles.disabled]}>
+        <Text style={styles.secondaryText}>{leaving ? "Cerrando…" : "Cerrar sesión"}</Text>
+      </Pressable>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { alignItems: "center", justifyContent: "center" },
+  tabs: { flexDirection: "row", gap: 8 },
+  tab: { flex: 1, paddingVertical: 10, borderRadius: 20, backgroundColor: colors.border, alignItems: "center" },
+  tabActive: { backgroundColor: colors.primary },
+  tabText: { color: colors.text, fontWeight: "500" },
+  tabTextActive: { color: "#ffffff" },
+  label: { fontSize: 14, fontWeight: "500", color: colors.text },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, backgroundColor: colors.card, fontSize: 16 },
+  button: { flexDirection: "row", gap: 8, justifyContent: "center", alignItems: "center", backgroundColor: colors.primary, borderRadius: 8, paddingVertical: 14 },
+  buttonText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
+  disabled: { opacity: 0.6 },
+  cardTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
+  switch: { flexDirection: "row", gap: 8, alignSelf: "flex-start", borderWidth: 1, borderColor: colors.primary, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8 },
+  switchOn: { backgroundColor: colors.primary },
+  switchText: { color: colors.primary, fontWeight: "600" },
+  switchTextOn: { color: "#ffffff" },
+  secondary: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingVertical: 12, alignItems: "center" },
+  secondaryText: { color: colors.text },
+});

@@ -1,0 +1,122 @@
+# Índice del código
+
+Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
+
+## packages/shared/src
+
+- `admin.ts` Esquema para ImportRun · `ImportRunSchema, ImportRun, PendingCompetencySchema, PendingCompetency, ApproveCompetencySchema, ApproveCompetency, MergeCompetencySchema, MergeCompetency, …`
+- `analytics.ts` Umbrales de las reglas de negocio (configurables). · `THRESHOLDS, StatsFilterSchema, StatsFilter, CompetencyRefSchema, ShareItemSchema, ShareItem, WildcardProfileSchema, WildcardProfile, …`
+- `classification.ts` Contrato entre el clasificador (Python) y la API (Node). · `PROFILES, ProfileSchema, Profile, CompetencyTypeSchema, CompetencyType, RequirementKindSchema, RequirementKind, RequirementSchema, …`
+- `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
+- `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
+- `job.ts` Esquemas de una oferta de trabajo, compartidos por la API, la web y la app. · `SOURCE_SLUGS, SourceSlugSchema, SourceSlug, SenioritySchema, Seniority, WorkModeSchema, WorkMode, JobTypeSchema, …`
+- `user.ts` Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. · `CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, Me, UserCompetencyInputSchema, …`
+
+## apps/api/src
+
+- `app.test.ts` 
+- `app.ts` Lo que la API necesita de afuera. Se inyecta para poder testear sin base de datos. · `AppDeps, buildApp`
+- `db/migrate.ts` Aplica en orden los archivos de db/migrations que todavía no se aplicaron.
+- `db/pool.ts` Pool de conexiones a PostgreSQL: reutiliza conexiones en vez de abrir una por consulta. · `createPool`
+- `index.ts` Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
+- `modules/admin/repository.ts` Módulo de Administración. Es el único que cruza módulos a propósito: corrige datos de · `listImportRuns, listPendingCompetencies, approveCompetency, mergeCompetency, rejectCompetency, listReviewJobs, jobRequirements, replaceRequirements, …`
+- `modules/admin/routes.test.ts` 
+- `modules/admin/routes.ts` Rutas del admin (RF-06, HU-03). El rol se verifica en el servidor en cada pedido. · `registerAdminRoutes`
+- `modules/analytics/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
+- `modules/analytics/filters.ts` Arma el WHERE parametrizado para las vistas de analítica. Función pura: se testea sin base. · `buildFilters, isInsufficient`
+- `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `wildcardProfile, ranking, trend, dataStatus, refreshAnalytics`
+- `modules/catalog/repository.test.ts` 
+- `modules/catalog/repository.ts` Módulo de Catálogo: dueño de profile, competency y competency_alias. · `aliasKey, resolveCompetency, profileIdBySlug`
+- `modules/classification/client.ts` Cliente HTTP del clasificador en Python. La respuesta se vuelve a validar con el · `classifyJob`
+- `modules/classification/repository.ts` Módulo de Clasificación: escribe requirement, requirement_option y los campos de IA de job. · `PendingJob, pendingJobs, countPending, saveClassification, markNeedsReview`
+- `modules/classification/run-classify.ts` `npm run classify [-- cantidad]`: clasifica ofertas pendientes con el servicio en Python.
+- `modules/identity/make-admin.ts` Uso: npm run make-admin -- email@ejemplo.com. Da rol de admin a una cuenta existente.
+- `modules/identity/repository.ts` Módulo de Identidad: dueño de app_user, session y login_attempt. · `createUser, findUserByEmail, findUserById, updatePreferences, recentFailures, recordFailure, clearFailures, createSession, …`
+- `modules/identity/routes.ts` Lee el token de la cookie (web) o del encabezado Authorization (móvil). · `requireUser, registerIdentityRoutes`
+- `modules/identity/tokens.ts` Tokens de sesión (RNF-01): · `ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, AccessClaims, signAccessToken, verifyAccessToken, newRefreshToken, hashToken`
+- `modules/ingestion/exchange-rates.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
+- `modules/ingestion/exchange-rates.ts` Cotizaciones de ExchangeRate-API (gratis, requiere atribución, no se redistribuyen). · `EXCHANGE_RATE_API, RatesResponseSchema, fetchUsdRates, HOURS_PER_MONTH, toMonthlyUsd`
+- `modules/ingestion/html.ts` Convierte HTML simple de una oferta a texto plano legible (sin etiquetas). · `htmlToText`
+- `modules/ingestion/import-source.ts` Importa una fuente y registra la ejecución (RF-01, RF-02). · `importSource`
+- `modules/ingestion/repository.ts` Acceso a las tablas del módulo de Ingesta: source, import_run y job. · `getSourceId, startImportRun, RunCounts, finishImportRun, upsertJob, closeUnseenJobs, ListJobsParams, listJobs, …`
+- `modules/ingestion/run-import.ts` `npm run import` corre todas las fuentes, o solo las pedidas: `npm run import -- hn remotive`.
+- `modules/ingestion/source-adapter.ts` Contrato que cumple cada fuente. El importador genérico no conoce ninguna API: · `USER_AGENT, sleep, fetchJson, SourceAdapter`
+- `modules/ingestion/sources/getonboard.test.ts` Oferta inventada con la misma forma que devuelve la API (no se copian avisos reales).
+- `modules/ingestion/sources/getonboard.ts` Importador de Get on Board (https://www.getonbrd.com/api/v0). · `GETONBOARD_API, GETONBOARD_CATEGORIES, GetOnBoardRawJob, GetOnBoardPageSchema, parseRawJob, toJobInput, pageUrl, getOnBoardAdapter`
+- `modules/ingestion/sources/himalayas.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados y corregidos por Claude.
+- `modules/ingestion/sources/himalayas.ts` Importador de Himalayas (https://himalayas.app/jobs/api). · `HIMALAYAS_API, HimalayasPageSchema, parseRawJob, toJobInput, pageUrl, himalayasAdapter`
+- `modules/ingestion/sources/hn.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados y corregidos por Claude.
+- `modules/ingestion/sources/hn.ts` Importador de Hacker News (https://hacker-news.firebaseio.com/v0). · `HN_API, parseRawJob, toJobInput, hnAdapter`
+- `modules/ingestion/sources/remotive.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados y corregidos por Claude.
+- `modules/ingestion/sources/remotive.ts` Importador de Remotive (https://remotive.com/api/remote-jobs). · `REMOTIVE_API, RemotiveResponseSchema, parseRawJob, toJobInput, remotiveAdapter`
+- `modules/recommendation/progress.test.ts` Borrador de Ollama corregido: faltaban campos de los tipos y las expectativas no seguían la regla.
+- `modules/recommendation/progress.ts` RN-20 / RN-21: compara el Perfil comodín con lo que el usuario ya tiene. · `buildProgress`
+- `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, searchCompetencies, feed, unlocks, setTracking`
+- `modules/recommendation/routes.ts` `registerRecommendationRoutes`
+
+## apps/web/src
+
+- `app/admin/page.tsx` `metadata`
+- `app/cuenta/page.tsx` `metadata`
+- `app/layout.tsx` SEO (RNF-10): título y descripción en cada página, renderizada en el servidor. · `metadata`
+- `app/ofertas/page.tsx` `metadata`
+- `app/page.tsx` Portada: el Perfil comodín (CU-12, HU-11 sin cuenta).
+- `app/perfil/page.tsx` `metadata`
+- `app/ranking/page.tsx` Panel público: ranking por perfil, tipo, país y modalidad (CU-04, HU-04). · `metadata`
+- `components/AdminPanel.tsx` El rol se verifica en la API en cada pedido; acá solo evitamos mostrar un panel que va a fallar. · `AdminPanel`
+- `components/AdminTables.tsx` Borrador de Ollama corregido: usaba OkSchema como función, redefinía el esquema de auditoría · `ImportRuns, AuditLog`
+- `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
+- `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
+- `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
+- `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
+- `components/Feed.tsx` Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
+- `components/FilterForm.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `FilterForm`
+- `components/MyProfile.tsx` Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se · `MyProfile`
+- `components/PendingCompetencies.tsx` Borrador de Ollama corregido: redefinía los esquemas compartidos, usaba esquemas como tipos · `PendingCompetencies`
+- `components/ReviewJobs.tsx` HU-03: el admin corrige los requisitos que la IA extrajo de una oferta. · `ReviewJobs`
+- `components/ShareBar.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `ShareBar`
+- `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
+- `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
+- `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus`
+- `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
+- `lib/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
+- `lib/filters.ts` Nombres en español para mostrar (heurística 2: el lenguaje del usuario). · `PROFILE_LABELS, PROFILE_OPTIONS, parseFilters`
+
+## apps/mobile/src
+
+- `app/_layout.tsx` 
+- `app/cuenta.tsx` Borrador de Ollama corregido: tragaba todos los errores (catch vacío con any), los textos del
+- `app/index.tsx` Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él.
+- `app/ofertas.tsx` Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta.
+- `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
+- `components/theme.ts` `colors, common`
+- `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, useAlerts`
+- `lib/api.ts` Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan · `API_URL, ApiError, AuthResponseSchema, OkSchema, saveTokens, clearTokens, hasSession, apiFetch`
+- `lib/connection.tsx` Estado de conexión y sincronización (Nielsen: visibilidad del estado). Si no hay red, el · `ConnectionProvider, useConnection`
+- `lib/offline.test.ts` Borrador de Ollama corregido: usaba estados de seguimiento inexistentes y mocks sin importar.
+- `lib/offline.ts` Funcionamiento sin conexión (RF-16). Recibe el almacenamiento por parámetro (en la app es · `KeyValueStore, QUEUE_KEY, saveCache, readCache, TrackingChange, readQueue, enqueue, flushQueue, …`
+- `lib/session.tsx` Estado de la sesión compartido por todas las pantallas (patrón Context de React). · `SessionProvider, useSession`
+- `lib/useCachedFetch.ts` Muestra primero la copia guardada (instantánea y sin red) y después la actualiza desde la API. · `useCachedFetch, formatDate`
+
+## services/classifier/app
+
+- `__init__.py` 
+- `main.py` def (no async): FastAPI lo corre en un hilo aparte y no bloquea el servidor mientras la IA piensa.
+- `models.py` Modelos Pydantic: el mismo contrato que ClassificationSchema en packages/shared (Zod).
+- `providers.py` Salida estructurada: Ollama obliga al modelo a respetar el esquema JSON.
+
+## db/migrations
+
+- `0001_ingesta.sql` Etapa 1: tablas del módulo de Ingesta (ver modelo de datos de los requerimientos).
+- `0002_cotizaciones.sql` RN-14: sueldos en moneda original y en USD mensual.
+- `0003_clasificacion.sql` Etapa 3: módulo de Catálogo (perfiles, competencias, alias) y requisitos de cada oferta.
+- `0004_catalogo_inicial.sql` Catálogo inicial de competencias aprobadas (borrador de Ollama, revisado y completado por Claude).
+- `0005_analitica.sql` Etapa 4: módulo de Analítica. Una vista materializada "aplana" ofertas y competencias:
+- `0006_identidad.sql` Etapa 6: módulos de Identidad, Recomendación y Seguimiento.
+- `0007_admin.sql` Etapa 7: administración. Corrección manual de clasificaciones y auditoría (RF-06, HU-03).
+
+## scripts
+
+- `import-diario.ps1` Importación diaria (la dispara el Programador de tareas de Windows a las 6:00).
+- `index-codigo.mjs` Genera docs/INDEX.md: cada archivo de código con la primera línea de su comentario principal.
+- `ollama-gen.sh` !/usr/bin/env bash

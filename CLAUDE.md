@@ -115,6 +115,8 @@ Detalle en `docs/estandares-de-calidad.md`. Resumen obligatorio:
 
 ## Ahorro de tokens
 
+- **Antes de abrir archivos, leer `docs/INDEX.md`** (mapa de cada archivo con su propósito y exports). Regenerarlo con `node scripts/index-codigo.mjs` al agregar archivos.
+
 - El código repetitivo (boilerplate, tipos, tests sencillos, CRUD) y la
   documentación se generan con **Ollama local** (`qwen2.5-coder:7b`, con
   Continue o `ollama run`), no con Claude. Claude revisa y corrige lo generado.

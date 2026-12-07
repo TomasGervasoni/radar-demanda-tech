@@ -1,0 +1,106 @@
+import { useState } from "react";
+import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FeedSchema, type FeedItem, type TrackingStatus } from "@radar/shared";
+import { colors, common } from "@/components/theme";
+import { useConnection } from "@/lib/connection";
+import { useSession } from "@/lib/session";
+import { formatDate, useCachedFetch } from "@/lib/useCachedFetch";
+
+const ACTIONS: { status: TrackingStatus; label: string }[] = [
+  { status: "favorite", label: "Favorita" },
+  { status: "applied", label: "Postulé" },
+  { status: "discarded", label: "Descartar" },
+];
+
+/** Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta. */
+export default function OffersScreen() {
+  const { user } = useSession();
+  const { track } = useConnection();
+  const feed = useCachedFetch(user === null ? null : "/me/feed?limit=50&offset=0", FeedSchema);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  if (user === null) {
+    return <View style={[common.screen, common.content]}><Text style={common.muted}>Ingresá desde la pestaña Cuenta para ver ofertas compatibles con tu perfil.</Text></View>;
+  }
+
+  const onTrack = async (item: FeedItem, status: TrackingStatus) => {
+    const next = item.tracking === status ? null : status;
+    setSaving(`${item.job.id}:${status}`);
+    setNotice(null);
+    try {
+      const result = await track(item.job.id, next);
+      feed.setData((prev) => prev === null ? prev : {
+        ...prev,
+        items: next === "discarded" ? prev.items.filter((i) => i.job.id !== item.job.id) : prev.items.map((i) => (i.job.id === item.job.id ? { ...i, tracking: next } : i)),
+      });
+      setNotice(result === "queued" ? "Guardado en el teléfono: se envía al volver la conexión." : "Guardado ✓");
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "No pudimos guardar.");
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const data = feed.data;
+  return (
+    <FlatList
+      style={common.screen}
+      contentContainerStyle={common.content}
+      data={data?.items ?? []}
+      keyExtractor={(item) => String(item.job.id)}
+      refreshControl={<RefreshControl refreshing={feed.loading} onRefresh={() => void feed.reload()} />}
+      ListHeaderComponent={
+        <View style={{ gap: 6 }}>
+          <Text style={common.title} accessibilityRole="header">Ofertas para vos</Text>
+          {data !== null && <Text style={common.muted}>{data.compatible} compatibles · {data.almost} casi compatibles{feed.savedAt !== null ? ` · ${formatDate(feed.savedAt)}` : ""}</Text>}
+          {data === null && feed.loading && <><View style={common.skeleton} /><View style={common.skeleton} /></>}
+          {feed.error !== null && <Text style={common.error} accessibilityRole="alert">{feed.error}</Text>}
+          {notice !== null && <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text>}
+          {data !== null && !data.hasCompetencies && <Text style={common.muted}>Cargá tus competencias en la web para ver ofertas compatibles.</Text>}
+        </View>
+      }
+      renderItem={({ item }) => (
+        <View style={common.card}>
+          <View style={styles.row}>
+            <Text style={[styles.badge, item.coverage === 100 ? styles.badgeOk : styles.badgeAlmost]}>
+              {item.coverage === 100 ? "Compatible 100%" : `Casi ${item.coverage}%`}
+            </Text>
+          </View>
+          <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(item.job.originalUrl)}>
+            <Text style={styles.jobTitle}>{item.job.title}</Text>
+          </Pressable>
+          <Text style={common.muted}>{item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name}</Text>
+          {item.missing.length > 0 && <Text style={styles.missing}>Te falta: {item.missing.join(", ")}</Text>}
+          <View style={styles.row}>
+            {ACTIONS.map(({ status, label }) => {
+              const busy = saving === `${item.job.id}:${status}`;
+              const active = item.tracking === status;
+              return (
+                <Pressable key={status} disabled={saving !== null} onPress={() => void onTrack(item, status)}
+                  accessibilityRole="button" accessibilityState={{ selected: active, disabled: saving !== null, busy }}
+                  style={[styles.action, active && styles.actionActive]}>
+                  {busy ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={[styles.actionText, active && styles.actionTextActive]}>{label}</Text>}
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  badge: { fontSize: 12, fontWeight: "600", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: "hidden" },
+  badgeOk: { backgroundColor: colors.primarySoft, color: colors.primary },
+  badgeAlmost: { backgroundColor: colors.warningSoft, color: colors.warning },
+  jobTitle: { fontSize: 16, fontWeight: "600", color: colors.primary },
+  missing: { fontSize: 13, color: colors.warning },
+  notice: { fontSize: 13, color: colors.primary },
+  action: { minWidth: 84, minHeight: 36, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10 },
+  actionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  actionText: { fontSize: 13, color: colors.text },
+  actionTextActive: { color: "#ffffff" },
+});
