@@ -1,0 +1,85 @@
+import * as SecureStore from "expo-secure-store";
+import { z } from "zod";
+import { MeSchema } from "@radar/shared";
+
+/**
+ * Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan
+ * en el header Authorization y se guardan cifrados en SecureStore (Keychain / Keystore).
+ */
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3000";
+
+const ACCESS = "radar.access";
+const REFRESH = "radar.refresh";
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export const AuthResponseSchema = z.object({ user: MeSchema, accessToken: z.string(), refreshToken: z.string() });
+export const OkSchema = z.object({ ok: z.literal(true) });
+
+interface Parser<T> {
+  parse(data: unknown): T;
+}
+
+export async function saveTokens(accessToken: string, refreshToken: string): Promise<void> {
+  await SecureStore.setItemAsync(ACCESS, accessToken);
+  await SecureStore.setItemAsync(REFRESH, refreshToken);
+}
+
+export async function clearTokens(): Promise<void> {
+  await SecureStore.deleteItemAsync(ACCESS);
+  await SecureStore.deleteItemAsync(REFRESH);
+}
+
+export const hasSession = async () => (await SecureStore.getItemAsync(REFRESH)) !== null;
+
+/** Pide un access token nuevo con el refresh token (que también rota). */
+async function refresh(): Promise<boolean> {
+  const token = await SecureStore.getItemAsync(REFRESH);
+  if (token === null) return false;
+  const response = await fetch(`${API_URL}/auth/refresh`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ refreshToken: token }),
+  });
+  if (!response.ok) return false;
+  const body = AuthResponseSchema.safeParse(await response.json());
+  if (!body.success) return false;
+  await saveTokens(body.data.accessToken, body.data.refreshToken);
+  return true;
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+    if (typeof body === "object" && body !== null && "error" in body && typeof body.error === "string") return body.error;
+  } catch {
+    // La respuesta no era JSON.
+  }
+  return `Algo salió mal (${response.status}).`;
+}
+
+export async function apiFetch<T>(path: string, schema: Parser<T>, init: RequestInit = {}): Promise<T> {
+  const send = async () => {
+    const token = await SecureStore.getItemAsync(ACCESS);
+    const headers = new Headers(init.headers);
+    if (token !== null) headers.set("authorization", `Bearer ${token}`);
+    if (init.body !== undefined) headers.set("content-type", "application/json");
+    return fetch(`${API_URL}${path}`, { ...init, headers });
+  };
+  let response: Response;
+  try {
+    response = await send();
+    if (response.status === 401 && !path.startsWith("/auth/") && (await refresh())) response = await send();
+  } catch {
+    throw new ApiError("Sin conexión con el servidor.", 0);
+  }
+  if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+  return schema.parse(await response.json());
+}

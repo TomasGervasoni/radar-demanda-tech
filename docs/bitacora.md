@@ -352,3 +352,23 @@ una oferta), historial de importaciones y auditoría de lo que hizo cada admin.
 **Método.** Ollama escribió los esquemas compartidos (bien a la primera), dos paneles y los tests.
 Corregí que redefinía esquemas en vez de importarlos, usaba `OkSchema` como función, el botón
 "Fusionar con…" no abría ningún buscador y la lista decía "no hay pendientes" mientras cargaba.
+
+## Etapa 8: app móvil (en curso)
+
+**Qué se hizo.** App con Expo SDK 58 en `apps/mobile`: Perfil comodín, avance, feed de ofertas con
+seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado de la red.
+
+**Dónde.** `apps/mobile/src/lib/` (`api.ts`, `session.tsx`, `offline.ts` con tests, `connection.tsx`,
+`alerts.ts`, `useCachedFetch.ts`) y las pantallas en `apps/mobile/src/app/`.
+
+**Conceptos.**
+- **SecureStore:** los tokens se guardan cifrados por el sistema (Keystore en Android), no en texto plano. En el móvil no hay cookies: el token va en el header `Authorization: Bearer`.
+- **Caché primero:** cada pantalla muestra al instante lo último guardado (con su fecha) y después lo actualiza. Sin red, sigue mostrando eso.
+- **Cola sin conexión:** marcar una oferta sin red la guarda en una cola; al volver la conexión se envía sola. Por oferta queda solo el último cambio.
+- **Context de React:** la sesión y la conexión se comparten entre pantallas sin pasar props de una en una.
+- **Avisos sin servidor de push:** una tarea en segundo plano revisa el feed cada tanto y muestra una notificación local por cada oferta nueva al 100%. Evita depender de Firebase.
+- **Una sola copia de React:** en un monorepo, la web y el móvil tienen que usar la misma versión; dos copias rompen la app. Se fija con `overrides` en el `package.json` raíz.
+- **`docs/INDEX.md`:** mapa generado del código para encontrar archivos sin abrirlos.
+
+**Método.** Ollama escribió los tests de la cola y la pantalla de cuenta; ambos se reescribieron
+(estados inexistentes, errores tragados con `catch` vacío y `any`).
