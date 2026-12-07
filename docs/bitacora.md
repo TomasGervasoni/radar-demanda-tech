@@ -328,3 +328,27 @@ seguimiento de ofertas (favorita, postulé, descartada).
 **Método.** Ollama escribió los borradores de los tests y de los tres componentes web. Los corregí:
 el `try/catch` quedaba afuera de la transición (los errores no se veían), "Ver más" reemplazaba
 la lista en vez de agregar, usaba `react-router-dom` y `alert()`, y los tests no completaban los tipos.
+
+## Etapa 7: administración
+
+**Qué se hizo.** Un panel `/admin` con cuatro pestañas: competencias pendientes (aprobar,
+fusionar con una existente o descartar), corrección de clasificaciones (editar los requisitos de
+una oferta), historial de importaciones y auditoría de lo que hizo cada admin.
+
+**Dónde.**
+- `db/migrations/0007_admin.sql`: quién corrigió cada oferta y la tabla `admin_audit`.
+- `apps/api/src/modules/admin/`: consultas (`repository.ts`), rutas protegidas (`routes.ts`) y sus tests.
+- `apps/api/src/modules/identity/make-admin.ts`: `npm run make-admin -- email` da el rol de admin.
+- `packages/shared/src/admin.ts`: esquemas de todo lo que viaja entre la API y el panel.
+- `apps/web/src/components/AdminPanel.tsx`, `PendingCompetencies.tsx`, `ReviewJobs.tsx`, `AdminTables.tsx`.
+
+**Conceptos.**
+- **Autorización en el servidor:** la web esconde el panel a quien no es admin, pero la protección real es `requireUser("admin")` en cada ruta de la API (401 sin sesión, 403 sin rol). Los tests lo comprueban.
+- **Transacciones:** fusionar "Communication" en "Comunicación" toca cuatro tablas (opciones de requisitos, competencias de usuarios, alias y el catálogo). Va todo en un `BEGIN … COMMIT`: o se aplica entero o no se aplica nada.
+- **Fusionar conserva el alias:** el nombre descartado queda como alias del correcto, así la próxima vez que la IA lo nombre se resuelve solo.
+- **Auditoría:** cada acción del admin queda registrada con quién, qué, sobre qué y cuándo.
+- **Refresco de vistas materializadas:** después de cada corrección se recalculan, por eso el cambio se ve enseguida en el panel público.
+
+**Método.** Ollama escribió los esquemas compartidos (bien a la primera), dos paneles y los tests.
+Corregí que redefinía esquemas en vez de importarlos, usaba `OkSchema` como función, el botón
+"Fusionar con…" no abría ningún buscador y la lista decía "no hay pendientes" mientras cargaba.

@@ -18,7 +18,8 @@
     "db:migrate": "npm run db:migrate -w @radar/api",
     "import": "npm run import -w @radar/api",
     "classify": "npm run classify -w @radar/api --",
-    "classifier:dev": "cd services/classifier && .venv\\Scripts\\python -m uvicorn app.main:app --port 8000"
+    "classifier:dev": "cd services/classifier && .venv\\Scripts\\python -m uvicorn app.main:app --port 8000",
+    "make-admin": "npm run make-admin -w @radar/api --"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
