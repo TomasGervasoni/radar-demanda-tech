@@ -7,14 +7,15 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "dev": "node --watch src/index.ts",
-    "start": "node dist/index.js",
+    "dev": "node --env-file=../../.env --watch src/index.ts",
+    "start": "node --env-file=../../.env src/index.ts",
     "test": "vitest run --passWithNoTests",
     "db:migrate": "node --env-file=../../.env src/db/migrate.ts",
     "import": "node --env-file=../../.env src/modules/ingestion/run-import.ts"
   },
   "dependencies": {
     "@radar/shared": "^0.1.0",
+    "fastify": "^5.12.8",
     "pg": "^8.23.1"
   },
   "devDependencies": {

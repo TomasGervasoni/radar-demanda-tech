@@ -1,10 +1,10 @@
-import { SOURCE_SLUGS } from "@radar/shared";
+import { buildApp } from "./app.ts";
+import { createPool } from "./db/pool.ts";
+import { listJobs } from "./modules/ingestion/repository.ts";
 
-/**
- * Punto de entrada de la API del Radar de demanda tech.
- */
-function main(): void {
-  console.log(`Radar de demanda tech: fuentes habilitadas ${SOURCE_SLUGS.join(", ")}`);
-}
+const pool = createPool();
+const app = buildApp({ listJobs: (params) => listJobs(pool, params) });
+const port = Number(process.env["API_PORT"] ?? 3000);
 
-main();
+await app.listen({ port, host: "0.0.0.0" });
+console.log(`API escuchando en http://localhost:${port} (GET /health, GET /jobs)`);
