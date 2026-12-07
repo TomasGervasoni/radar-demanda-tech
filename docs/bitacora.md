@@ -57,3 +57,48 @@ El segundo comando imprime las fuentes habilitadas leídas desde
 **Pregunta de entrevista:** *¿Por qué un monorepo?* Porque la web, la app y la
 API comparten tipos y validaciones; en repos separados habría que publicar ese
 paquete o copiarlo, y se desincronizan.
+
+---
+
+## Etapa 1 · Paso 2: tests y CI
+
+- `packages/shared/src/job.test.ts`: tests del esquema de oferta con
+  **Vitest**. El borrador lo generó Ollama en local y se corrigió a mano (usaba
+  funciones de Vitest que no existen): así se ahorra uso de Claude.
+- `.github/workflows/ci.yml`: **CI** (integración continua). En cada push,
+  GitHub levanta una máquina, instala todo con `npm ci` y corre typecheck y
+  tests. Si algo falla, el commit queda en rojo.
+- `scripts/ollama-gen.sh`: genera borradores con el modelo local.
+
+**Concepto: test automático.** Un test es código que ejecuta tu código con un
+dato conocido y verifica el resultado (`expect(...).toBe(true)`). Los criterios
+de aceptación de las historias de usuario se escriben así, y el CI los corre
+siempre.
+
+---
+
+## Etapa 1 · Paso 3: PostgreSQL en Docker y migraciones
+
+- `docker-compose.yml`: describe el contenedor de PostgreSQL 17. Con
+  `docker compose up -d` se levanta igual en cualquier PC. Los datos viven en
+  un **volumen** con nombre, así no se pierden si se borra el contenedor.
+- `.env.example`: variables de entorno de ejemplo. Se copia a `.env` (que nunca
+  se commitea) con la contraseña real.
+- `db/migrations/0001_ingesta.sql`: crea `source`, `import_run` y `job` del
+  modelo de datos. Las reglas de negocio quedan en la base: `UNIQUE (source_id,
+  external_id)` impide duplicados (RN-15) y los `CHECK` rechazan valores
+  inválidos aunque falle el código.
+- `apps/api/src/db/migrate.ts`: aplica en orden las migraciones pendientes,
+  cada una en una **transacción** (o se aplica entera o nada), y las anota en
+  `schema_migration` para no repetirlas.
+
+**Cómo se verifica**
+
+```powershell
+docker compose up -d
+npm run db:migrate
+```
+
+**Pregunta de entrevista:** *¿Por qué migraciones y no crear las tablas a
+mano?* Porque el esquema queda versionado en Git junto al código; cualquiera
+reproduce la misma base y cada cambio queda registrado.
