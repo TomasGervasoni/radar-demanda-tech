@@ -10,6 +10,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 - `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
 - `job.ts` Esquemas de una oferta de trabajo, compartidos por la API, la web y la app. · `SOURCE_SLUGS, SourceSlugSchema, SourceSlug, SenioritySchema, Seniority, WorkModeSchema, WorkMode, JobTypeSchema, …`
+- `status.ts` Estado del entorno de desarrollo y consumo de las IAs, para el panel de supervisión. · `StatusCheckSchema, StatusCheck, AiUsageSchema, AiUsage, StatusSchema, Status`
 - `user.ts` Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. · `CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, Me, UserCompetencyInputSchema, …`
 
 ## apps/api/src
@@ -53,9 +54,13 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/recommendation/progress.ts` RN-20 / RN-21: compara el Perfil comodín con lo que el usuario ya tiene. · `buildProgress`
 - `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, searchCompetencies, feed, unlocks, setTracking`
 - `modules/recommendation/routes.ts` `registerRecommendationRoutes`
+- `modules/status/cli.ts` 
+- `modules/status/collect.test.ts` 
+- `modules/status/collect.ts` Lee el uso de IAs desde el archivo de logs de JSONL. · `readUsage, collectStatus`
 
 ## apps/web/src
 
+- `app/admin/estado/page.tsx` `metadata`
 - `app/admin/page.tsx` `metadata`
 - `app/cuenta/page.tsx` `metadata`
 - `app/layout.tsx` SEO (RNF-10): título y descripción en cada página, renderizada en el servidor. · `metadata`
@@ -63,6 +68,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/page.tsx` Portada: el Perfil comodín (CU-12, HU-11 sin cuenta).
 - `app/perfil/page.tsx` `metadata`
 - `app/ranking/page.tsx` Panel público: ranking por perfil, tipo, país y modalidad (CU-04, HU-04). · `metadata`
+- `components/AdminGate.tsx` Evita mostrar una página de administración si la sesión no tiene rol admin. · `AdminGate`
 - `components/AdminPanel.tsx` El rol se verifica en la API en cada pedido; acá solo evitamos mostrar un panel que va a fallar. · `AdminPanel`
 - `components/AdminTables.tsx` Borrador de Ollama corregido: usaba OkSchema como función, redefinía el esquema de auditoría · `ImportRuns, AuditLog`
 - `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
@@ -76,6 +82,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/ReviewJobs.tsx` HU-03: el admin corrige los requisitos que la IA extrajo de una oferta. · `ReviewJobs`
 - `components/ShareBar.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `ShareBar`
 - `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
+- `components/StatusPanel.tsx` `StatusPanel`
 - `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
 - `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
@@ -89,6 +96,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/index.tsx` Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él.
 - `app/ofertas.tsx` Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta.
 - `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
+- `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
 - `components/theme.ts` `colors, common`
 - `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, useAlerts`
 - `lib/api.ts` Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan · `API_URL, ApiError, AuthResponseSchema, OkSchema, saveTokens, clearTokens, hasSession, apiFetch`
@@ -121,4 +129,5 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `gemini-task.sh` !/usr/bin/env bash
 - `import-diario.ps1` Importación diaria (la dispara el Programador de tareas de Windows a las 6:00).
 - `index-codigo.mjs` Genera docs/INDEX.md: cada archivo de código con la primera línea de su comentario principal.
+- `log-ia.mjs` Registra una llamada a una IA de programación en data/logs/ia-usage.jsonl (no se versiona).
 - `ollama-gen.sh` !/usr/bin/env bash

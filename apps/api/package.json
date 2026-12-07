@@ -13,7 +13,8 @@
     "db:migrate": "node --env-file=../../.env src/db/migrate.ts",
     "import": "node --env-file=../../.env src/modules/ingestion/run-import.ts",
     "classify": "node --env-file=../../.env src/modules/classification/run-classify.ts",
-    "make-admin": "node --env-file=../../.env src/modules/identity/make-admin.ts"
+    "make-admin": "node --env-file=../../.env src/modules/identity/make-admin.ts",
+    "estado": "node --env-file=../../.env src/modules/status/cli.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

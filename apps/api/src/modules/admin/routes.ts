@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ApproveCompetencySchema, MergeCompetencySchema, RequirementsInputSchema, ReviewJobSchema } from "@radar/shared";
 import { requireUser } from "../identity/routes.ts";
 import { refreshAnalytics } from "../analytics/repository.ts";
+import { collectStatus } from "../status/collect.ts";
 import {
   approveCompetency, jobRequirements, listAudit, listImportRuns, listPendingCompetencies, listReviewJobs,
   mergeCompetency, rejectCompetency, replaceRequirements,
@@ -25,6 +26,7 @@ export function registerAdminRoutes(app: FastifyInstance, db: pg.Pool): void {
 
   app.get("/admin/imports", admin, async () => listImportRuns(db, 50));
   app.get("/admin/audit", admin, async () => listAudit(db, 50));
+  app.get("/admin/status", admin, async () => collectStatus(db));
   app.get("/admin/competencies/pending", admin, async () => listPendingCompetencies(db, 100));
 
   app.post("/admin/competencies/:id/approve", admin, async (request, reply) => {

@@ -372,3 +372,10 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 **Método.** Ollama escribió los tests de la cola y la pantalla de cuenta; ambos se reescribieron
 (estados inexistentes, errores tragados con `catch` vacío y `any`).
+
+## Panel de estado, Perfil comodín siempre visible y errores claros
+
+- **Qué se tocó:** `apps/api/src/modules/status/` (recolecta el estado de Docker/Postgres, API, web, clasificador, Ollama y Metro, y el consumo de Gemini/Codex desde `data/logs/ia-usage.jsonl`), ruta `GET /admin/status` (solo admin), comando `npm run estado`, página `/admin/estado` (se refresca sola, pensada para el celular), `topItems` en el Perfil comodín y `ErrorBox` en la app.
+- **Concepto — el porcentaje:** el % de una competencia es *ofertas que la piden ÷ ofertas clasificadas*. No es un promedio. Ejemplo real: Inglés 71 de 268 = 26%.
+- **Concepto — sesgo de la muestra:** la muestra venía mayormente de Himalayas (global, en inglés). La clasificación ahora intercala fuentes. Además, la mayoría de los nombres que extrae la IA quedan "sin aprobar" y no cuentan hasta que el admin los apruebe o fusione.
+- **Concepto — errores:** la app muestra un mensaje claro en español y, en desarrollo (`__DEV__`), un "Ver detalle técnico" con el error crudo.

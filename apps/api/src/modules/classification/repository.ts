@@ -12,9 +12,12 @@ export interface PendingJob {
 
 export async function pendingJobs(db: pg.Pool, limit: number): Promise<PendingJob[]> {
   const result = await db.query<PendingJob>(
+    // Se intercalan las fuentes (la más nueva de cada una primero) para que la muestra no quede
+    // dominada por una sola: antes Himalayas, la que más publica, se llevaba el 80%.
     `SELECT id, title, description FROM job
       WHERE classification_status = 'pending' AND is_active
-      ORDER BY published_at DESC LIMIT $1`,
+      ORDER BY row_number() OVER (PARTITION BY source_id ORDER BY published_at DESC), published_at DESC
+      LIMIT $1`,
     [limit],
   );
   return result.rows;

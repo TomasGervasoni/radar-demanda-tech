@@ -1,5 +1,6 @@
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ProgressSchema, WildcardProfileSchema, type CompetencyType } from "@radar/shared";
+import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useSession } from "@/lib/session";
 import { formatDate, useCachedFetch } from "@/lib/useCachedFetch";
@@ -37,15 +38,20 @@ export default function HomeScreen() {
       )}
 
       {wildcard.data === null && wildcard.loading && <View style={common.skeleton} accessibilityLabel="Cargando" />}
-      {wildcard.error !== null && wildcard.data === null && <Text style={common.error} accessibilityRole="alert">{wildcard.error} Deslizá hacia abajo para reintentar.</Text>}
+      {wildcard.error !== null && <ErrorBox message={`${wildcard.error} Deslizá hacia abajo para reintentar.`} detail={wildcard.errorDetail} />}
+      {progress.error !== null && <ErrorBox message={`No pudimos calcular tu avance. ${progress.error}`} detail={progress.errorDetail} />}
       {wildcard.data !== null && (
         <>
           {wildcard.data.insufficientData && <Text style={styles.warning}>Datos insuficientes: solo {wildcard.data.sampleSize} ofertas clasificadas.</Text>}
           {wildcard.data.items.length === 0 && !wildcard.data.insufficientData && (
-            <Text style={common.muted}>Ninguna competencia aparece todavía en más de la mitad de las ofertas.</Text>
+            <Text style={styles.warning}>
+              Ninguna competencia llega al 50% de las {wildcard.data.sampleSize} ofertas, todavía no hay Perfil comodín.
+              Mostramos las más pedidas (porcentaje de ofertas que las piden, no un promedio).
+            </Text>
           )}
           {(Object.keys(TYPE_LABEL) as CompetencyType[]).map((type) => {
-            const items = wildcard.data?.items.filter((i) => i.competency.type === type) ?? [];
+            const shown = wildcard.data === null ? [] : wildcard.data.items.length > 0 ? wildcard.data.items : wildcard.data.topItems;
+            const items = shown.filter((i) => i.competency.type === type);
             if (items.length === 0) return null;
             return (
               <View key={type} style={common.card}>

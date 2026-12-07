@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
 import { MeSchema } from "@radar/shared";
@@ -6,7 +7,18 @@ import { MeSchema } from "@radar/shared";
  * Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan
  * en el header Authorization y se guardan cifrados en SecureStore (Keychain / Keystore).
  */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3000";
+/**
+ * Dirección de la API. Si no se configuró EXPO_PUBLIC_API_URL, en desarrollo se usa la misma PC que
+ * sirve la app (Expo Go conoce su IP en hostUri), así no hay que fijar ni reiniciar nada.
+ */
+function resolveApiUrl(): string {
+  const configured = process.env.EXPO_PUBLIC_API_URL;
+  if (configured !== undefined && configured !== "") return configured;
+  const host = Constants.expoConfig?.hostUri?.split(":")[0];
+  return host !== undefined && host !== "" ? `http://${host}:3000` : "http://10.0.2.2:3000";
+}
+
+export const API_URL = resolveApiUrl();
 
 const ACCESS = "radar.access";
 const REFRESH = "radar.refresh";

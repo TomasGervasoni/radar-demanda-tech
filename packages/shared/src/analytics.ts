@@ -43,7 +43,10 @@ export const WildcardProfileSchema = z.object({
   insufficientData: z.boolean(),
   days: z.number().int(),
   threshold: z.number(),
+  /** Lo que supera el umbral: el Perfil comodín propiamente dicho (puede estar vacío). */
   items: z.array(ShareItemSchema),
+  /** Las más pedidas aunque no lleguen al umbral, para tener siempre algo que mirar. */
+  topItems: z.array(ShareItemSchema),
 });
 export type WildcardProfile = z.infer<typeof WildcardProfileSchema>;
 
