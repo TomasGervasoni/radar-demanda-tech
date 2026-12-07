@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import { Feed } from "@/components/Feed";
+
+export const metadata: Metadata = { title: "Mis ofertas", robots: { index: false } };
+
+export default function OffersPage() {
+  return (
+    <section>
+      <h1 className="text-2xl font-semibold">Ofertas para vos</h1>
+      <p className="mb-6 text-sm text-gray-600">
+        Primero las que cumplís al 100%; después las que cumplís en un 60% o más, con lo que te falta.
+      </p>
+      <Feed />
+    </section>
+  );
+}
