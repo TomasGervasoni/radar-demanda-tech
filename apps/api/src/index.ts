@@ -1,6 +1,7 @@
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import { buildApp } from "./app.ts";
+import { registerAdminRoutes } from "./modules/admin/routes.ts";
 import { registerIdentityRoutes } from "./modules/identity/routes.ts";
 import { registerRecommendationRoutes } from "./modules/recommendation/routes.ts";
 import { createPool } from "./db/pool.ts";
@@ -20,6 +21,7 @@ await app.register(cookie);
 await app.register(rateLimit, { global: false });
 registerIdentityRoutes(app, pool);
 registerRecommendationRoutes(app, pool);
+registerAdminRoutes(app, pool);
 
 const port = Number(process.env["API_PORT"] ?? 3000);
 
