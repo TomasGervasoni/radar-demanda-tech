@@ -26,9 +26,14 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
 
+    /* Node 24 ejecuta .ts directo borrando los tipos (type stripping):
+       solo se permite sintaxis que se pueda borrar (sin enum ni namespace),
+       y los imports relativos se escriben con .ts y se reescriben a .js al compilar */
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+
     /* Interoperabilidad y emision */
-    "rootDir": "src",
-    "outDir": "dist",
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
@@ -38,7 +43,5 @@
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
     "skipLibCheck": true
-  },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  }
 }

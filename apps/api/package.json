@@ -1,0 +1,16 @@
+{
+  "name": "@radar/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API REST e ingesta de ofertas del Radar de demanda tech",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "dev": "node --watch src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@radar/shared": "^0.1.0"
+  }
+}

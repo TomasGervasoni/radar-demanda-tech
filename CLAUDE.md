@@ -123,12 +123,15 @@ Detalle en `docs/estandares-de-calidad.md`. Resumen obligatorio:
 
 ## Comandos
 
+Desde la raíz (corren en todos los workspaces):
+
 ```bash
-npm run typecheck   # tsc --noEmit, sin emitir
-npm run build       # compila src/ -> dist/
-npm run dev         # watch mode con strip-types nativo de Node
-npm start           # corre dist/index.js
+npm run typecheck   # tsc --noEmit en cada workspace
+npm test            # tests de cada workspace
+npm run build       # compila lo que tenga build
 ```
+
+Un workspace puntual: `npm run dev -w @radar/api`.
 
 ## Convenciones de código
 
@@ -141,17 +144,27 @@ npm start           # corre dist/index.js
 - `exactOptionalPropertyTypes` está activo: `{ x?: string }` no acepta
   `{ x: undefined }`. Si un campo puede ser explícitamente nulo, tipalo como
   `x?: string | undefined`.
-- Imports relativos con extensión `.js` (resolución NodeNext), incluso cuando el
-  archivo fuente es `.ts`.
+- Imports relativos con la extensión real `.ts`: Node 24 ejecuta TypeScript
+  directo (type stripping) y `tsc` los reescribe a `.js` al compilar
+  (`rewriteRelativeImportExtensions`). Por `erasableSyntaxOnly` no se usan `enum`
+  ni `namespace`: en su lugar, uniones de strings o `z.enum`.
+- Los tipos de datos que cruzan límites (API, web, móvil, IA) se definen como
+  esquemas Zod en `packages/shared` y el tipo se deriva con `z.infer`.
 - Mensajes de commit y comentarios en español; identificadores en inglés.
 
 ## Estructura
 
+Monorepo con npm workspaces (detalle en `docs/arquitectura.md`):
+
 ```
-src/
-  index.ts        # punto de entrada
-dist/             # build, ignorado por git
-data/raw/         # datos crudos de scraping, ignorados por git
+apps/api/            # Node.js + TS: ingesta, API REST, lógica de negocio
+apps/web/            # Next.js (etapa 5)
+apps/mobile/         # Expo (etapa 8)
+packages/shared/     # esquemas Zod y tipos compartidos (@radar/shared)
+services/classifier/ # Python + FastAPI (etapa 3)
+db/migrations/       # SQL numerado
+docs/                # arquitectura, plan, estándares, bitácora
+tsconfig.base.json   # configuración estricta que extiende cada workspace
 ```
 
 ## Entorno local
@@ -165,5 +178,5 @@ data/raw/         # datos crudos de scraping, ignorados por git
 
 - No commitear `.env` ni datos crudos de scraping.
 - No instalar PostgreSQL nativo en Windows: el proyecto asume el contenedor.
-- No bajar la estrictez del `tsconfig.json` para que compile algo. Si un chequeo
+- No bajar la estrictez de `tsconfig.base.json` para que compile algo. Si un chequeo
   molesta, el problema está en el código.
