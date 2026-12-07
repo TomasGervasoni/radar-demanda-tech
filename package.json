@@ -2,16 +2,19 @@
   "name": "radar-de-demanda-tech",
   "version": "0.1.0",
   "private": true,
-  "description": "Radar de demanda tech: seguimiento de la demanda de tecnologias en el mercado laboral",
+  "description": "Radar de demanda tech: qué competencias pide el mercado laboral tech",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "build": "tsc",
-    "dev": "node --watch --experimental-strip-types src/index.ts",
-    "start": "node dist/index.js"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
