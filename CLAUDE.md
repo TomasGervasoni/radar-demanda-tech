@@ -98,10 +98,26 @@ resto de lo "posterior" van después del MVP.
   de Servicio y su `robots.txt`. Si no lo permiten, no se scrapea; se busca una
   API oficial u otra fuente.
 
+## Estándares de calidad
+
+Detalle en `docs/estandares-de-calidad.md`. Resumen obligatorio:
+
+- Una etapa se cierra solo con typecheck, tests y CI en verde **y la
+  aprobación de Tomás**. Plan de etapas en `docs/plan-por-etapas.md`.
+- Toda interfaz (web y móvil) respeta las **10 heurísticas de Nielsen**, con
+  prioridad en la **visibilidad del estado del sistema**: nunca una espera sin
+  feedback. Skeletons al cargar, indicador o barra de progreso en todo proceso
+  de más de ~1 s, botones con estado ("Guardando…"), confirmación al terminar,
+  estado de conexión y sincronización en el móvil, y fuente y fecha de
+  actualización en cada dato del panel.
+- Cada paso se explica en `docs/bitacora.md` (qué se tocó, dónde y el
+  concepto), porque Tomás está aprendiendo TypeScript, React y Power BI.
+
 ## Ahorro de tokens
 
-- El código repetitivo (boilerplate, tipos, tests sencillos, CRUD) se genera
-  con **Continue + Ollama** en local, no con Claude.
+- El código repetitivo (boilerplate, tipos, tests sencillos, CRUD) y la
+  documentación se generan con **Ollama local** (`qwen2.5-coder:7b`, con
+  Continue o `ollama run`), no con Claude. Claude revisa y corrige lo generado.
 - Validar los cambios con `npm run typecheck` y los tests en vez de releer
   archivos enteros para comprobarlos.
 
