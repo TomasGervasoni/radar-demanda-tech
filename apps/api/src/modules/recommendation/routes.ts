@@ -1,0 +1,71 @@
+import type pg from "pg";
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { StatsFilterSchema, TrackingStatusSchema, UserCompetenciesInputSchema } from "@radar/shared";
+import { requireUser } from "../identity/routes.ts";
+import { findUserById } from "../identity/repository.ts";
+import { wildcardProfile } from "../analytics/repository.ts";
+import { buildProgress } from "./progress.ts";
+import { feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
+
+const SearchQuery = z.object({ q: z.string().trim().min(1).max(40), limit: z.coerce.number().int().min(1).max(20).default(10) });
+const PageQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), offset: z.coerce.number().int().min(0).default(0) });
+const TrackingBody = z.object({ status: TrackingStatusSchema.nullable() });
+const JobParams = z.object({ jobId: z.coerce.number().int().positive() });
+
+function invalid(issues: z.core.$ZodIssue[]) {
+  return { error: "Datos inválidos", details: issues.map((i) => i.message) };
+}
+
+export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool): void {
+  const auth = { preHandler: requireUser() };
+  const currentUser = async (userId: number | undefined) => (userId === undefined ? null : findUserById(db, userId));
+
+  app.get("/competencies", async (request, reply) => {
+    const query = SearchQuery.safeParse(request.query);
+    if (!query.success) return reply.status(400).send(invalid(query.error.issues));
+    return searchCompetencies(db, query.data.q, query.data.limit);
+  });
+
+  app.get("/me/competencies", auth, async (request) => listUserCompetencies(db, request.auth?.userId ?? 0));
+
+  app.put("/me/competencies", auth, async (request, reply) => {
+    const body = UserCompetenciesInputSchema.safeParse(request.body);
+    if (!body.success) return reply.status(400).send(invalid(body.error.issues));
+    const userId = request.auth?.userId ?? 0;
+    await replaceUserCompetencies(db, userId, body.data);
+    return listUserCompetencies(db, userId);
+  });
+
+  app.get("/me/feed", auth, async (request, reply) => {
+    const query = PageQuery.safeParse(request.query);
+    if (!query.success) return reply.status(400).send(invalid(query.error.issues));
+    const user = await currentUser(request.auth?.userId);
+    if (user === null) return reply.status(401).send({ error: "Iniciá sesión para continuar" });
+    const owned = await listUserCompetencies(db, user.id);
+    const result = await feed(db, user, query.data.limit, query.data.offset);
+    return { hasCompetencies: owned.length > 0, ...result };
+  });
+
+  app.get("/me/progress", auth, async (request, reply) => {
+    const filter = StatsFilterSchema.safeParse(request.query);
+    if (!filter.success) return reply.status(400).send(invalid(filter.error.issues));
+    const user = await currentUser(request.auth?.userId);
+    if (user === null) return reply.status(401).send({ error: "Iniciá sesión para continuar" });
+    const [wildcard, owned, steps] = await Promise.all([
+      wildcardProfile(db, filter.data),
+      listUserCompetencies(db, user.id),
+      unlocks(db, user),
+    ]);
+    return buildProgress(wildcard, new Set(owned.map((o) => o.competency.id)), steps);
+  });
+
+  app.put("/me/tracking/:jobId", auth, async (request, reply) => {
+    const params = JobParams.safeParse(request.params);
+    const body = TrackingBody.safeParse(request.body);
+    if (!params.success) return reply.status(400).send(invalid(params.error.issues));
+    if (!body.success) return reply.status(400).send(invalid(body.error.issues));
+    await setTracking(db, request.auth?.userId ?? 0, params.data.jobId, body.data.status);
+    return { ok: true };
+  });
+}
