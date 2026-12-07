@@ -117,6 +117,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 
 ## scripts
 
+- `codex-task.sh` !/usr/bin/env bash
 - `gemini-task.sh` !/usr/bin/env bash
 - `import-diario.ps1` Importación diaria (la dispara el Programador de tareas de Windows a las 6:00).
 - `index-codigo.mjs` Genera docs/INDEX.md: cada archivo de código con la primera línea de su comentario principal.
