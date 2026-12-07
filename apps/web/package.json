@@ -10,10 +10,11 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@radar/shared": "^0.1.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@radar/shared": "^0.1.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

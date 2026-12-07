@@ -303,3 +303,28 @@ contenido real, sin bloquear el resto de la página.
 npm run dev -w @radar/api   # API en :3000
 npm run dev -w @radar/web   # web en http://localhost:3001
 ```
+
+## Etapa 6: cuenta y recomendación
+
+**Qué se hizo.** Registro e inicio de sesión, la carga de competencias del usuario, el feed de
+ofertas ordenado por cobertura, el avance hacia el Perfil comodín con un plan de estudio y el
+seguimiento de ofertas (favorita, postulé, descartada).
+
+**Dónde.**
+- `db/migrations/0006_identidad.sql`: usuarios, sesiones, intentos de login, competencias del usuario y seguimiento.
+- `apps/api/src/modules/identity/`: contraseñas, tokens y rutas `/auth/*` y `/me`.
+- `apps/api/src/modules/recommendation/`: cobertura en SQL (`repository.ts`), avance y plan (`progress.ts`, con tests) y rutas.
+- `apps/web/src/lib/client.ts` y las páginas `/cuenta`, `/perfil` y `/ofertas`.
+
+**Conceptos.**
+- **bcrypt:** guarda un *hash* lento de la contraseña, nunca la contraseña. Si alguien roba la base, no puede leerlas.
+- **JWT de acceso + refresh token:** el JWT es un pase firmado que dura 15 minutos y la API lo verifica sin ir a la base. El refresh token dura 30 días, se guarda solo como hash y se *rota*: cada uso lo invalida y entrega uno nuevo, así un token robado sirve una sola vez.
+- **Cookies httpOnly:** el navegador las manda solo, pero el JavaScript de la página no puede leerlas, lo que frena el robo de sesión por XSS. El móvil usará el header `Authorization: Bearer`.
+- **Rewrites de Next:** el navegador llama a `/api/...` en la misma web y Next lo reenvía a la API. Al ser el mismo origen, las cookies viajan sin configurar CORS.
+- **Cobertura en SQL:** por cada oferta se agrupan sus requisitos; un grupo "React o Vue" se cumple con cualquiera de las dos (`bool_or`). Cobertura = indispensables cumplidos / indispensables. Las funciones de ventana (`count(*) OVER ()`) cuentan el total sin otra consulta.
+- **Plan de estudio:** para cada competencia que falta se cuentan las ofertas que pasarían al 100% si la aprendés. Ante empate van primero las gratuitas.
+- **Debounce:** el buscador espera 250 ms sin teclear antes de consultar, para no mandar una consulta por letra.
+
+**Método.** Ollama escribió los borradores de los tests y de los tres componentes web. Los corregí:
+el `try/catch` quedaba afuera de la transición (los errores no se veían), "Ver más" reemplazaba
+la lista en vez de agregar, usaba `react-router-dom` y `alert()`, y los tests no completaban los tipos.
