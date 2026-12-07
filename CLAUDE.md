@@ -33,23 +33,54 @@ TypeScript de punta a punta, salvo la clasificación en Python.
 proveedor** (por ejemplo `LlmProvider`). El resto del código depende de la
 interfaz, nunca de un proveedor concreto; cambiar de uno a otro es configuración.
 
-## Funcionalidades
+## Requerimientos (resumen)
 
-**Web (Next.js)**
-- Dashboard de demanda: ranking de tecnologías y su evolución en el tiempo.
-- Filtros por seniority, modalidad (empleo / freelance), ubicación y período.
-- Detalle por tecnología: tendencia, tecnologías que suelen pedirse juntas y
-  ofertas de ejemplo.
-- Comparador entre tecnologías.
+Documento completo y aprobado:
+<https://claude.ai/artifact/TSLMzUvnQg3R8daEiK9mg2>. Arquitectura y plan en
+`docs/`.
 
-**Móvil (React Native + Expo)**
-- Consulta rápida del ranking y las tendencias desde la misma API.
-- Seguimiento de tecnologías favoritas.
+**Centro del producto: el Perfil comodín.** Es lo mínimo que piden más de la
+mitad de las ofertas de los últimos 90 días (general, y por perfil y país),
+medido en **cuatro tipos de competencia**: tecnología, habilidad blanda,
+certificación y evidencia (portfolio, proyectos, años de experiencia). El
+usuario ve su % de avance y un plan de qué aprender primero.
 
-**Backend**
-- API que sirve los datos a la web y a la app.
-- Ingesta de ofertas y clasificación con IA (Python + proveedor de LLM).
-- Exportación de datos para los reportes de Power BI.
+**Actores:** visitante (Perfil comodín y panel público), usuario registrado
+(carga sus competencias, avance, plan, feed de ofertas), admin (fuentes,
+importaciones, corrección de clasificaciones) y el planificador (sistema).
+
+**Carga 100% automática**, igual para todos: un importador diario consulta
+**Get on Board** (principal, LATAM), **Himalayas**, **Remotive** (máx. 4
+consultas por día) y **HN "Who is hiring"**. No hay carga manual de archivos ni
+reenvío de avisos. Toda oferta guarda su fuente y su enlace original, y se
+muestra con atribución (RN-18). LinkedIn, Workana, Freelancer.com y
+Computrabajo **no se usan** (sus términos lo prohíben).
+
+**Reglas de negocio clave**
+- Cada requisito de una oferta es **indispensable** o **deseable** (sin
+  aclarar = indispensable). "React o Vue" es **un** requisito con alternativas.
+- Todo nombre se normaliza contra el catálogo de competencias y sus alias; lo
+  desconocido queda "sin aprobar" hasta que el admin lo revise.
+- Núcleo mínimo de un perfil: indispensable en ≥ 50% de sus ofertas.
+  Especialización: ≥ 5%. Con menos de 30 ofertas se muestra "datos
+  insuficientes". Los tres umbrales son configurables.
+- Cobertura de una oferta = indispensables que el usuario cumple /
+  indispensables de la oferta. **100%** = compatible (arriba, dispara push);
+  **60–99%** = casi compatible, con "te falta: X, Y"; **< 60%** no aparece.
+- Sueldos en moneda original y en USD mensual. Duplicados por (fuente,
+  id externo): se actualiza, no se duplica.
+- Certificaciones con costo (gratis, pago, desconocido): el plan recomienda
+  primero las gratuitas y marca las otras con "Esta especialización puede tener
+  costo".
+
+**No funcionales:** bcrypt + JWT (cookie httpOnly en web, SecureStore en
+móvil), roles verificados en el servidor, toda entrada (usuarios, APIs
+externas, IA) validada con un esquema compartido, módulos separados que no leen
+tablas ajenas, costo cero, panel público < 1 s con vistas materializadas, tests
+y CI con GitHub Actions, SEO con renderizado en servidor.
+
+**Orden de construcción:** ingesta e IA → API → web → móvil. Power BI y el
+resto de lo "posterior" van después del MVP.
 
 ## Reglas del proyecto
 
