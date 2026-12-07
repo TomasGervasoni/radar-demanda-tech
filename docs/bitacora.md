@@ -102,3 +102,40 @@ npm run db:migrate
 **Pregunta de entrevista:** *¿Por qué migraciones y no crear las tablas a
 mano?* Porque el esquema queda versionado en Git junto al código; cualquiera
 reproduce la misma base y cada cambio queda registrado.
+
+---
+
+## Etapa 1 · Paso 4: importador de Get on Board
+
+Todo vive en `apps/api/src/modules/ingestion/` (el **módulo de Ingesta**):
+
+- `sources/getonboard.ts`: describe con Zod la respuesta de la API y la
+  convierte a nuestra oferta (`toJobInput`): HTML a texto, ids de seniority y
+  modalidad a nuestros valores, fecha Unix a `Date`, sueldo en USD por mes.
+- `repository.ts`: las consultas SQL del módulo. `upsertJob` usa
+  `INSERT ... ON CONFLICT DO UPDATE` (**upsert**): si la oferta ya existe la
+  actualiza en vez de duplicarla (RN-15). `closeUnseenJobs` cierra las que ya no
+  aparecen (RN-16).
+- `import-getonboard.ts`: recorre las 5 categorías tech página por página,
+  valida cada oferta y registra la ejecución en `import_run` (RF-02). Muestra
+  el progreso en consola (visibilidad del estado). Una oferta inválida se
+  cuenta como error y no frena la corrida.
+- `run-import.ts`: el comando `npm run import`.
+
+**Conceptos**
+
+- **Validar en el borde.** Lo que llega de una API externa es `unknown`: puede
+  cambiar sin aviso. Se valida con Zod antes de usarlo, así un cambio de la API
+  da un error claro en vez de datos corruptos en la base.
+- **Consultas parametrizadas.** Los valores viajan aparte (`$1`, `$2`), nunca
+  pegados al texto SQL: eso evita la *inyección SQL*.
+- **Funciones puras y testeables.** `toJobInput` no toca la red ni la base:
+  recibe un dato y devuelve otro. Por eso se testea con una oferta inventada,
+  sin internet.
+
+**Resultado real (7/12/2026):** 551 ofertas importadas. Al correrlo de nuevo:
+0 nuevas, 551 actualizadas, 0 duplicadas.
+
+```powershell
+npm run import
+```
