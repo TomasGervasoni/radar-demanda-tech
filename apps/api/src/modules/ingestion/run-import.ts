@@ -1,4 +1,5 @@
 import { createPool } from "../../db/pool.ts";
+import { refreshAnalytics } from "../analytics/repository.ts";
 import { importSource } from "./import-source.ts";
 import { fetchUsdRates, toMonthlyUsd } from "./exchange-rates.ts";
 import { countRecentRuns, jobsPendingUsd, saveExchangeRates, setSalaryUsd } from "./repository.ts";
@@ -44,6 +45,7 @@ try {
     failed.push("cotizaciones");
     console.log(`Cotizaciones: falló (${error instanceof Error ? error.message : String(error)}).`);
   }
+  await refreshAnalytics(pool);
 } finally {
   await pool.end();
 }

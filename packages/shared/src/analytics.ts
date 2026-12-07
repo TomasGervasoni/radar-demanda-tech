@@ -1,0 +1,82 @@
+import { z } from "zod";
+import { CompetencyTypeSchema, ProfileSchema } from "./classification.ts";
+import { JobTypeSchema, SourceSlugSchema, WorkModeSchema } from "./job.ts";
+
+/** Umbrales de las reglas de negocio (configurables). */
+export const THRESHOLDS = {
+  /** RN-19: el Perfil comodín toma lo indispensable en MÁS de este porcentaje de ofertas. */
+  wildcard: 0.5,
+  /** RN-06: una especialización aparece en al menos este porcentaje. */
+  specialization: 0.05,
+  /** RN-09: con menos ofertas no se muestra un porcentaje. */
+  minSample: 30,
+  /** RN-19: período del Perfil comodín. */
+  wildcardDays: 90,
+} as const;
+
+/** Filtros comunes del panel público. */
+export const StatsFilterSchema = z.object({
+  profile: ProfileSchema.optional(),
+  country: z.string().trim().min(2).max(60).optional(),
+  jobType: JobTypeSchema.optional(),
+  workMode: WorkModeSchema.optional(),
+  days: z.coerce.number().int().min(7).max(3650).default(THRESHOLDS.wildcardDays),
+});
+export type StatsFilter = z.infer<typeof StatsFilterSchema>;
+
+export const CompetencyRefSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  type: CompetencyTypeSchema,
+});
+
+export const ShareItemSchema = z.object({
+  competency: CompetencyRefSchema,
+  jobs: z.number().int().nonnegative(),
+  share: z.number().min(0).max(1),
+});
+export type ShareItem = z.infer<typeof ShareItemSchema>;
+
+/** Respuesta del Perfil comodín (RF-18 pública). */
+export const WildcardProfileSchema = z.object({
+  sampleSize: z.number().int().nonnegative(),
+  insufficientData: z.boolean(),
+  days: z.number().int(),
+  threshold: z.number(),
+  items: z.array(ShareItemSchema),
+});
+export type WildcardProfile = z.infer<typeof WildcardProfileSchema>;
+
+export const RankingItemSchema = ShareItemSchema.extend({
+  requiredJobs: z.number().int().nonnegative(),
+  avgSalaryUsd: z.number().nullable(),
+  salarySample: z.number().int().nonnegative(),
+});
+export type RankingItem = z.infer<typeof RankingItemSchema>;
+
+export const RankingSchema = z.object({
+  sampleSize: z.number().int().nonnegative(),
+  insufficientData: z.boolean(),
+  days: z.number().int(),
+  items: z.array(RankingItemSchema),
+});
+export type Ranking = z.infer<typeof RankingSchema>;
+
+export const TrendPointSchema = z.object({
+  month: z.string().regex(/^\d{4}-\d{2}$/),
+  jobs: z.number().int().nonnegative(),
+  totalJobs: z.number().int().nonnegative(),
+  share: z.number().min(0).max(1),
+});
+export const TrendSchema = z.object({ competency: CompetencyRefSchema, points: z.array(TrendPointSchema) });
+export type Trend = z.infer<typeof TrendSchema>;
+
+/** Para la heurística de visibilidad: de dónde salen los datos y cuándo se actualizaron. */
+export const DataStatusSchema = z.object({
+  classifiedJobs: z.number().int(),
+  pendingJobs: z.number().int(),
+  sources: z.array(
+    z.object({ slug: SourceSlugSchema, name: z.string(), lastImportAt: z.iso.datetime().nullable() }),
+  ),
+});
+export type DataStatus = z.infer<typeof DataStatusSchema>;
