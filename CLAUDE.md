@@ -117,9 +117,11 @@ Detalle en `docs/estandares-de-calidad.md`. Resumen obligatorio:
 
 - **Antes de abrir archivos, leer `docs/INDEX.md`** (mapa de cada archivo con su propósito y exports). Regenerarlo con `node scripts/index-codigo.mjs` al agregar archivos.
 
-- **Gemini CLI programa, Claude revisa.** Las tareas de código se escriben chicas y precisas
-  (un archivo o una función, con rutas y firmas) en un archivo de texto y se ejecutan con
-  `bash scripts/gemini-task.sh tarea.txt`. Gemini sigue `GEMINI.md`. Claude revisa con
+- **Gemini CLI y Codex CLI programan, Claude revisa.** Las tareas de código se escriben chicas y
+  precisas (un archivo o una función, con rutas y firmas) en un archivo de texto y se ejecutan
+  con `bash scripts/gemini-task.sh tarea.txt` o `bash scripts/codex-task.sh tarea.txt` (siguen
+  `GEMINI.md` y `AGENTS.md`). Repartir según límites: si uno agota su cupo o falla, usar el otro.
+  Claude revisa con
   `git diff`, typecheck y tests, y corrige solo lo necesario.
 - **Ollama** (`qwen2.5-coder:7b`) queda para clasificar ofertas; programando resultó flojo.
 - **Modelos:** Sonnet para el trabajo mecánico; Opus solo para revisar o decidir.
