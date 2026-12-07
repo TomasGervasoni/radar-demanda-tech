@@ -117,9 +117,13 @@ Detalle en `docs/estandares-de-calidad.md`. Resumen obligatorio:
 
 - **Antes de abrir archivos, leer `docs/INDEX.md`** (mapa de cada archivo con su propósito y exports). Regenerarlo con `node scripts/index-codigo.mjs` al agregar archivos.
 
-- El código repetitivo (boilerplate, tipos, tests sencillos, CRUD) y la
-  documentación se generan con **Ollama local** (`qwen2.5-coder:7b`, con
-  Continue o `ollama run`), no con Claude. Claude revisa y corrige lo generado.
+- **Gemini CLI programa, Claude revisa.** Las tareas de código se escriben chicas y precisas
+  (un archivo o una función, con rutas y firmas) en un archivo de texto y se ejecutan con
+  `bash scripts/gemini-task.sh tarea.txt`. Gemini sigue `GEMINI.md`. Claude revisa con
+  `git diff`, typecheck y tests, y corrige solo lo necesario.
+- **Ollama** (`qwen2.5-coder:7b`) queda para clasificar ofertas; programando resultó flojo.
+- **Modelos:** Sonnet para el trabajo mecánico; Opus solo para revisar o decidir.
+- Una sesión nueva (o `/compact`) por etapa, para no arrastrar todo el historial.
 - Validar los cambios con `npm run typecheck` y los tests en vez de releer
   archivos enteros para comprobarlos.
 
