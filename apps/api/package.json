@@ -11,7 +11,8 @@
     "start": "node --env-file=../../.env src/index.ts",
     "test": "vitest run --passWithNoTests",
     "db:migrate": "node --env-file=../../.env src/db/migrate.ts",
-    "import": "node --env-file=../../.env src/modules/ingestion/run-import.ts"
+    "import": "node --env-file=../../.env src/modules/ingestion/run-import.ts",
+    "classify": "node --env-file=../../.env src/modules/classification/run-classify.ts"
   },
   "dependencies": {
     "@radar/shared": "^0.1.0",

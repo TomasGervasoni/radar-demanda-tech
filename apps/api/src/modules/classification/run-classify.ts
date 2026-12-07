@@ -1,0 +1,37 @@
+import { createPool } from "../../db/pool.ts";
+import { classifyJob } from "./client.ts";
+import { countPending, markNeedsReview, pendingJobs, saveClassification } from "./repository.ts";
+
+// `npm run classify [-- cantidad]`: clasifica ofertas pendientes con el servicio en Python.
+// Muestra progreso y tiempo restante estimado (visibilidad del estado del sistema).
+const classifierUrl = process.env["CLASSIFIER_URL"] ?? "http://localhost:8000";
+const limit = Number(process.argv[2] ?? Number.MAX_SAFE_INTEGER);
+
+const pool = createPool();
+try {
+  const total = Math.min(await countPending(pool), limit);
+  console.log(`Clasificando ${total} ofertas con ${classifierUrl}...`);
+  const started = Date.now();
+  let done = 0;
+  let failed = 0;
+  while (done + failed < total) {
+    const batch = await pendingJobs(pool, Math.min(10, total - done - failed));
+    if (batch.length === 0) break;
+    for (const job of batch) {
+      try {
+        await saveClassification(pool, job.id, await classifyJob(classifierUrl, job.title, job.description));
+        done++;
+      } catch (error) {
+        failed++;
+        await markNeedsReview(pool, job.id);
+        console.log(`  #${job.id} queda para revisión: ${error instanceof Error ? error.message.slice(0, 160) : String(error)}`);
+      }
+      const n = done + failed;
+      const secondsLeft = ((Date.now() - started) / 1000 / n) * (total - n);
+      console.log(`  ${n} de ${total} (${failed} para revisión) · faltan ~${Math.round(secondsLeft / 60)} min`);
+    }
+  }
+  console.log(`Listo: ${done} clasificadas, ${failed} para revisión.`);
+} finally {
+  await pool.end();
+}

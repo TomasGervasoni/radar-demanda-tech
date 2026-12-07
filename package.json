@@ -16,7 +16,9 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "db:migrate": "npm run db:migrate -w @radar/api",
-    "import": "npm run import -w @radar/api"
+    "import": "npm run import -w @radar/api",
+    "classify": "npm run classify -w @radar/api --",
+    "classifier:dev": "cd services/classifier && .venv\\Scripts\\python -m uvicorn app.main:app --port 8000"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
