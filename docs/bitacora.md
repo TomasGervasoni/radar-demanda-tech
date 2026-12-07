@@ -268,3 +268,38 @@ la base: si alguien cambia un lado, el otro igual protege los datos.
 **Simplificación a defender:** si una oferta pide "React o Vue", cuenta para
 las dos en el Perfil comodín. Es una aproximación consciente; el cálculo exacto
 por grupos de alternativas queda para la etapa de recomendación.
+
+---
+
+## Etapa 5: web pública con Next.js
+
+- `apps/web/` (Next.js 16 + React 19 + Tailwind). Dos páginas: `/` con el
+  **Perfil comodín** y `/ranking` con las competencias más pedidas y su sueldo
+  promedio en USD. Ambas se generan en el servidor (SEO, RNF-10).
+- `src/lib/api.ts`: pide los datos a la API, los valida con los esquemas
+  compartidos y los guarda en caché unos minutos (`"use cache"`).
+- `src/components/` (borradores de Ollama, corregidos): `ShareBar`,
+  `CompetencyGroups`, `SkeletonList`, `DataStatusBanner`, `FilterForm`,
+  `ErrorMessage`.
+
+**Heurísticas de Nielsen aplicadas**
+
+1. *Visibilidad:* cada sección carga detrás de un `<Suspense>` con un
+   **skeleton** y un texto ("Calculando el Perfil comodín…"); el botón de
+   filtros pasa a "Actualizando…" con spinner; una franja dice cuántas ofertas
+   hay, de qué fuentes, cuándo se importaron y si la IA está clasificando.
+2. *Lenguaje del usuario:* todo en español, perfiles con nombres legibles.
+9. *Errores:* si la API no responde: "No pudimos conectarnos con la API…
+   Recargá la página en unos segundos". Con menos de 30 ofertas: "Datos
+   insuficientes", nunca un porcentaje engañoso.
+10. *Ayuda:* "¿Cómo se calcula?" desplegable en la portada.
+
+**Concepto: Server Components y Suspense.** Las páginas son componentes que
+corren en el servidor y pueden hacer `await` de datos. `<Suspense>` muestra el
+skeleton mientras ese `await` termina y después "transmite" (streaming) el
+contenido real, sin bloquear el resto de la página.
+
+```powershell
+npm run dev -w @radar/api   # API en :3000
+npm run dev -w @radar/web   # web en http://localhost:3001
+```
