@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { JobInput, Seniority, WorkMode } from "@radar/shared";
 import { htmlToText } from "../html.ts";
+import { fetchJson, sleep } from "../source-adapter.ts";
+import type { SourceAdapter } from "../source-adapter.ts";
 
 /**
  * Importador de Get on Board (https://www.getonbrd.com/api/v0).
@@ -111,3 +113,26 @@ export function pageUrl(category: string, page: number): string {
   const expand = encodeURIComponent('["company"]');
   return `${GETONBOARD_API}/categories/${category}/jobs?per_page=100&page=${page}&expand=${expand}`;
 }
+
+/** Adaptador de Get on Board para el importador genérico. */
+export const getOnBoardAdapter: SourceAdapter = {
+  slug: "getonboard",
+  async *fetchPages(log) {
+    for (const category of GETONBOARD_CATEGORIES) {
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const body = GetOnBoardPageSchema.parse(await fetchJson(pageUrl(category, page)));
+        totalPages = body.meta.total_pages;
+        log(`  getonboard: ${category} ${page}/${totalPages}`);
+        yield body.data;
+        page++;
+        await sleep(500);
+      } while (page <= totalPages);
+    }
+  },
+  toJobInput(raw) {
+    const parsed = parseRawJob(raw);
+    return parsed === null ? null : toJobInput(parsed);
+  },
+};

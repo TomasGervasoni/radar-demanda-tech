@@ -139,3 +139,16 @@ function toListItem(row: JobRow): JobListItem {
     publishedAt: row.published_at.toISOString(),
   };
 }
+
+/** Cuántas veces se consultó la fuente en las últimas 24 h y su límite diario (Remotive: 4). */
+export async function countRecentRuns(db: pg.Pool, slug: SourceSlug): Promise<{ count: number; limit: number | null }> {
+  const result = await db.query<{ count: string; limit: number | null }>(
+    `SELECT count(r.id) AS count, s.max_requests_per_day AS limit
+       FROM source s LEFT JOIN import_run r ON r.source_id = s.id AND r.started_at > now() - interval '24 hours'
+      WHERE s.slug = $1
+      GROUP BY s.max_requests_per_day`,
+    [slug],
+  );
+  const row = result.rows[0];
+  return { count: Number(row?.count ?? 0), limit: row?.limit ?? null };
+}

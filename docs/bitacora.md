@@ -166,3 +166,29 @@ npm run dev -w @radar/api
 ```
 
 y abrir <http://localhost:3000/jobs?limit=5>.
+
+---
+
+## Etapa 2: Himalayas, Remotive y HN "Who is hiring"
+
+Todo vive en `apps/api/src/modules/ingestion/` (el **módulo de Ingesta**):
+
+- `source-adapter.ts`: define la interfaz `SourceAdapter` (slug, fetchPages, toJobInput); concepto: una interfaz es un contrato y el importador genérico `import-source.ts` trabaja con cualquier fuente sin conocerla (patrón adaptador).
+- `sources/himalayas.ts`: pagina con cursor, máximo 30 páginas, pausa de 1,1 s por el límite de 60 pedidos por minuto, filtra solo categorías tech.
+- `sources/remotive.ts`: un solo pedido por corrida; `run-import.ts` lo salta si ya hubo 4 corridas en 24 h, tal como piden sus términos; el sueldo es texto libre y no se usa.
+- `sources/hn.ts`: busca el último hilo mensual de "Who is hiring" y cada comentario de primer nivel es una oferta.
+- `run-import.ts`: corre todas las fuentes y si una falla las otras siguen.
+- Concepto `async generator` (async function* con yield): entrega las páginas de a una sin cargar todo en memoria.
+- El código de las fuentes y sus tests los escribió Ollama en la GPU local y Claude los corrigió: errores típicos encontrados: filtro tech invertido, Remotive hacía varios pedidos (violaba el límite), tipos inexistentes, tests que esperaban valores que no existen. Resultado real: Himalayas 222, Remotive 4, HN 161, más 551 de Get on Board = 938 ofertas.
+
+**Pregunta de entrevista:** *¿Por qué un adaptador por fuente?*
+
+Para sumar una fuente nueva alcanza con escribir su adaptador: el importador, el registro de ejecuciones y la base no cambian (principio abierto/cerrado). Además cada adaptador se testea solo, sin red.
+
+```powershell
+npm run import
+npm run import -- hn
+```
+
+
+**Pendiente para decidir:** la API de cotizaciones a USD (Himalayas trae sueldos anuales y en otras monedas) y la programación diaria automática (Programador de tareas de Windows).
