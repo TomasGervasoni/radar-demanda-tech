@@ -1,0 +1,35 @@
+import { PROFILES, StatsFilterSchema } from "@radar/shared";
+import type { Profile, StatsFilter } from "@radar/shared";
+
+/** Nombres en español para mostrar (heurística 2: el lenguaje del usuario). */
+export const PROFILE_LABELS: Readonly<Record<Profile, string>> = {
+  backend: "Backend",
+  frontend: "Frontend",
+  fullstack: "Full Stack",
+  mobile: "Mobile",
+  data: "Datos",
+  devops: "DevOps",
+  qa: "QA / Testing",
+  ml_ai: "Machine Learning / IA",
+  security: "Seguridad",
+  other: "Otro",
+};
+
+export const PROFILE_OPTIONS = PROFILES.map((value) => ({ value, label: PROFILE_LABELS[value] }));
+
+/** Lee los filtros de la URL; lo inválido se ignora en vez de romper la página. */
+export function parseFilters(searchParams: Record<string, string | string[] | undefined>): StatsFilter {
+  const first = (key: string) => {
+    const value = searchParams[key];
+    return Array.isArray(value) ? value[0] : value;
+  };
+  const candidate = {
+    profile: first("profile") || undefined,
+    country: first("country") || undefined,
+    jobType: first("jobType") || undefined,
+    workMode: first("workMode") || undefined,
+    days: first("days") || undefined,
+  };
+  const parsed = StatsFilterSchema.safeParse(candidate);
+  return parsed.success ? parsed.data : StatsFilterSchema.parse({});
+}

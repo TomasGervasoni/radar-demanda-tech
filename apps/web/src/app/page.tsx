@@ -1,0 +1,83 @@
+import { Suspense } from "react";
+import { THRESHOLDS } from "@radar/shared";
+import { CompetencyGroups } from "@/components/CompetencyGroups";
+import { DataStatusBanner } from "@/components/DataStatusBanner";
+import { FilterForm } from "@/components/FilterForm";
+import { SkeletonList } from "@/components/SkeletonList";
+import { ErrorMessage } from "@/components/ErrorMessage";
+import { getDataStatus, getWildcardProfile } from "@/lib/api";
+import { PROFILE_LABELS, PROFILE_OPTIONS, parseFilters } from "@/lib/filters";
+
+/** Portada: el Perfil comodín (CU-12, HU-11 sin cuenta). */
+export default function HomePage(props: PageProps<"/">) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">El Perfil comodín</h1>
+        <p className="mt-2 max-w-2xl text-gray-700">
+          Lo mínimo que pide más de la mitad de las ofertas de los últimos {THRESHOLDS.wildcardDays} días: tecnologías,
+          habilidades blandas, certificaciones y evidencia. Es lo primero que conviene tener.
+        </p>
+        <details className="mt-2 max-w-2xl text-sm text-gray-600">
+          <summary className="cursor-pointer text-emerald-800">¿Cómo se calcula?</summary>
+          <p className="mt-1">
+            Una IA lee cada oferta y marca qué pide como indispensable o deseable. Entra al Perfil comodín toda
+            competencia indispensable en más del {THRESHOLDS.wildcard * 100}% de las ofertas del filtro. Con menos de{" "}
+            {THRESHOLDS.minSample} ofertas no mostramos porcentajes para no engañar.
+          </p>
+        </details>
+      </div>
+
+      <Suspense fallback={<SkeletonList rows={1} label="Cargando estado de los datos…" />}>
+        <StatusSection />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <Filters searchParams={props.searchParams} />
+      </Suspense>
+
+      <Suspense fallback={<SkeletonList label="Calculando el Perfil comodín…" />}>
+        <WildcardSection searchParams={props.searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function StatusSection() {
+  try {
+    return <DataStatusBanner status={await getDataStatus()} />;
+  } catch {
+    return null; // el error principal lo muestra la sección del perfil
+  }
+}
+
+async function Filters({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const filter = parseFilters(await searchParams);
+  return <FilterForm profiles={PROFILE_OPTIONS} current={filter} />;
+}
+
+async function WildcardSection({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const filter = parseFilters(await searchParams);
+  try {
+    const profile = await getWildcardProfile(filter);
+    const scope = [filter.profile ? PROFILE_LABELS[filter.profile] : "Todos los perfiles", filter.country ?? "todos los países"].join(" · ");
+    if (profile.insufficientData) {
+      return (
+        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          Datos insuficientes para {scope}: hay {profile.sampleSize} ofertas clasificadas y hacen falta al menos{" "}
+          {THRESHOLDS.minSample}. Probá con un filtro más amplio.
+        </p>
+      );
+    }
+    return (
+      <section aria-labelledby="perfil-titulo" className="space-y-3">
+        <h2 id="perfil-titulo" className="text-sm text-gray-700">
+          {scope} · {profile.sampleSize} ofertas
+        </h2>
+        <CompetencyGroups items={profile.items} />
+      </section>
+    );
+  } catch (error) {
+    return <ErrorMessage error={error} />;
+  }
+}
