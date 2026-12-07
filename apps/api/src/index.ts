@@ -1,4 +1,8 @@
+import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
 import { buildApp } from "./app.ts";
+import { registerIdentityRoutes } from "./modules/identity/routes.ts";
+import { registerRecommendationRoutes } from "./modules/recommendation/routes.ts";
 import { createPool } from "./db/pool.ts";
 import { dataStatus, ranking, trend, wildcardProfile } from "./modules/analytics/repository.ts";
 import { listJobs } from "./modules/ingestion/repository.ts";
@@ -11,6 +15,12 @@ const app = buildApp({
   trend: (id, filter) => trend(pool, id, filter),
   dataStatus: () => dataStatus(pool),
 });
+// Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
+await app.register(cookie);
+await app.register(rateLimit, { global: false });
+registerIdentityRoutes(app, pool);
+registerRecommendationRoutes(app, pool);
+
 const port = Number(process.env["API_PORT"] ?? 3000);
 
 await app.listen({ port, host: "0.0.0.0" });

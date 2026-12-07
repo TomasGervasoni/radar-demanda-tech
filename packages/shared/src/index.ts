@@ -3,3 +3,4 @@
 export * from "./job.ts";
 export * from "./classification.ts";
 export * from "./analytics.ts";
+export * from "./user.ts";

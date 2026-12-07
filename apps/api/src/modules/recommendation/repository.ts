@@ -1,0 +1,174 @@
+import type pg from "pg";
+import type { CompetencyType, FeedItem, JobListItem, Me, PlanStep, TrackingStatus, UserCompetency, UserCompetencyInput } from "@radar/shared";
+
+/** Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. */
+
+export async function listUserCompetencies(db: pg.Pool, userId: number): Promise<UserCompetency[]> {
+  const result = await db.query<{ id: number; name: string; type: CompetencyType; evidence_url: string | null }>(
+    `SELECT c.id, c.name, c.type, uc.evidence_url FROM user_competency uc
+       JOIN competency c ON c.id = uc.competency_id WHERE uc.user_id = $1 ORDER BY c.type, c.name`,
+    [userId],
+  );
+  return result.rows.map((r) => ({ competency: { id: r.id, name: r.name, type: r.type }, evidenceUrl: r.evidence_url }));
+}
+
+/** Reemplaza todas las competencias del usuario en una transacción. Solo acepta competencias aprobadas. */
+export async function replaceUserCompetencies(db: pg.Pool, userId: number, items: UserCompetencyInput[]): Promise<void> {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("DELETE FROM user_competency WHERE user_id = $1", [userId]);
+    if (items.length > 0) {
+      await client.query(
+        `INSERT INTO user_competency (user_id, competency_id, evidence_url)
+         SELECT $1, t.id, t.url FROM unnest($2::int[], $3::text[]) AS t(id, url)
+         JOIN competency c ON c.id = t.id AND c.is_approved
+         ON CONFLICT DO NOTHING`,
+        [userId, items.map((i) => i.competencyId), items.map((i) => i.evidenceUrl)],
+      );
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Autocompletado del catálogo (HU-07): solo competencias aprobadas, nada de texto libre. */
+export async function searchCompetencies(db: pg.Pool, q: string, limit: number) {
+  const result = await db.query<{ id: number; name: string; type: CompetencyType }>(
+    `SELECT DISTINCT c.id, c.name, c.type, (lower(c.name) = lower($1)) AS exact
+       FROM competency c LEFT JOIN competency_alias a ON a.competency_id = c.id
+      WHERE c.is_approved AND (c.name ILIKE '%' || $1 || '%' OR a.alias LIKE lower($1) || '%')
+      ORDER BY exact DESC, c.name LIMIT $2`,
+    [q, limit],
+  );
+  return result.rows.map((r) => ({ id: r.id, name: r.name, type: r.type }));
+}
+
+/**
+ * Grupos de requisitos de cada oferta vigente, marcando si el usuario cumple cada grupo
+ * (RN-02: alcanza con una de las alternativas). Solo cuentan opciones aprobadas.
+ */
+const GROUPS_SQL = `
+  WITH uc AS (SELECT competency_id FROM user_competency WHERE user_id = $1),
+  g AS (
+    SELECT r.job_id, r.id AS requirement_id, r.kind,
+           bool_or(o.competency_id IN (SELECT competency_id FROM uc)) AS met,
+           string_agg(c.name, ' o ' ORDER BY c.name) AS label
+      FROM requirement r
+      JOIN requirement_option o ON o.requirement_id = r.id
+      JOIN competency c ON c.id = o.competency_id AND c.is_approved
+      JOIN job j ON j.id = r.job_id AND j.is_active
+     GROUP BY r.job_id, r.id, r.kind
+  )`;
+
+/** RN-12: las preferencias del usuario filtran antes de calcular la cobertura. */
+const PREFERENCES_SQL = `
+  ($2::text IS NULL OR j.seniority IS NULL OR j.seniority = $2)
+  AND (cardinality($3::text[]) = 0 OR j.work_mode IS NULL OR j.work_mode = ANY($3))
+  AND (cardinality($4::text[]) = 0 OR cardinality(j.countries) = 0
+       OR EXISTS (SELECT 1 FROM unnest(j.countries) c
+                  WHERE lower(c) = ANY(SELECT lower(x) FROM unnest($4::text[]) x)
+                     OR lower(c) IN ('remote', 'worldwide', 'anywhere', 'latam', 'latin america')))`;
+
+interface FeedRow {
+  id: number; title: string; company: string | null; source_slug: JobListItem["source"]["slug"]; source_name: string;
+  original_url: string; countries: string[]; work_mode: JobListItem["workMode"]; job_type: JobListItem["jobType"];
+  seniority: JobListItem["seniority"]; salary_min: string | null; salary_max: string | null; currency: string | null;
+  salary_period: JobListItem["salaryPeriod"]; published_at: Date; total: string; met: string;
+  missing: string[] | null; bonus: string[] | null; tracking: TrackingStatus | null; compatible_count: string; total_count: string;
+}
+
+/** RN-10 / RN-11: ofertas al 100% primero, después las de 60% a 99% con lo que falta. */
+export async function feed(db: pg.Pool, user: Me, limit: number, offset: number) {
+  const result = await db.query<FeedRow>(
+    `${GROUPS_SQL},
+     scored AS (
+       SELECT g.job_id,
+              count(*) FILTER (WHERE kind = 'required') AS total,
+              count(*) FILTER (WHERE kind = 'required' AND met) AS met,
+              array_agg(label) FILTER (WHERE kind = 'required' AND NOT met) AS missing,
+              array_agg(label) FILTER (WHERE kind = 'nice_to_have' AND met) AS bonus
+         FROM g GROUP BY g.job_id
+     )
+     SELECT j.id, j.title, j.company, s.slug AS source_slug, s.name AS source_name, j.original_url, j.countries,
+            j.work_mode, j.job_type, j.seniority, j.salary_min, j.salary_max, j.currency, j.salary_period,
+            j.published_at, sc.total, sc.met, sc.missing, sc.bonus, t.status AS tracking,
+            count(*) FILTER (WHERE sc.met = sc.total) OVER () AS compatible_count, count(*) OVER () AS total_count
+       FROM scored sc
+       JOIN job j ON j.id = sc.job_id
+       JOIN source s ON s.id = j.source_id
+       LEFT JOIN job_tracking t ON t.job_id = j.id AND t.user_id = $1
+      WHERE sc.total > 0 AND sc.met * 100 >= sc.total * 60
+        AND (t.status IS DISTINCT FROM 'discarded')
+        AND ${PREFERENCES_SQL}
+      ORDER BY (sc.met = sc.total) DESC, j.published_at DESC
+      LIMIT $5 OFFSET $6`,
+    [user.id, user.seniority, user.workModes, user.countries, limit, offset],
+  );
+  const items: FeedItem[] = result.rows.map((r) => ({
+    job: {
+      id: r.id, title: r.title, company: r.company, source: { slug: r.source_slug, name: r.source_name },
+      originalUrl: r.original_url, countries: r.countries, workMode: r.work_mode, jobType: r.job_type,
+      seniority: r.seniority, salaryMin: r.salary_min === null ? null : Number(r.salary_min),
+      salaryMax: r.salary_max === null ? null : Number(r.salary_max), currency: r.currency?.trim() ?? null,
+      salaryPeriod: r.salary_period, publishedAt: r.published_at.toISOString(),
+    },
+    coverage: Math.floor((Number(r.met) * 100) / Number(r.total)),
+    missing: r.missing ?? [],
+    bonus: r.bonus ?? [],
+    tracking: r.tracking,
+  }));
+  const first = result.rows[0];
+  const compatible = first === undefined ? 0 : Number(first.compatible_count);
+  const almost = first === undefined ? 0 : Number(first.total_count) - compatible;
+  return { compatible, almost, items };
+}
+
+/**
+ * RN-21 / HU-09: para cada competencia que le falta al usuario, cuántas ofertas pasan a
+ * cumplirse al 100% si la aprende (todas sus faltas indispensables la incluyen como opción).
+ */
+export async function unlocks(db: pg.Pool, user: Me): Promise<PlanStep[]> {
+  const result = await db.query<{
+    id: number; name: string; type: CompetencyType; cost: PlanStep["cost"]; jobs: string; avg_salary: string | null;
+  }>(
+    `${GROUPS_SQL},
+     unmet AS (SELECT g.job_id, g.requirement_id FROM g JOIN job j ON j.id = g.job_id
+                WHERE g.kind = 'required' AND NOT g.met AND ${PREFERENCES_SQL}),
+     unmet_count AS (SELECT job_id, count(*) AS n FROM unmet GROUP BY job_id),
+     candidate AS (
+       SELECT u.job_id, o.competency_id, count(DISTINCT u.requirement_id) AS covers
+         FROM unmet u JOIN requirement_option o ON o.requirement_id = u.requirement_id
+        GROUP BY u.job_id, o.competency_id
+     )
+     SELECT c.id, c.name, c.type, c.cost, count(*) AS jobs, avg(j.salary_usd_monthly) AS avg_salary
+       FROM candidate k
+       JOIN unmet_count uc ON uc.job_id = k.job_id AND uc.n = k.covers
+       JOIN competency c ON c.id = k.competency_id AND c.is_approved
+       JOIN job j ON j.id = k.job_id
+      GROUP BY c.id ORDER BY jobs DESC, c.name LIMIT 200`,
+    [user.id, user.seniority, user.workModes, user.countries],
+  );
+  return result.rows.map((r) => ({
+    competency: { id: r.id, name: r.name, type: r.type },
+    unlocksJobs: Number(r.jobs),
+    avgSalaryUsd: r.avg_salary === null ? null : Math.round(Number(r.avg_salary)),
+    cost: r.cost,
+  }));
+}
+
+export async function setTracking(db: pg.Pool, userId: number, jobId: number, status: TrackingStatus | null): Promise<void> {
+  if (status === null) {
+    await db.query("DELETE FROM job_tracking WHERE user_id = $1 AND job_id = $2", [userId, jobId]);
+    return;
+  }
+  await db.query(
+    `INSERT INTO job_tracking (user_id, job_id, status) VALUES ($1, $2, $3)
+     ON CONFLICT (user_id, job_id) DO UPDATE SET status = EXCLUDED.status, updated_at = now()`,
+    [userId, jobId, status],
+  );
+}

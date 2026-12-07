@@ -15,8 +15,13 @@
     "classify": "node --env-file=../../.env src/modules/classification/run-classify.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.0",
     "@radar/shared": "^0.1.0",
+    "bcryptjs": "^3.0.3",
     "fastify": "^5.12.8",
+    "jose": "^6.3.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
