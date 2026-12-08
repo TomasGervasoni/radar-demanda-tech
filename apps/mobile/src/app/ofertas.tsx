@@ -96,6 +96,11 @@ export default function OffersScreen() {
           </Pressable>
           <Text style={common.muted}>{item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name}</Text>
           {item.missing.length > 0 && <Text style={styles.missing}>Te falta: {item.missing.join(", ")}</Text>}
+          <Text style={common.muted}>
+            {item.notCompared.length > 0
+              ? `El % solo compara palabras clave. Revisá en la oferta: ${item.notCompared.join(", ")}.`
+              : "El % solo compara palabras clave: leé la oferta antes de postularte."}
+          </Text>
           {item.trackingNote !== null && <Text style={common.muted}>Nota: {item.trackingNote}</Text>}
           <View style={styles.row}>
             {ACTIONS.map(({ status, label }) => {

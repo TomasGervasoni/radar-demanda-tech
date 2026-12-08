@@ -1,4 +1,5 @@
 import type pg from "pg";
+import { detectUncompared } from "@radar/shared";
 import type { ApplyOutcome, ApplyResult, CompetencyType, FeedItem, JobListItem, Me, PlanStep, TrackingStatus, UserCompetency, UserCompetencyInput } from "@radar/shared";
 
 /** Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. */
@@ -129,7 +130,7 @@ interface FeedRow {
   id: number; title: string; company: string | null; source_slug: JobListItem["source"]["slug"]; source_name: string;
   original_url: string; countries: string[]; work_mode: JobListItem["workMode"]; job_type: JobListItem["jobType"];
   seniority: JobListItem["seniority"]; salary_min: string | null; salary_max: string | null; currency: string | null;
-  salary_period: JobListItem["salaryPeriod"]; published_at: Date; total: string; met: string;
+  salary_period: JobListItem["salaryPeriod"]; published_at: Date; description: string | null; total: string; met: string;
   missing: string[] | null; bonus: string[] | null; tracking: TrackingStatus | null; tracking_note: string | null; compatible_count: string; total_count: string;
 }
 
@@ -147,7 +148,7 @@ export async function feed(db: pg.Pool, user: Me, limit: number, offset: number,
      )
      SELECT j.id, j.title, j.company, s.slug AS source_slug, s.name AS source_name, j.original_url, j.countries,
             j.work_mode, j.job_type, j.seniority, j.salary_min, j.salary_max, j.currency, j.salary_period,
-            j.published_at, sc.total, sc.met, sc.missing, sc.bonus, t.status AS tracking, t.note AS tracking_note,
+            j.published_at, j.description, sc.total, sc.met, sc.missing, sc.bonus, t.status AS tracking, t.note AS tracking_note,
             count(*) FILTER (WHERE sc.met = sc.total) OVER () AS compatible_count, count(*) OVER () AS total_count
        FROM scored sc
        JOIN job j ON j.id = sc.job_id
@@ -171,6 +172,7 @@ export async function feed(db: pg.Pool, user: Me, limit: number, offset: number,
     coverage: Math.floor((Number(r.met) * 100) / Number(r.total)),
     missing: r.missing ?? [],
     bonus: r.bonus ?? [],
+    notCompared: detectUncompared(`${r.title} ${r.description ?? ""}`),
     tracking: r.tracking,
     trackingNote: r.tracking_note,
   }));

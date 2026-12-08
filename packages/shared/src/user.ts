@@ -46,6 +46,8 @@ export const FeedItemSchema = z.object({
   coverage: z.number().int().min(0).max(100),
   missing: z.array(z.string()),
   bonus: z.array(z.string()),
+  /** Requisitos que el % NO compara y que la oferta menciona (experiencia, idioma, título...): leerlos en la oferta. */
+  notCompared: z.array(z.string()).default([]),
   tracking: z.enum(["favorite", "applied", "interview", "discarded"]).nullable(),
   trackingNote: z.string().nullable().default(null),
 });

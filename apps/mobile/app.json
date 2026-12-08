@@ -59,6 +59,12 @@
         "projectId": "6d5a59a6-1d6a-41ff-a475-ca981950cbac"
       }
     },
-    "owner": "radartechtgorganized"
+    "owner": "radartechtgorganized",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/6d5a59a6-1d6a-41ff-a475-ca981950cbac"
+    }
   }
 }

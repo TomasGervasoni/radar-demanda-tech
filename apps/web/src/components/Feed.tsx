@@ -139,6 +139,11 @@ export function Feed() {
             {item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name} · {dateFormat.format(new Date(item.job.publishedAt))}
           </p>
           {item.missing.length > 0 && <p className="mt-2 text-sm text-amber-900">Te falta: {item.missing.join(", ")}</p>}
+          <p className="mt-1 text-xs text-gray-700">
+            {item.notCompared.length > 0
+              ? <>El % solo compara palabras clave. <strong>Revisá en la oferta:</strong> {item.notCompared.join(", ")}.</>
+              : "El % solo compara palabras clave: leé la oferta antes de postularte."}
+          </p>
           {item.bonus.length > 0 && <p className="mt-1 text-xs text-gray-600">Además sumás: {item.bonus.join(", ")}</p>}
           {item.trackingNote !== null && <p className="mt-2 text-xs text-gray-600">Nota: {item.trackingNote}</p>}
           <div className="mt-4 flex gap-2">
