@@ -42,3 +42,7 @@ data/*.apk
 data/logs/
 *.apk
 *.jsonl
+
+# Modelo de ML entrenado (se regenera con npm run ml:train)
+services/classifier/ml/artifacts/
+data/ml/

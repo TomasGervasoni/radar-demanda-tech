@@ -12,10 +12,3 @@ describe("looksNonIt", () => {
     expect(looksNonIt("Backend Developer")).toBe(false);
   });
 });
-
-describe("looksNonIt (gestión)", () => {
-  it("descarta gestión y riesgo sin rol técnico", () => {
-    expect(looksNonIt("Senior Manager, Product Management, Risk Decisioning Platform")).toBe(true);
-    expect(looksNonIt("Principal ML Scientist – Predictive Toxicology")).toBe(false);
-  });
-});

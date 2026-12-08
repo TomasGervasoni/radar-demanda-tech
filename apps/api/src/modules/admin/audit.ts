@@ -1,9 +1,20 @@
 import type pg from "pg";
-import { THRESHOLDS } from "@radar/shared";
+import { DataAuditSchema, THRESHOLDS } from "@radar/shared";
 import type { DataAudit } from "@radar/shared";
 
 const n = (v: unknown) => Number(v ?? 0);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Métricas del modelo propio de ML, pedidas al clasificador; null si no responde o no está entrenado. */
+async function fetchMlMetrics(): Promise<DataAudit["ml"]> {
+  try {
+    const response = await fetch((process.env["CLASSIFIER_URL"] ?? "http://localhost:8000") + "/ml/metrics", { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return null;
+    return DataAuditSchema.shape.ml.parse(await response.json());
+  } catch {
+    return null;
+  }
+}
 
 /** Auditoría para el admin: números absolutos de cada filtro y validación del conteo contra una búsqueda de texto simple. */
 export async function dataAudit(db: pg.Pool): Promise<DataAudit> {
@@ -85,6 +96,8 @@ export async function dataAudit(db: pg.Pool): Promise<DataAudit> {
     };
   }
 
+  const ml = await fetchMlMetrics();
+
   return {
     checkedAt: new Date().toISOString(),
     days,
@@ -99,6 +112,7 @@ export async function dataAudit(db: pg.Pool): Promise<DataAudit> {
     },
     denominator,
     top: topRows,
+    ml,
     sample,
   };
 }

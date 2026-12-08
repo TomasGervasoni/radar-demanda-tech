@@ -47,5 +47,7 @@ export type AiProvider = z.infer<typeof AiProviderSchema>;
 export const ClassifyResponseSchema = z.object({
   provider: AiProviderSchema,
   classification: ClassificationSchema,
+  /** Segunda opinión del modelo propio de ML (scikit-learn); null si todavía no está entrenado. */
+  mlOpinion: z.object({ profile: z.string(), confidence: z.number(), isItProbability: z.number() }).nullish(),
 });
 export type ClassifyResponse = z.infer<typeof ClassifyResponseSchema>;

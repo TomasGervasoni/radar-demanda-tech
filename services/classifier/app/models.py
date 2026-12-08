@@ -47,6 +47,15 @@ class ClassifyRequest(Strict):
     description: str
 
 
+class MlOpinion(Strict):
+    """Segunda opinión del modelo propio: rol más probable y confianza."""
+
+    profile: Profile
+    confidence: float
+    isItProbability: float
+
+
 class ClassifyResponse(Strict):
     provider: ProviderName
     classification: Classification
+    mlOpinion: MlOpinion | None = None

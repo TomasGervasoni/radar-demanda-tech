@@ -455,3 +455,10 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
   Concepto: una *vista materializada* guarda el resultado de una consulta; por eso hay que recrearla al cambiar la regla.
 - `non-it-filter.ts` replica la regla de título en la importación (ofertas nuevas se filtran antes de entrar).
 - **`scripts/movil-usb.ps1` / `npm run movil`**: `adb reverse` (el celular ve `localhost` de la PC por USB) y abre Expo Go. `-Watch` re-aplica al reconectar.
+
+## Modelo propio de ML, conceptos técnicos y AWS
+- Se revirtió el filtro de gestión (migración `0012`): manager/director/product cuentan, porque piden conocimiento técnico.
+  Migración `0013`: estructuras de datos, diseño de sistemas, arquitectura de software y patrones de diseño pasan al catálogo (unificando variantes).
+- Modelo de ML con scikit-learn: ver `docs/guia-machine-learning.md`. Comandos: `npm run ml:export`, `npm run ml:train`.
+- CI/CD descrito con precisión en `docs/ci-cd.md`; despliegue orientado a AWS en `docs/despliegue-aws.md` (AWS 142 ofertas vs Google Cloud 75).
+- El celular queda despierto mientras está enchufado por USB: `adb shell svc power stayon usb` (revertir con `svc power stayon false`).

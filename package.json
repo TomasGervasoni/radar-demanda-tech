@@ -19,11 +19,13 @@
     "import": "npm run import -w @radar/api",
     "classify": "npm run classify -w @radar/api --",
     "enrich": "npm run enrich -w @radar/api",
+    "ml:export": "npm run ml:export -w @radar/api",
     "sync": "npm run import && npm run classify",
     "classifier:dev": "cd services/classifier && .venv\\Scripts\\python -m uvicorn app.main:app --port 8000",
     "make-admin": "npm run make-admin -w @radar/api --",
     "movil": "powershell -ExecutionPolicy Bypass -File scripts/movil-usb.ps1",
-    "estado": "npm run estado -w @radar/api --silent"
+    "estado": "npm run estado -w @radar/api --silent",
+    "ml:train": "node scripts/ml-train.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

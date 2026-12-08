@@ -63,6 +63,16 @@ export const DataAuditSchema = z.object({
     /** Validación independiente: cuántas descripciones nombran la palabra (solo tecnologías). */
     textMentions: z.number().int().nullable(),
   })),
+  /** Modelo propio de ML: métricas de evaluación (null si el clasificador no está o no se entrenó). */
+  ml: z.object({
+    trainedAt: z.string(),
+    dataset: z.number().int(),
+    models: z.array(z.object({
+      name: z.string(), train: z.number().int(), test: z.number().int(),
+      accuracy: z.number(), baselineAccuracy: z.number(), macroF1: z.number(),
+      classes: z.record(z.string(), z.object({ precision: z.number(), recall: z.number(), "f1-score": z.number(), support: z.number() })),
+    })),
+  }).nullable(),
   sample: z.object({
     raw: z.record(z.string(), z.unknown()),
     classified: z.object({ profile: z.string(), requirements: z.array(z.object({ kind: z.string(), options: z.array(z.string()) })) }),
