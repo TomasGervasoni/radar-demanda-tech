@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { THRESHOLDS, type WildcardProfile } from "@radar/shared";
-import { CompetencyGroups } from "@/components/CompetencyGroups";
+import { TypeSection, specializeHint } from "@/components/WildcardTop";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
 import { EducationPanel } from "@/components/EducationPanel";
 import { Expectations } from "@/components/Expectations";
@@ -44,11 +44,15 @@ export default function HomePage(props: PageProps<"/">) {
       </Suspense>
 
       <Suspense fallback={<SkeletonList label="Calculando el Perfil comodín…" />}>
-        <WildcardSection searchParams={props.searchParams} />
+        <WildcardSection searchParams={props.searchParams} part="top" />
       </Suspense>
 
       <Suspense fallback={<SkeletonList rows={2} label="Calculando formación y combinaciones…" />}>
         <EducationSection searchParams={props.searchParams} />
+      </Suspense>
+
+      <Suspense fallback={<SkeletonList rows={2} label="Calculando lo que se espera…" />}>
+        <WildcardSection searchParams={props.searchParams} part="rest" />
       </Suspense>
     </div>
   );
@@ -68,7 +72,7 @@ function TopNotice({ profile }: { profile: WildcardProfile }) {
   return (
     <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
       Ninguna competencia llega al {profile.threshold * 100}% de las {profile.sampleSize} ofertas, así que todavía no hay
-      un Perfil comodín. Mostramos las más pedidas: por ejemplo, {first.competency.name} aparece en{" "}
+      un Perfil comodín. Mostramos las más pedidas de cada tipo: por ejemplo, {first.competency.name} aparece en{" "}
       {first.jobs} de {profile.sampleSize} ofertas ({Math.round(first.share * 100)}%). Con más ofertas clasificadas y
       un perfil elegido (arriba) los porcentajes se concentran.
     </p>
@@ -80,7 +84,7 @@ async function Filters({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return <FilterForm profiles={PROFILE_OPTIONS} current={filter} />;
 }
 
-async function WildcardSection({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+async function WildcardSection({ searchParams, part }: Pick<PageProps<"/">, "searchParams"> & { part: "top" | "rest" }) {
   const filter = parseFilters(await searchParams);
   try {
     const profile = await getWildcardProfile(filter);
@@ -93,20 +97,22 @@ async function WildcardSection({ searchParams }: Pick<PageProps<"/">, "searchPar
         </p>
       );
     }
+    if (part === "rest") {
+      return (
+        <div className="space-y-6">
+          <Expectations profile={profile} level={filter.seniority} />
+          <TypeSection profile={profile} type="evidence" />
+        </div>
+      );
+    }
     return (
-      <section aria-labelledby="perfil-titulo" className="space-y-3">
+      <section aria-labelledby="perfil-titulo" className="space-y-4">
         <h2 id="perfil-titulo" className="text-sm text-gray-700">
           {scope} · {profile.sampleSize} ofertas
         </h2>
-        {profile.items.length > 0 ? (
-          <CompetencyGroups items={profile.items} />
-        ) : (
-          <>
-            <TopNotice profile={profile} />
-            <CompetencyGroups items={profile.topItems} />
-          </>
-        )}
-        <Expectations profile={profile} level={filter.seniority} />
+        {profile.items.length === 0 && <TopNotice profile={profile} />}
+        <TypeSection profile={profile} type="technology" hint={specializeHint(profile)} />
+        <TypeSection profile={profile} type="soft_skill" />
       </section>
     );
   } catch (error) {

@@ -435,3 +435,9 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **`GET /stats/roles` y página `/roles` (web) + tarjeta en la app:** por rol, las tecnologías más incluidas (% sobre las ofertas del rol), habilidades y certificaciones deducidas del catálogo.
 - **`GET /me/role-fit` y "Recomendado para vos" (Cuenta, web y app):** `scoreRoleFit` pondera cada conocimiento del rol por el % de ofertas que lo incluyen y calcula cuánto ya tiene la persona, qué le falta y qué certificación sirve. Con test (`role-fit.test.ts`).
 - **Flujo de entrada:** `npm run sync` = importar (descarta por título lo que no es IT) + clasificar con la IA. Una oferta sin clasificar nunca entra al cálculo (las vistas solo leen las `classified` y vigentes).
+
+## Auditoría de recall del clasificador y Perfil comodín por secciones
+
+- **Auditoría (60 ofertas al azar):** se comparó lo que extrajo la IA contra una búsqueda de texto de cada tecnología aprobada. La IA local (7B) encontraba solo ~40% de las tecnologías que aparecen en el texto: copiaba frases enteras ("JavaScript y/o Python", "SQL (PostgreSQL)") que quedaban "sin aprobar" y no contaban. El script es `data/audit-recall.mjs`.
+- **Corrección (`classification/enrich.ts`):** después de clasificar, se buscan en el texto las tecnologías aprobadas (con alias) que la IA no extrajo y se agregan como requisito, heredando indispensable/deseable de la frase donde estaban. Nombres ambiguos (Go, C, R, Express, Spark, Swift, Excel, Agile) solo entran por alias. `npm run enrich` lo aplica a todo lo ya clasificado; `npm run classify` lo hace al clasificar. Limitación: cuenta cualquier mención (también una incidental), igual que la definición del %.
+- **Perfil comodín por secciones:** Tecnologías (en qué especializarte) → Habilidades → Combinaciones ganadoras → Lo que realmente se espera → Evidencia. Cada tipo tiene su propio top (`topByType`), así no se quitan lugares.

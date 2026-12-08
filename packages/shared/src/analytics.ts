@@ -67,6 +67,13 @@ export const WildcardProfileSchema = z.object({
   items: z.array(ShareItemSchema),
   /** Las más pedidas aunque no lleguen al umbral, para tener siempre algo que mirar. */
   topItems: z.array(ShareItemSchema),
+  /** Top propio de cada tipo (tecnologías, habilidades, certificaciones, evidencia): cada sección tiene sus lugares. */
+  topByType: z.object({
+    technology: z.array(ShareItemSchema),
+    soft_skill: z.array(ShareItemSchema),
+    certification: z.array(ShareItemSchema),
+    evidence: z.array(ShareItemSchema),
+  }),
   /** Dato (no opinión): cuánto piden las ofertas del filtro y cuál es el núcleo real. */
   expectations: z.object({
     /** Promedio de competencias indispensables por oferta. */
