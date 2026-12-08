@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { z } from "zod";
-import { EducationReportSchema, ProgressSchema, UserCompetencySchema, WildcardProfileSchema, type ShareItem } from "@radar/shared";
+import { EducationReportSchema, planPhrase, ProgressSchema, UserCompetencySchema, WildcardProfileSchema, type ShareItem } from "@radar/shared";
 import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useSession } from "@/lib/session";
@@ -65,7 +65,7 @@ export default function HomeScreen() {
           </View>
           {progress.data.plan.slice(0, 3).map((step) => (
             <Text key={step.competency.id} style={styles.item}>
-              Aprendé {step.competency.name}: desbloquea {step.unlocksJobs} oferta(s)
+              {planPhrase(step.competency)}: desbloquea {step.unlocksJobs} oferta(s)
               {step.cost === "paid" || step.cost === "unknown" ? " · puede tener costo" : ""}
             </Text>
           ))}
