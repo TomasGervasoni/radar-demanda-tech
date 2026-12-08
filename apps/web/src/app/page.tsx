@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { THRESHOLDS, type WildcardProfile } from "@radar/shared";
 import { CompetencyGroups } from "@/components/CompetencyGroups";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
+import { Expectations } from "@/components/Expectations";
 import { FilterForm } from "@/components/FilterForm";
 import { SkeletonList } from "@/components/SkeletonList";
 import { ErrorMessage } from "@/components/ErrorMessage";
@@ -99,6 +100,7 @@ async function WildcardSection({ searchParams }: Pick<PageProps<"/">, "searchPar
             <CompetencyGroups items={profile.topItems} />
           </>
         )}
+        <Expectations profile={profile} level={filter.seniority} />
       </section>
     );
   } catch (error) {

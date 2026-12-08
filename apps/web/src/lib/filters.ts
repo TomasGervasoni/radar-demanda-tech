@@ -28,6 +28,7 @@ export function parseFilters(searchParams: Record<string, string | string[] | un
     country: first("country") || undefined,
     jobType: first("jobType") || undefined,
     workMode: first("workMode") || undefined,
+    seniority: first("seniority") || undefined,
     days: first("days") || undefined,
   };
   const parsed = StatsFilterSchema.safeParse(candidate);

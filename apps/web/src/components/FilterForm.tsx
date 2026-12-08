@@ -12,6 +12,7 @@ interface FilterFormProps {
     country?: string | undefined;
     jobType?: string | undefined;
     workMode?: string | undefined;
+    seniority?: string | undefined;
   };
   showExtra?: boolean | undefined;
 }
@@ -56,6 +57,20 @@ export function FilterForm({ profiles, current, showExtra }: FilterFormProps) {
           {profiles.map(profile => (
             <option key={profile.value} value={profile.value}>{profile.label}</option>
           ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="seniority" className="block text-sm font-medium text-gray-700">Nivel</label>
+        <select
+          id="seniority"
+          name="seniority"
+          defaultValue={current?.seniority || ''}
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-emerald-600 focus:border-emerald-600 border sm:text-sm rounded-md"
+        >
+          <option value="">Todos los niveles</option>
+          <option value="junior">Junior</option>
+          <option value="semi_senior">Semi Senior</option>
+          <option value="senior">Senior</option>
         </select>
       </div>
       <div>
