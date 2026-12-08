@@ -31,4 +31,4 @@ AWS tiene capa gratuita y créditos para cuentas nuevas, pero **sus condiciones 
 plan gratuito vigente y poner alertas de presupuesto en 0 USD. Si no alcanza, la API puede quedarse
 corriendo local y desplegarse solo la web.
 
-Pendiente de decisión de Tomás: crear la cuenta de AWS y elegir entre las opciones de arriba.
+Mientras no haya tarjeta, el despliegue gratis es el de `docs/despliegue-gratis.md` (Vercel + Render + Neon).

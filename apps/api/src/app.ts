@@ -30,7 +30,7 @@ const ListJobsQuerySchema = z.object({
 });
 
 export function buildApp(deps: AppDeps): FastifyInstance {
-  const app = Fastify({ logger: false });
+  const app = Fastify({ logger: false, trustProxy: true }) // detrás del proxy de Render/Vercel la IP real viene en X-Forwarded-For;
 
   app.get("/health", async () => ({ status: "ok" }));
 
