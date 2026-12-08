@@ -395,3 +395,10 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Problema:** las ofertas casi nunca piden certificaciones, así que contarlas por frecuencia da una lista vacía.
 - **Solución:** `apps/api/src/modules/analytics/certifications.ts` tiene un catálogo de certificaciones reales y las tecnologías que cubre cada una. El puntaje es Σ (% de ofertas que piden la tecnología como indispensable + ½ · % como deseable). Se recomiendan las de mayor puntaje; a igualdad, la gratuita primero. Se muestra el cálculo y se marca como "deducida".
 - **Concepto — dato vs deducción:** el catálogo y los costos los mantiene una persona (aproximados); lo único medido son los porcentajes de las ofertas.
+
+## Solo ofertas de IT, formación y combinaciones ganadoras
+
+- **Migración 0008 (`db/migrations/0008_solo_it.sql`):** las vistas `mv_classified_job` y `mv_job_competency` excluyen ofertas que no son de IT: título de rol de negocio sin nada técnico, o sin ninguna tecnología aprobada y con descripción de otra disciplina (contabilidad, derecho, enfermería, etc.). Salieron 23 de 498. Si una oferta parece IT pero no pide tecnologías aprobadas (ej. "SIEM Engineer") se conserva: ahí falta ampliar el catálogo desde el admin.
+- **Formación (`analytics/education.ts`, `GET /stats/education`):** árbol de formación detectado con expresiones regulares sobre la descripción (grado, tecnicatura, máster/curso). **Concepto — regex:** un patrón de texto que busca palabras; es aproximado y por eso se avisa. Hoy el 65% de las ofertas no menciona ninguna formación.
+- **Combinaciones ganadoras:** trayectos definidos a mano (formación + certificación). El dato es cuántas ofertas mencionan la formación, cuántas piden tecnologías que cubre la certificación y cuántas ambas; el "por qué funciona" es interpretación y se marca así.
+- **Claves del éxito:** tecnologías indispensables que se repiten en ofertas junior y senior (dato) más consejos (interpretación).

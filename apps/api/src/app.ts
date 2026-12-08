@@ -2,7 +2,7 @@ import Fastify from "fastify";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { StatsFilterSchema } from "@radar/shared";
-import type { DataStatus, JobListItem, Ranking, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
+import type { DataStatus, EducationReport, JobListItem, Ranking, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
 import type { ListJobsParams } from "./modules/ingestion/repository.ts";
 
 /** Lo que la API necesita de afuera. Se inyecta para poder testear sin base de datos. */
@@ -10,6 +10,7 @@ export interface AppDeps {
   listJobs: (params: ListJobsParams) => Promise<{ total: number; items: JobListItem[] }>;
   wildcardProfile: (filter: StatsFilter) => Promise<WildcardProfile>;
   ranking: (filter: StatsFilter, limit: number) => Promise<Ranking>;
+  education?: (filter: StatsFilter) => Promise<EducationReport>;
   trend: (competencyId: number, filter: StatsFilter) => Promise<Trend | null>;
   dataStatus: () => Promise<DataStatus>;
 }
@@ -43,6 +44,13 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
 
   // Panel público (módulo de Analítica).
+  app.get("/stats/education", async (request, reply) => {
+    const query = StatsFilterSchema.safeParse(request.query);
+    if (!query.success) return reply.status(400).send(invalid(query.error.issues));
+    if (deps.education === undefined) return reply.status(501).send({ error: "No disponible" });
+    return deps.education(query.data);
+  });
+
   app.get("/stats/wildcard-profile", async (request, reply) => {
     const query = StatsFilterSchema.safeParse(request.query);
     if (!query.success) return reply.status(400).send(invalid(query.error.issues));

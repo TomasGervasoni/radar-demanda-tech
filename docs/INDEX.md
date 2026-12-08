@@ -25,6 +25,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/admin/routes.ts` Rutas del admin (RF-06, HU-03). El rol se verifica en el servidor en cada pedido. · `registerAdminRoutes`
 - `modules/analytics/certifications.test.ts` 
 - `modules/analytics/certifications.ts` Catálogo mantenido a mano de certificaciones reales. Las ofertas casi nunca las nombran, así que · `CatalogCertification, CERTIFICATION_CATALOG, TechShare, recommendCertifications`
+- `modules/analytics/education.ts` Formación pedida en las ofertas. Se detecta con expresiones regulares sobre la descripción · `educationReport`
 - `modules/analytics/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/analytics/filters.ts` Arma el WHERE parametrizado para las vistas de analítica. Función pura: se testea sin base. · `buildFilters, isInsufficient`
 - `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `wildcardProfile, ranking, trend, dataStatus, refreshAnalytics`
@@ -78,6 +79,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
 - `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
 - `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
+- `components/EducationPanel.tsx` Formación que piden las ofertas, combinaciones ganadoras (con filtro) y claves del éxito. · `EducationPanel`
 - `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
 - `components/Expectations.tsx` Interpretación (no es un dato medido): qué suele evaluarse de verdad en la entrevista técnica. · `Expectations`
 - `components/Feed.tsx` Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
@@ -89,7 +91,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
 - `components/StatusPanel.tsx` `StatusPanel`
 - `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
-- `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus`
+- `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
 - `lib/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `lib/filters.ts` Nombres en español para mostrar (heurística 2: el lenguaje del usuario). · `PROFILE_LABELS, PROFILE_OPTIONS, parseFilters`
@@ -127,6 +129,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0005_analitica.sql` Etapa 4: módulo de Analítica. Una vista materializada "aplana" ofertas y competencias:
 - `0006_identidad.sql` Etapa 6: módulos de Identidad, Recomendación y Seguimiento.
 - `0007_admin.sql` Etapa 7: administración. Corrección manual de clasificaciones y auditoría (RF-06, HU-03).
+- `0008_solo_it.sql` Las ofertas que no son de IT no deben sumar a ningún porcentaje. Se excluyen de las dos vistas:
 
 ## scripts
 

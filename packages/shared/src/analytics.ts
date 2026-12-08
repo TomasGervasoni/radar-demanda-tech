@@ -112,3 +112,42 @@ export const DataStatusSchema = z.object({
   ),
 });
 export type DataStatus = z.infer<typeof DataStatusSchema>;
+
+/** Formación que piden las ofertas (árbol) y trayectos recomendados. Lo medido y lo interpretado van separados. */
+const EducationNodeSchema = z.object({ id: z.string(), label: z.string(), jobs: z.number().int(), share: z.number() });
+export const EducationReportSchema = z.object({
+  sampleSize: z.number().int().nonnegative(),
+  insufficientData: z.boolean(),
+  tree: z.array(
+    EducationNodeSchema.extend({
+      type: z.enum(["grado", "tecnica", "curso"]),
+      children: z.array(EducationNodeSchema),
+    }),
+  ),
+  /** Ofertas que no mencionan ninguna formación. */
+  noMention: z.object({ jobs: z.number().int(), share: z.number() }),
+  combos: z.array(
+    z.object({
+      id: z.string(),
+      type: z.enum(["grado", "tecnica", "curso"]),
+      title: z.string(),
+      education: z.string(),
+      certification: z.string(),
+      covers: z.array(z.string()),
+      eduJobs: z.number().int(),
+      certJobs: z.number().int(),
+      bothJobs: z.number().int(),
+      /** Dato: por qué (con números de las ofertas). */
+      evidence: z.string(),
+      /** Interpretación: por qué funciona la combinación (no es un dato medido). */
+      rationale: z.string(),
+    }),
+  ),
+  keys: z.object({
+    /** Dato: tecnologías indispensables que se repiten en ofertas junior Y senior. */
+    sharedBases: z.array(ShareItemSchema),
+    /** Interpretación (no es un dato medido). */
+    interpretation: z.array(z.string()),
+  }),
+});
+export type EducationReport = z.infer<typeof EducationReportSchema>;

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { ProgressSchema, WildcardProfileSchema, type CompetencyType } from "@radar/shared";
+import { EducationReportSchema, ProgressSchema, WildcardProfileSchema, type CompetencyType } from "@radar/shared";
 import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useSession } from "@/lib/session";
@@ -27,6 +27,7 @@ export default function HomeScreen() {
   const { user } = useSession();
   const [level, setLevel] = useState<string>("");
   const wildcard = useCachedFetch(level === "" ? "/stats/wildcard-profile" : `/stats/wildcard-profile?seniority=${level}`, WildcardProfileSchema);
+  const education = useCachedFetch(level === "" ? "/stats/education" : `/stats/education?seniority=${level}`, EducationReportSchema);
   const progress = useCachedFetch(user === null ? null : "/me/progress", ProgressSchema);
   const refreshing = wildcard.loading || progress.loading;
 
@@ -99,6 +100,17 @@ export default function HomeScreen() {
             ))}
             <Text style={common.muted}>Interpretación (no es un dato medido): {INTERPRETATION[level] ?? "elegí un nivel arriba para ver qué suele esperarse."}</Text>
           </View>
+          {education.data !== null && !education.data.insufficientData && (
+            <View style={common.card}>
+              <Text style={styles.sectionTitle}>Combinaciones ganadoras</Text>
+              {education.data.combos.slice(0, 4).map((c) => (
+                <Text key={c.id} style={styles.item}>{c.title}: {c.bothJobs} ofertas piden ambas cosas. {c.rationale} (interpretación)</Text>
+              ))}
+              <Text style={common.muted}>{Math.round(education.data.noMention.share * 100)}% de las ofertas no menciona formación: pesa más la experiencia.</Text>
+              <Text style={styles.sectionTitle}>Claves del éxito</Text>
+              <Text style={styles.item}>Bases que piden juniors y seniors: {education.data.keys.sharedBases.map((i) => i.competency.name).join(", ") || "sin datos"}.</Text>
+            </View>
+          )}
           <Text style={common.muted}>
             Basado en {wildcard.data.sampleSize} ofertas de Get on Board, Himalayas, Remotive y HN.
             {wildcard.savedAt !== null ? ` Actualizado: ${formatDate(wildcard.savedAt)}.` : ""}
