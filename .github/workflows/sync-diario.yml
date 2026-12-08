@@ -1,0 +1,34 @@
+# Actualización diaria de ofertas, 100% en GitHub (sin la PC de nadie, sin GPU):
+#   1. aplica migraciones pendientes en la base de la nube (Neon)
+#   2. importa las 4 fuentes y cierra las ofertas que ya no existen
+#   3. reentrena el modelo de ML con lo ya clasificado y clasifica lo nuevo sin LLM (catálogo por texto + modelo)
+# Necesita el secreto DATABASE_URL (Settings > Secrets and variables > Actions). Ver docs/despliegue-gratis.md.
+name: Sync diario
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 09:00 UTC = 06:00 en Argentina
+  workflow_dispatch: # también se puede lanzar a mano desde la pestaña Actions
+
+concurrency:
+  group: sync-diario
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: pip install scikit-learn==1.9.1
+      - run: npm run sync:cloud

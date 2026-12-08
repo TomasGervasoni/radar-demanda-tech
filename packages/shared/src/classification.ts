@@ -41,7 +41,7 @@ export const ClassificationSchema = z.object({
 });
 export type Classification = z.infer<typeof ClassificationSchema>;
 
-export const AiProviderSchema = z.enum(["ollama", "gemini"]);
+export const AiProviderSchema = z.enum(["ollama", "gemini", "rules"]);
 export type AiProvider = z.infer<typeof AiProviderSchema>;
 
 export const ClassifyResponseSchema = z.object({
