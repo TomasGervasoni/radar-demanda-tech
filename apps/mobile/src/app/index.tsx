@@ -1,3 +1,4 @@
+import { DonateFooter } from "@/components/DonateFooter";
 import { useState } from "react";
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { z } from "zod";
@@ -140,6 +141,7 @@ export default function HomeScreen() {
         </>
       )}
       {refreshing && wildcard.data !== null && <ActivityIndicator color={colors.primary} accessibilityLabel="Actualizando" />}
+      <DonateFooter />
     </ScrollView>
   );
 }
