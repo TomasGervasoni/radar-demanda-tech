@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { THRESHOLDS, type WildcardProfile } from "@radar/shared";
 import { OwnedProvider } from "@/components/Owned";
-import { TypeSection, specializeHint } from "@/components/WildcardTop";
+import { TypeSection } from "@/components/WildcardTop";
+import { specializeHint } from "@/lib/hints";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
 import { EducationPanel } from "@/components/EducationPanel";
 import { Expectations } from "@/components/Expectations";
