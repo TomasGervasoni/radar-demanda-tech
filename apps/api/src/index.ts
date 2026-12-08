@@ -20,7 +20,7 @@ const app = buildApp({
 });
 // Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
 await app.register(cookie);
-await app.register(rateLimit, { global: false });
+await app.register(rateLimit, { global: true, max: 300, timeWindow: "1 minute" }); // tope general por IP; login/registro tienen uno más estricto
 registerIdentityRoutes(app, pool);
 registerRecommendationRoutes(app, pool);
 registerAdminRoutes(app, pool);

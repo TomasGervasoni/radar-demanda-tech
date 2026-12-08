@@ -71,3 +71,22 @@ En tu `.env` local cambiá `DATABASE_URL` por la de Neon: la tarea de las 6:00 i
 - Si superás los límites (Neon 100 h de cómputo/mes, Render 750 h), el servicio se suspende hasta el mes siguiente: no cobran sin tarjeta.
 - El repo puede seguir **privado**: Vercel y Render se conectan con permiso a repos privados.
 - AWS queda para cuando haya tarjeta (ver `docs/despliegue-aws.md`).
+
+## Actualización diaria en GitHub (sin tu PC)
+
+`.github/workflows/sync-diario.yml` corre todos los días a las 06:00 (Argentina) en GitHub Actions: aplica migraciones, importa
+las 4 fuentes, cierra las ofertas que ya no existen, reentrena el modelo de ML y clasifica lo nuevo **sin LLM ni GPU**
+(catálogo por texto + modelo propio). Es menos fino que Ollama (marca como "reglas" en `ai_provider`), pero no depende de nada tuyo.
+Usa unos 5 minutos por día de los ~2.000 minutos mensuales gratis de GitHub para repos privados (sin tarjeta, se bloquea al agotarse, no cobra).
+Secreto necesario: `DATABASE_URL` (Settings → Secrets and variables → Actions → New repository secret).
+
+## Revisión de seguridad (2026-12-08)
+
+- **Secretos:** ninguno en el repo (`.env` ignorado; solo hay credenciales locales de ejemplo). En la nube van en variables de Render/Vercel/GitHub; el navegador y la app nunca ven claves.
+- **Sesión:** cookies `httpOnly`, `secure` en producción, `sameSite=lax`; JWT con secreto de al menos 32 caracteres (la API no arranca sin él); roles verificados en el servidor.
+- **CORS:** sin CORS abierto; el navegador habla con un solo origen (Vercel reenvía `/api/*`).
+- **Tope de pedidos:** 300 por minuto por IP en general y 20 por minuto en login/registro/refresh. Detrás del proxy se toma la IP real.
+- **Errores:** los errores internos devuelven un mensaje genérico (el detalle queda en el log del servidor).
+- **Cabeceras de la web:** `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`. HTTPS lo fuerzan Vercel y Render.
+- **Pendiente a conciencia:** la IP se toma de `X-Forwarded-For`, que alguien podría falsear para esquivar el tope; para un portfolio es aceptable.
+- **Tu PC:** no se expone. Solo hace conexiones de salida (si algún día usás Ollama a mano).
