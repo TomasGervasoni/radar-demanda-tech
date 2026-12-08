@@ -37,7 +37,7 @@ export async function rolesReport(db: pg.Pool, days: number = THRESHOLDS.wildcar
       slug, name: ROLE_NAMES[slug], sampleSize: total, insufficientData,
       technologies: shares.filter((s) => s.competency.type === "technology").slice(0, 10),
       skills: shares.filter((s) => s.competency.type === "soft_skill").slice(0, 4),
-      certifications: recommendCertifications(techShares, undefined, 4),
+      certifications: recommendCertifications(techShares, undefined, 6),
     });
   }
   return { days, roles };

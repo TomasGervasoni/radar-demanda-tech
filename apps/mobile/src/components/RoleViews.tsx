@@ -60,7 +60,9 @@ export function RoleFit({ refreshKey = 0 }: { refreshKey?: number }) {
               <Text style={styles.roleName}>{f.name} · {pct(f.coverage)}</Text>
               <View style={styles.track}><View style={[styles.fill, { width: pct(f.coverage) as `${number}%` }]} /></View>
               <Text style={common.muted}>Te falta: {f.missing.length === 0 ? "nada" : f.missing.slice(0, 5).join(", ")}</Text>
-              {f.certifications[0] !== undefined && <Text style={common.muted}>Certificación sugerida: {f.certifications[0].name}</Text>}
+              {f.certifications.length > 0 && (
+                <Text style={common.muted}>Certificaciones: {f.certifications.map((c) => c.name + (c.cost === "free" ? " (gratis)" : "")).join(" · ")}</Text>
+              )}
             </View>
           ))}
         </>
