@@ -14,7 +14,7 @@ const COMPETENCIES = [
   // Las habilidades blandas más pedidas (el CV incluye un curso certificado en habilidades blandas).
   "Inglés", "Autonomía", "Trabajo en equipo", "Resolución de problemas", "Comunicación", "Proactividad", "Pensamiento crítico",
   CERTIFICATION.name,
-  "GitHub", // Portfolio y Proyectos demostrables quedan fuera: la tesis está caída y no se usa como evidencia.
+  "Portfolio", "GitHub", "Proyectos demostrables", // la tesis se referencia por su repo de GitHub, no por la web
 ];
 
 const email = process.argv[2];

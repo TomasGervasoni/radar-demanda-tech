@@ -36,3 +36,9 @@ data/logs/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Binarios y registros locales (no versionar)
+data/*.apk
+data/logs/
+*.apk
+*.jsonl
