@@ -25,7 +25,7 @@ registerIdentityRoutes(app, pool);
 registerRecommendationRoutes(app, pool);
 registerAdminRoutes(app, pool);
 
-const port = Number(process.env["API_PORT"] ?? 3000);
+const port = Number(process.env["PORT"] ?? process.env["API_PORT"] ?? 3000); // PORT lo define la nube (Render)
 
 await app.listen({ port, host: "0.0.0.0" });
 console.log(`API escuchando en http://localhost:${port}`);

@@ -1,0 +1,19 @@
+# Plantilla de Render (Blueprint): crea la API Node en el plan gratuito. Las variables con sync:false
+# se cargan a mano en el panel de Render (nunca van al repo). Ver docs/despliegue-gratis.md.
+services:
+  - type: web
+    name: radar-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start:prod -w @radar/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
