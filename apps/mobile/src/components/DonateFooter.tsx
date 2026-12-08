@@ -8,7 +8,7 @@ export function DonateFooter() {
   return (
     <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(url)} style={{ paddingVertical: 16 }}>
       <Text style={{ textAlign: "center", fontSize: 12, color: colors.muted }}>
-        ¿Te sirvió? <Text style={{ textDecorationLine: "underline" }}>Invitame un cafecito</Text> si querés (opcional)
+        ¿Te sirvió? <Text style={{ textDecorationLine: "underline" }}>Apoyá el proyecto</Text> con una donación (opcional)
       </Text>
     </Pressable>
   );
