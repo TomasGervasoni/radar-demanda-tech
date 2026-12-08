@@ -25,7 +25,9 @@
     "make-admin": "npm run make-admin -w @radar/api --",
     "movil": "powershell -ExecutionPolicy Bypass -File scripts/movil-usb.ps1",
     "estado": "npm run estado -w @radar/api --silent",
-    "ml:train": "node scripts/ml-train.mjs"
+    "ml:train": "node scripts/ml-train.mjs",
+    "classify:light": "npm run classify:light -w @radar/api",
+    "sync:cloud": "npm run db:migrate:prod -w @radar/api && npm run import:prod -w @radar/api && npm run ml:export && npm run ml:train && npm run classify:light"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
