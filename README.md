@@ -12,6 +12,12 @@ Plataforma web y app móvil que analiza con IA ofertas de trabajo y proyectos fr
 - Feed de ofertas: primero las compatibles al 100%, después las de 60 a 99% con "te falta"
 - Panel de admin para aprobar, fusionar o descartar competencias y corregir clasificaciones, con auditoría
 - App móvil que funciona sin conexión y avisa ofertas compatibles al 100%
+- Perfil comodín por nivel (Junior / Semi Senior / Senior), con lo que piden las ofertas y lo que realmente se espera
+- Certificaciones recomendadas **deducidas** de las tecnologías más pedidas (las ofertas casi nunca las nombran)
+- Formación que piden las ofertas y combinaciones ganadoras, separando datos medidos de interpretación
+- Solo cuentan ofertas de IT en los porcentajes
+
+![Perfil comodín](docs/img/perfil-comodin.png)
 
 ## Fuentes de datos
 
@@ -64,6 +70,10 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## Licencia
+
+MIT, ver [LICENSE](LICENSE).
 
 ## Autor
 
