@@ -38,8 +38,10 @@ export function RoleFitPanel({ refreshKey }: { refreshKey: number }) {
               <li key={f.slug} className="rounded-md border border-gray-200 p-3">
                 <ShareBar label={f.name} share={f.coverage} />
                 <p className="mt-1 text-xs text-gray-700"><strong>Te falta:</strong> {f.missing.length === 0 ? "nada" : f.missing.slice(0, 5).join(", ")}</p>
-                {f.certifications[0] !== undefined && (
-                  <p className="text-xs text-gray-700"><strong>Certificación sugerida:</strong> {f.certifications[0].name}</p>
+                {f.certifications.length > 0 && (
+                  <p className="text-xs text-gray-700">
+                    <strong>Certificaciones:</strong> {f.certifications.map((c) => c.name + (c.cost === "free" ? " (gratis)" : "")).join(" · ")}
+                  </p>
                 )}
               </li>
             ))}

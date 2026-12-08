@@ -17,7 +17,7 @@ export function scoreRoleFit(role: MarketRole, owned: ReadonlySet<string>): Role
     coverage: total === 0 ? 0 : Math.round((got / total) * 1000) / 1000,
     have: have.map((i) => i.competency.name),
     missing: missing.map((i) => i.competency.name),
-    certifications: role.certifications.slice(0, 3),
+    certifications: role.certifications.filter((c) => !owned.has(c.name)),
   };
 }
 
