@@ -4,6 +4,7 @@ import { colors, common } from "@/components/theme";
 import { CompetencyEditor } from "@/components/CompetencyEditor";
 import { ErrorBox } from "@/components/ErrorBox";
 import { CvImport } from "@/components/CvImport";
+import { RoleFit } from "@/components/RoleViews";
 import { useAlerts } from "@/lib/alerts";
 import { useSession } from "@/lib/session";
 
@@ -106,6 +107,7 @@ function SessionPanel({ email }: { email: string }) {
       </View>
       <CompetencyEditor />
       <CvImport />
+      <RoleFit />
       <Pressable accessibilityRole="button" disabled={leaving} accessibilityState={{ busy: leaving }}
         onPress={() => { setLeaving(true); void logout(); }} style={[styles.secondary, leaving && styles.disabled]}>
         <Text style={styles.secondaryText}>{leaving ? "Cerrando…" : "Cerrar sesión"}</Text>

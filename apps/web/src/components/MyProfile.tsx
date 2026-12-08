@@ -6,6 +6,7 @@ import { CompetencyRefSchema, ProgressSchema, UserCompetencySchema } from "@rada
 import type { PlanStep, Progress, UserCompetency } from "@radar/shared";
 import { apiFetch } from "@/lib/client";
 import { CvImport } from "./CvImport";
+import { RoleFitPanel } from "./RoleFitPanel";
 
 // Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se
 // cancelaba, llamaba funciones fuera de alcance y redefinía a mano los tipos compartidos.
@@ -19,6 +20,7 @@ const TYPE_LABEL: Record<Ref["type"], string> = {
 
 export function MyProfile() {
   const [editorKey, setEditorKey] = useState(0);
+  const [fitKey, setFitKey] = useState(0);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [progressError, setProgressError] = useState<string | null>(null);
 
@@ -37,9 +39,10 @@ export function MyProfile() {
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <CvImport onImported={() => { setEditorKey((k) => k + 1); void loadProgress(); }} />
-      <CompetencyEditor key={editorKey} onSaved={() => void loadProgress()} />
+      <CvImport onImported={() => { setEditorKey((k) => k + 1); setFitKey((k) => k + 1); void loadProgress(); }} />
+      <CompetencyEditor key={editorKey} onSaved={() => { void loadProgress(); setFitKey((k) => k + 1); }} />
       <ProgressPanel progress={progress} error={progressError} onRetry={() => void loadProgress()} />
+      <RoleFitPanel refreshKey={fitKey} />
     </div>
   );
 }

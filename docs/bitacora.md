@@ -428,3 +428,10 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Gemini en el clasificador:** fallaba por dos causas: el esquema JSON era demasiado grande para forzarlo en el servidor de Gemini ("too many states"; ahora se pide JSON, se incluye el esquema como texto y se valida con Pydantic) y el modelo viejo ya no existe. La capa gratis permite solo 20 consultas por día por modelo (y 5 por minuto), así que **no alcanza para vaciar el backlog**: se sigue con Ollama en tandas con pausas para no calentar la placa. `CLASSIFIER_PRIMARY=gemini` y `CLASSIFIER_GEMINI_ONLY=1` quedan como opciones.
 - **Prioridad:** la cola clasifica primero las ofertas vigentes de los últimos 90 días, que son las que cuentan.
 - **Test del ejemplo:** `shares.test.ts` verifica el ejemplo de 6 ofertas (Python 100%, Inglés 67%, TypeScript 50%); el mismo ejemplo está explicado en `/admin/datos`.
+
+## Roles, "Recomendado para vos" y flujo de entrada
+
+- **Rol por oferta:** cada oferta ya se clasifica en un perfil (backend, devops, data, ml_ai, qa, security...). La IA etiquetaba el 65% como `fullstack`; se endureció el prompt ("elegí el rol MÁS ESPECÍFICO") y la migración 0010 corrige las ya clasificadas cuando el título nombra claramente otro rol.
+- **`GET /stats/roles` y página `/roles` (web) + tarjeta en la app:** por rol, las tecnologías más incluidas (% sobre las ofertas del rol), habilidades y certificaciones deducidas del catálogo.
+- **`GET /me/role-fit` y "Recomendado para vos" (Cuenta, web y app):** `scoreRoleFit` pondera cada conocimiento del rol por el % de ofertas que lo incluyen y calcula cuánto ya tiene la persona, qué le falta y qué certificación sirve. Con test (`role-fit.test.ts`).
+- **Flujo de entrada:** `npm run sync` = importar (descarta por título lo que no es IT) + clasificar con la IA. Una oferta sin clasificar nunca entra al cálculo (las vistas solo leen las `classified` y vigentes).

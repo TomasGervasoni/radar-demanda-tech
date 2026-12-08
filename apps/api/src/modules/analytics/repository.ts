@@ -16,12 +16,12 @@ interface CountRow {
   salary_sample: string;
 }
 
-async function sampleSize(db: pg.Pool, where: string, params: unknown[]): Promise<number> {
+export async function sampleSize(db: pg.Pool, where: string, params: unknown[]): Promise<number> {
   const result = await db.query<{ n: string }>(`SELECT count(*) AS n FROM mv_classified_job WHERE ${where}`, params);
   return Number(result.rows[0]?.n ?? 0);
 }
 
-async function competencyCounts(db: pg.Pool, where: string, params: unknown[]): Promise<CountRow[]> {
+export async function competencyCounts(db: pg.Pool, where: string, params: unknown[]): Promise<CountRow[]> {
   const result = await db.query<CountRow>(
     `SELECT competency_id, competency_name, competency_type,
             count(*) AS jobs,
