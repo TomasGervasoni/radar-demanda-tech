@@ -15,10 +15,10 @@ export const colors = {
 
 export const common = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 16, gap: 12 },
+  content: { padding: 20, gap: 16 },
   title: { fontSize: 22, fontWeight: "700", color: colors.text },
   muted: { fontSize: 13, color: colors.muted },
-  card: { backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 6 },
+  card: { backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8 },
   skeleton: { backgroundColor: colors.border, borderRadius: 10, height: 80 },
   error: { color: colors.danger, fontSize: 14 },
 });
