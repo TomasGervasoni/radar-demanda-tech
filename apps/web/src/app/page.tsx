@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import { THRESHOLDS, type WildcardProfile } from "@radar/shared";
 import { CompetencyGroups } from "@/components/CompetencyGroups";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
+import { EducationPanel } from "@/components/EducationPanel";
 import { Expectations } from "@/components/Expectations";
 import { FilterForm } from "@/components/FilterForm";
 import { SkeletonList } from "@/components/SkeletonList";
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { getDataStatus, getWildcardProfile } from "@/lib/api";
+import { getDataStatus, getEducation, getWildcardProfile } from "@/lib/api";
 import { PROFILE_LABELS, PROFILE_OPTIONS, parseFilters } from "@/lib/filters";
 
 /** Portada: el Perfil comodín (CU-12, HU-11 sin cuenta). */
@@ -43,6 +44,10 @@ export default function HomePage(props: PageProps<"/">) {
 
       <Suspense fallback={<SkeletonList label="Calculando el Perfil comodín…" />}>
         <WildcardSection searchParams={props.searchParams} />
+      </Suspense>
+
+      <Suspense fallback={<SkeletonList rows={2} label="Calculando formación y combinaciones…" />}>
+        <EducationSection searchParams={props.searchParams} />
       </Suspense>
     </div>
   );
@@ -105,5 +110,14 @@ async function WildcardSection({ searchParams }: Pick<PageProps<"/">, "searchPar
     );
   } catch (error) {
     return <ErrorMessage error={error} />;
+  }
+}
+
+async function EducationSection({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const filter = parseFilters(await searchParams);
+  try {
+    return <EducationPanel report={await getEducation(filter)} />;
+  } catch {
+    return null; // el error principal lo muestra la sección del perfil
   }
 }

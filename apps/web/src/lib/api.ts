@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
-import { DataStatusSchema, RankingSchema, WildcardProfileSchema } from "@radar/shared";
-import type { DataStatus, Ranking, StatsFilter, WildcardProfile } from "@radar/shared";
+import { DataStatusSchema, EducationReportSchema, RankingSchema, WildcardProfileSchema } from "@radar/shared";
+import type { DataStatus, EducationReport, Ranking, StatsFilter, WildcardProfile } from "@radar/shared";
 
 /**
  * Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema
@@ -46,4 +46,10 @@ export async function getDataStatus(): Promise<DataStatus> {
   "use cache";
   cacheLife("minutes");
   return DataStatusSchema.parse(await getJson("/stats/status"));
+}
+
+export async function getEducation(filter: Partial<StatsFilter>): Promise<EducationReport> {
+  "use cache";
+  cacheLife("minutes");
+  return EducationReportSchema.parse(await getJson(`/stats/education?${toQuery(filter)}`));
 }
