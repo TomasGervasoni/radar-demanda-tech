@@ -27,7 +27,7 @@ export const RoleFitSchema = z.object({
   coverage: z.number().min(0).max(1),
   have: z.array(z.string()),
   missing: z.array(z.string()),
-  /** true si ya tiene el núcleo del rol (lo que piden ≥ 50% de sus ofertas): alcanza para postularse. */
+  /** true si ya tiene el núcleo del rol (lo indispensable en ≥ 50% de sus ofertas, lo que filtra un ATS): alcanza para postularse. */
   coreMet: z.boolean().default(false),
   certifications: z.array(CertificationSuggestionSchema),
 });
@@ -46,7 +46,7 @@ export function roleReadiness(fit: { coreMet: boolean; coverage: number }): Role
 }
 
 export const ROLE_READINESS_TEXT: Record<RoleReadiness, string> = {
-  ready: "✓ Listo para postularte",
+  ready: "✓ Listo para postularte (100% del núcleo)",
   almost: "Casi listo",
   "not-yet": "Todavía te falta base",
 };

@@ -10,8 +10,10 @@ export function scoreRoleFit(role: MarketRole, owned: ReadonlySet<string>): Role
   const total = defining.reduce((a, i) => a + i.share, 0);
   const have = defining.filter((i) => owned.has(i.competency.name));
   const missing = defining.filter((i) => !owned.has(i.competency.name));
-  // Núcleo del rol: lo que piden ≥ 50% de sus ofertas (si nada llega, las 3 más pedidas). Tenerlo todo alcanza para postularse.
-  const core = defining.filter((i) => i.share >= 0.5);
+  // Núcleo del rol (RN de núcleo mínimo): lo que es INDISPENSABLE en ≥ 50% de sus ofertas, que es lo que un filtro ATS
+  // descarta si falta. Si nada llega, las 3 más pedidas. "Listo" exige tener el 100% de ese núcleo.
+  const required = (i: (typeof defining)[number]) => (i.requiredJobs ?? i.jobs) / Math.max(role.sampleSize, 1);
+  const core = defining.filter((i) => (i.requiredJobs === undefined ? i.share : required(i)) >= 0.5);
   const coreItems = core.length > 0 ? core : defining.slice(0, 3);
   const coreMet = coreItems.length > 0 && coreItems.every((i) => owned.has(i.competency.name));
   const got = have.reduce((a, i) => a + i.share, 0);

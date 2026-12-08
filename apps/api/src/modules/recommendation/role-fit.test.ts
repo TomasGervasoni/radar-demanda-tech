@@ -24,6 +24,13 @@ describe("scoreRoleFit", () => {
     expect(scoreRoleFit(devops, new Set(["Docker"])).coreMet).toBe(false);
   });
 
+  it("el núcleo cuenta lo indispensable: lo solo deseable no frena el 'listo'", () => {
+    const r = role("be", [["Node", 0.9], ["Docker", 0.8]]);
+    r.technologies[0] = { ...r.technologies[0]!, jobs: 45, requiredJobs: 40 };
+    r.technologies[1] = { ...r.technologies[1]!, jobs: 40, requiredJobs: 5 }; // casi siempre deseable
+    expect(scoreRoleFit(r, new Set(["Node"])).coreMet).toBe(true);
+  });
+
   it("ordena los roles de mejor a peor encaje y omite los de pocos datos", () => {
     const a = role("a", [["Python", 1]]);
     const b = role("b", [["Docker", 1]]);
