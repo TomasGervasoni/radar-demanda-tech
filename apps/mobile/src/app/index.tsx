@@ -80,13 +80,11 @@ export default function HomeScreen() {
           {wildcard.data.insufficientData && <Text style={styles.warning}>Datos insuficientes: solo {wildcard.data.sampleSize} ofertas clasificadas.</Text>}
           {wildcard.data.items.length === 0 && !wildcard.data.insufficientData && (
             <Text style={styles.warning}>
-              Ninguna competencia llega al 50% de las {wildcard.data.sampleSize} ofertas, todavía no hay Perfil comodín.
-              Mostramos las más pedidas (porcentaje de ofertas de IT que las incluyen, independiente en cada una: no suman 100%).
+              Ninguna competencia llega al 50% de las {wildcard.data.sampleSize} ofertas: mostramos las más pedidas.
             </Text>
           )}
           <View style={common.card}>
             <Text style={styles.sectionTitle}>Tecnologías: en qué especializarte</Text>
-            <Text style={common.muted}>Porcentaje = ofertas de IT que la incluyen (independientes: no suman 100%).</Text>
             {summary(wildcard.data.topByType.technology.slice(0, 12))}
             {wildcard.data.topByType.technology.slice(0, 12).map((i) => (
               <Text key={i.competency.id} style={owned.size > 0 && !owned.has(i.competency.id) ? [styles.item, styles.missing] : styles.item}>{i.competency.name} · {Math.round(i.share * 100)}% ({i.jobs} ofertas){mark(i)}</Text>

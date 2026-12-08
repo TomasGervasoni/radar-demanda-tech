@@ -1,10 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as BackgroundTask from "expo-background-task";
-import * as Notifications from "expo-notifications";
-import * as TaskManager from "expo-task-manager";
 import { useCallback, useEffect, useState } from "react";
 import Constants, { ExecutionEnvironment } from "expo-constants";
-import { Platform } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
 import { describeError } from "../components/ErrorBox.tsx";
 import { z } from "zod";
 import { FeedSchema } from "@radar/shared";
@@ -17,11 +14,33 @@ import { newCompatible } from "./offline.ts";
  * segundo plano, que consulta el feed y muestra una notificación local por cada oferta nueva.
  */
 export const ALERT_TASK = "radar-new-compatible-jobs";
+
+/** Expo Go no permite tareas en segundo plano ni trae todos los módulos nativos de notificaciones. */
+// Se detecta de varias formas porque Expo Go cambió cómo se identifica entre versiones del SDK. En el APK instalado no hay
+// hostUri (no hay servidor de desarrollo), así que ahí da false.
+export const IN_EXPO_GO =
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+  Constants.appOwnership === "expo" ||
+  (Constants.expoConfig?.hostUri !== undefined && Constants.expoConfig.hostUri !== "");
+
+// Los módulos nativos de avisos se cargan solo en la app instalada (APK). Importarlos arriba rompía Expo Go entero
+// ("Cannot find native module 'ExpoApplication'"). En Expo Go el aviso es un cartel dentro de la app.
+type NotificationsModule = typeof import("expo-notifications");
+type BackgroundTaskModule = typeof import("expo-background-task");
+type TaskManagerModule = typeof import("expo-task-manager");
+const native = () =>
+  IN_EXPO_GO
+    ? null
+    : {
+        Notifications: require("expo-notifications") as NotificationsModule,
+        BackgroundTask: require("expo-background-task") as BackgroundTaskModule,
+        TaskManager: require("expo-task-manager") as TaskManagerModule,
+      };
 const NOTIFIED_KEY = "radar.notified-jobs";
 const PREF_KEY = "radar.alerts-enabled";
 const MAX_PER_RUN = 3;
 
-Notifications.setNotificationHandler({
+native()?.Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
@@ -33,11 +52,20 @@ export async function checkNewCompatibleJobs(): Promise<number> {
   const notified = new Set(stored?.success === true ? stored.data : []);
   // La primera vez solo se toma nota de lo que ya había: se avisa de lo que aparezca después.
   const fresh = raw === null ? [] : newCompatible(feed.items, notified);
+  const modules = native();
   for (const item of fresh.slice(0, MAX_PER_RUN)) {
-    await Notifications.scheduleNotificationAsync({
-      content: { title: "Oferta compatible al 100%", body: `${item.job.title} · vía ${item.job.source.name}`, data: { url: item.job.originalUrl } },
-      trigger: null,
-    });
+    const body = `${item.job.title} · vía ${item.job.source.name}`;
+    if (modules === null) {
+      Alert.alert("Oferta compatible al 100%", body, [
+        { text: "Después" },
+        { text: "Ver oferta", onPress: () => void Linking.openURL(item.job.originalUrl) },
+      ]);
+    } else {
+      await modules.Notifications.scheduleNotificationAsync({
+        content: { title: "Oferta compatible al 100%", body, data: { url: item.job.originalUrl } },
+        trigger: null,
+      });
+    }
   }
   for (const item of feed.items) if (item.coverage === 100) notified.add(item.job.id);
   await AsyncStorage.setItem(NOTIFIED_KEY, JSON.stringify([...notified]));
@@ -45,16 +73,20 @@ export async function checkNewCompatibleJobs(): Promise<number> {
 }
 
 // Se define al cargar el módulo (no dentro de un componente), como pide expo-task-manager.
-TaskManager.defineTask(ALERT_TASK, async () => {
+const modulesAtLoad = native();
+modulesAtLoad?.TaskManager.defineTask(ALERT_TASK, async () => {
   try {
     await checkNewCompatibleJobs();
-    return BackgroundTask.BackgroundTaskResult.Success;
+    return modulesAtLoad.BackgroundTask.BackgroundTaskResult.Success;
   } catch {
-    return BackgroundTask.BackgroundTaskResult.Failed;
+    return modulesAtLoad.BackgroundTask.BackgroundTaskResult.Failed;
   }
 });
 
 async function askPermission(): Promise<boolean> {
+  const modules = native();
+  if (modules === null) return true; // Expo Go: el aviso es un cartel dentro de la app, no pide permiso
+  const { Notifications } = modules;
   // En Android 13+ el pedido de permiso solo aparece si ya existe un canal.
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("ofertas", { name: "Ofertas compatibles", importance: Notifications.AndroidImportance.DEFAULT });
@@ -67,8 +99,6 @@ async function askPermission(): Promise<boolean> {
 /** La preferencia se guarda en el teléfono: el interruptor queda como lo dejaste aunque cierres la app. */
 export const alertsPreference = async (): Promise<boolean> => (await AsyncStorage.getItem(PREF_KEY)) === "1";
 
-/** Expo Go no permite tareas en segundo plano: ahí se avisa al abrir o actualizar la app; en segundo plano, con el APK. */
-export const IN_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 export const EXPO_GO_NOTE = "En Expo Go te avisamos cuando abrís o actualizás la app. En segundo plano funciona con la app instalada (APK).";
 
 export function useAlerts() {
@@ -87,13 +117,14 @@ export function useAlerts() {
     setBusy(true);
     try {
       if (enabled) {
-        if (!IN_EXPO_GO && (await TaskManager.isTaskRegisteredAsync(ALERT_TASK))) await BackgroundTask.unregisterTaskAsync(ALERT_TASK);
+        const modules = native();
+        if (modules !== null && (await modules.TaskManager.isTaskRegisteredAsync(ALERT_TASK))) await modules.BackgroundTask.unregisterTaskAsync(ALERT_TASK);
         await AsyncStorage.setItem(PREF_KEY, "0");
         setEnabled(false);
       } else {
         if (!(await askPermission())) throw new Error("Sin permiso de notificaciones: activalo en los ajustes del teléfono.");
         // En Expo Go no hay segundo plano: se avisa al abrir/actualizar la app. En el APK, además, una tarea periódica.
-        if (!IN_EXPO_GO) await BackgroundTask.registerTaskAsync(ALERT_TASK, { minimumInterval: 60 });
+        await native()?.BackgroundTask.registerTaskAsync(ALERT_TASK, { minimumInterval: 60 });
         await AsyncStorage.setItem(PREF_KEY, "1");
         setEnabled(true);
         await checkNewCompatibleJobs();

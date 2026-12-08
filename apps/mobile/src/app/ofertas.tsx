@@ -21,6 +21,8 @@ export default function OffersScreen() {
   const feed = useCachedFetch(user === null ? null : "/me/feed?limit=50&offset=0", FeedSchema);
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { setCount } = useCompatible();
+  useEffect(() => { if (feed.data !== null) setCount(feed.data.compatible); }, [feed.data, setCount]);
 
   if (user === null) {
     return <View style={[common.screen, common.content]}><Text style={common.muted}>Ingresá desde la pestaña Cuenta para ver ofertas compatibles con tu perfil.</Text></View>;
@@ -45,8 +47,6 @@ export default function OffersScreen() {
   };
 
   const data = feed.data;
-  const { setCount } = useCompatible();
-  useEffect(() => { if (feed.data !== null) setCount(feed.data.compatible); }, [feed.data, setCount]);
   return (
     <FlatList
       style={common.screen}
