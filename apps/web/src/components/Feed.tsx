@@ -6,7 +6,7 @@ import { FeedSchema, type Feed as FeedData, type FeedItem, type TrackingStatus }
 import { apiFetch, OkSchema } from "@/lib/client";
 import { ApplyTools } from "./ApplyTools";
 
-// Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba
+// (Vercel instala con package-lock.json sincronizado.) Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba
 // react-router-dom, estados de seguimiento inexistentes y un "pendiente" compartido por todos los botones.
 const PAGE = 20;
 const dateFormat = new Intl.DateTimeFormat("es", { dateStyle: "medium" });
