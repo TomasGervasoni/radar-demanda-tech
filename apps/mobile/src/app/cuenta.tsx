@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { colors, common } from "@/components/theme";
+import { CompetencyEditor } from "@/components/CompetencyEditor";
+import { ErrorBox } from "@/components/ErrorBox";
 import { CvImport } from "@/components/CvImport";
 import { useAlerts } from "@/lib/alerts";
 import { useSession } from "@/lib/session";
@@ -100,10 +102,10 @@ function SessionPanel({ email }: { email: string }) {
             trackColor={{ false: colors.border, true: colors.primary }} thumbColor="#ffffff"
             accessibilityLabel="Avisos de ofertas compatibles" />
         </View>
-        {alerts.error !== null && <Text style={common.error} accessibilityRole="alert">{alerts.error}</Text>}
+        {alerts.error !== null && <ErrorBox message={alerts.error} detail={alerts.errorDetail} />}
       </View>
+      <CompetencyEditor />
       <CvImport />
-      <Text style={common.muted}>Para editar tus competencias a mano usá la web.</Text>
       <Pressable accessibilityRole="button" disabled={leaving} accessibilityState={{ busy: leaving }}
         onPress={() => { setLeaving(true); void logout(); }} style={[styles.secondary, leaving && styles.disabled]}>
         <Text style={styles.secondaryText}>{leaving ? "Cerrando…" : "Cerrar sesión"}</Text>

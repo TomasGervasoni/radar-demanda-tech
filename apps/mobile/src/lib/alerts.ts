@@ -3,7 +3,9 @@ import * as BackgroundTask from "expo-background-task";
 import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import { useCallback, useEffect, useState } from "react";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import { Platform } from "react-native";
+import { describeError } from "../components/ErrorBox.tsx";
 import { z } from "zod";
 import { FeedSchema } from "@radar/shared";
 import { apiFetch, hasSession } from "./api.ts";
@@ -61,18 +63,29 @@ async function askPermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
+/** Expo Go no permite tareas en segundo plano: solo funcionan en la app instalada (APK). */
+export const IN_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+const EXPO_GO_MESSAGE = "En Expo Go los avisos en segundo plano no funcionan. Van a funcionar en la app instalada (APK) final.";
+
 export function useAlerts() {
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   useEffect(() => {
+    if (IN_EXPO_GO) return;
     void TaskManager.isTaskRegisteredAsync(ALERT_TASK).then(setEnabled).catch(() => setEnabled(false));
   }, []);
 
   const toggle = useCallback(async () => {
-    setBusy(true);
     setError(null);
+    setErrorDetail(null);
+    if (IN_EXPO_GO) {
+      setError(EXPO_GO_MESSAGE);
+      return; // el interruptor no cambia: nunca queda en un estado incoherente
+    }
+    setBusy(true);
     try {
       if (enabled) {
         await BackgroundTask.unregisterTaskAsync(ALERT_TASK);
@@ -84,11 +97,14 @@ export function useAlerts() {
         setEnabled(true);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No pudimos cambiar los avisos.");
+      const described = describeError(err);
+      setError(described.message === "" ? "No pudimos cambiar los avisos." : `No pudimos cambiar los avisos. ${described.message}`);
+      setErrorDetail(described.detail);
+      setEnabled(await TaskManager.isTaskRegisteredAsync(ALERT_TASK).catch(() => false)); // refleja el estado real
     } finally {
       setBusy(false);
     }
   }, [enabled]);
 
-  return { enabled, busy, error, toggle };
+  return { enabled, busy, error, errorDetail, toggle };
 }

@@ -410,3 +410,8 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Concepto — Gemini lee PDFs:** se manda el PDF en base64 y el modelo extrae el texto; así no hace falta una librería de PDF en el celular. **Concepto — catálogo cerrado:** se le pasa a la IA la lista de nombres válidos para que no invente competencias.
 - **No se carga el nivel (seniority):** lo decide quien contrata.
 - **Pendiente:** la app instalada (APK) necesita otra compilación para incluir el selector de archivos; en Expo Go ya funciona.
+
+## App: avisos claros en Expo Go y edición de competencias
+
+- **Avisos:** Expo Go no soporta tareas en segundo plano. `useAlerts` detecta Expo Go (`Constants.executionEnvironment`), muestra un mensaje claro y deja el interruptor como estaba; ante cualquier otro error muestra mensaje claro + "Ver detalle técnico" (solo en desarrollo) y relee el estado real de la tarea.
+- **Competencias en la app:** `CompetencyEditor` (pantalla Cuenta) busca en el catálogo, agrega y quita competencias y guarda cada cambio al instante con "Guardando…" / "Guardado ✓".

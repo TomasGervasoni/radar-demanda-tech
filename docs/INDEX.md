@@ -106,11 +106,12 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/cuenta.tsx` Borrador de Ollama corregido: tragaba todos los errores (catch vacío con any), los textos del
 - `app/index.tsx` Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él.
 - `app/ofertas.tsx` Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta.
+- `components/CompetencyEditor.tsx` Agregar y quitar competencias del perfil a mano. Cada cambio se guarda al instante (con estado visible). · `CompetencyEditor`
 - `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
 - `components/CvImport.tsx` Analiza el CV con la clave de Gemini del propio usuario. El PDF va del teléfono directo a Google; nuestro · `CvImport`
 - `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
 - `components/theme.ts` `colors, common`
-- `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, useAlerts`
+- `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, IN_EXPO_GO, useAlerts`
 - `lib/api.ts` Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan · `API_URL, ApiError, AuthResponseSchema, OkSchema, saveTokens, clearTokens, hasSession, apiFetch`
 - `lib/connection.tsx` Estado de conexión y sincronización (Nielsen: visibilidad del estado). Si no hay red, el · `ConnectionProvider, useConnection`
 - `lib/offline.test.ts` Borrador de Ollama corregido: usaba estados de seguimiento inexistentes y mocks sin importar.
