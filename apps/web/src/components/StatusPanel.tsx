@@ -37,7 +37,7 @@ export function StatusPanel() {
 
   useEffect(() => {
     void loadStatus();
-    const interval = window.setInterval(() => void loadStatus(), 10_000);
+    const interval = window.setInterval(() => void loadStatus(), 30_000);
     return () => window.clearInterval(interval);
   }, [loadStatus]);
 
