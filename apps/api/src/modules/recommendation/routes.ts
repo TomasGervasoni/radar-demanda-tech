@@ -72,7 +72,13 @@ export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool):
     if (user === null) return reply.status(401).send({ error: "Iniciá sesión para continuar" });
     const owned = await listUserCompetencies(db, user.id);
     const result = await feed(db, user, query.data.limit, query.data.offset, query.data.status ?? null);
-    return { hasCompetencies: owned.length > 0, ...result };
+    // Si ya cargó su formación universitaria, el aviso de título lo dice: sigue siendo algo a leer en la oferta
+    // (puede pedir título finalizado), pero no es un faltante.
+    const hasDegree = owned.some((o) => o.competency.name === "Título universitario");
+    const items = hasDegree
+      ? result.items.map((i) => ({ ...i, notCompared: i.notCompared.map((n) => (n === "título o estudios" ? "título o estudios (ya cargaste tu formación; fijate si piden título finalizado)" : n)) }))
+      : result.items;
+    return { hasCompetencies: owned.length > 0, ...result, items };
   });
 
   // Resultados que devolvió la IA del usuario (ver buildApplyPrompt en @radar/shared). Sin APIs ni credenciales.
