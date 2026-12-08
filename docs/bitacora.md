@@ -441,3 +441,9 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Auditoría (60 ofertas al azar):** se comparó lo que extrajo la IA contra una búsqueda de texto de cada tecnología aprobada. La IA local (7B) encontraba solo ~40% de las tecnologías que aparecen en el texto: copiaba frases enteras ("JavaScript y/o Python", "SQL (PostgreSQL)") que quedaban "sin aprobar" y no contaban. El script es `data/audit-recall.mjs`.
 - **Corrección (`classification/enrich.ts`):** después de clasificar, se buscan en el texto las tecnologías aprobadas (con alias) que la IA no extrajo y se agregan como requisito, heredando indispensable/deseable de la frase donde estaban. Nombres ambiguos (Go, C, R, Express, Spark, Swift, Excel, Agile) solo entran por alias. `npm run enrich` lo aplica a todo lo ya clasificado; `npm run classify` lo hace al clasificar. Limitación: cuenta cualquier mención (también una incidental), igual que la definición del %.
 - **Perfil comodín por secciones:** Tecnologías (en qué especializarte) → Habilidades → Combinaciones ganadoras → Lo que realmente se espera → Evidencia. Cada tipo tiene su propio top (`topByType`), así no se quitan lugares.
+
+## App: avisos que se guardan, globo de ofertas y reconexión
+
+- **Avisos:** la preferencia se guarda en el teléfono (`AsyncStorage`), así el interruptor queda como lo dejaste. En Expo Go no existe el segundo plano: se avisa al abrir la app, al volver a ella y cada 5 minutos con la app abierta; en el APK además corre la tarea periódica. Ya no hay error en Expo Go: se explica la diferencia.
+- **Globo en la pestaña Ofertas:** cantidad de ofertas al 100% (`badgeText`: "99+" desde 100, oculto con 0), tomada de `/me/feed` con `CompatibleProvider`.
+- **Reconexión:** las lecturas (GET) que fallan por red se reintentan solas 3 veces (1,5 s, 3 s y 5 s) mostrando "Reconectando con el servidor…" antes de dar el error. Los envíos no se reintentan, para no duplicarlos.

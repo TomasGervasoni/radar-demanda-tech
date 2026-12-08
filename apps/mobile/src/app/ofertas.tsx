@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { FeedSchema, type FeedItem, type TrackingStatus } from "@radar/shared";
 import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
+import { useCompatible } from "@/lib/compatible";
 import { useConnection } from "@/lib/connection";
 import { useSession } from "@/lib/session";
 import { formatDate, useCachedFetch } from "@/lib/useCachedFetch";
@@ -44,6 +45,8 @@ export default function OffersScreen() {
   };
 
   const data = feed.data;
+  const { setCount } = useCompatible();
+  useEffect(() => { if (feed.data !== null) setCount(feed.data.compatible); }, [feed.data, setCount]);
   return (
     <FlatList
       style={common.screen}

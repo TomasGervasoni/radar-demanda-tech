@@ -102,6 +102,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/Feed.tsx` Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
 - `components/FilterForm.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `FilterForm`
 - `components/MyProfile.tsx` Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se · `MyProfile`
+- `components/Owned.tsx` Ids de las competencias que la persona ya cargó. Vacío si no hay sesión (la página sigue siendo pública). · `OwnedProvider, useOwned`
 - `components/PendingCompetencies.tsx` Borrador de Ollama corregido: redefinía los esquemas compartidos, usaba esquemas como tipos · `PendingCompetencies`
 - `components/ReviewJobs.tsx` HU-03: el admin corrige los requisitos que la IA extrajo de una oferta. · `ReviewJobs`
 - `components/RoleFitPanel.tsx` "Recomendado para vos": en qué roles encajan mejor las competencias cargadas. · `RoleFitPanel`
@@ -109,7 +110,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
 - `components/StatusPanel.tsx` `StatusPanel`
 - `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
-- `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top (no comparte lugares con las demás). · `TypeSection, specializeHint`
+- `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. · `TypeSection, specializeHint`
 - `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation, getRoles`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
 - `lib/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
@@ -127,8 +128,11 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
 - `components/RoleViews.tsx` Qué define a cada rol (sus conocimientos más incluidos) y las certificaciones que sirven para entrar. · `RolesCard, RoleFit`
 - `components/theme.ts` `colors, common`
-- `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, IN_EXPO_GO, useAlerts`
-- `lib/api.ts` Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan · `API_URL, ApiError, AuthResponseSchema, OkSchema, saveTokens, clearTokens, hasSession, apiFetch`
+- `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, alertsPreference, IN_EXPO_GO, EXPO_GO_NOTE, useAlerts`
+- `lib/api.ts` Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan · `API_URL, ApiError, AuthResponseSchema, OkSchema, saveTokens, clearTokens, hasSession, isReconnecting, …`
+- `lib/badge.test.ts` 
+- `lib/badge.ts` Texto del globo de la pestaña: "99+" si pasa de 99 para no ocupar más dígitos; null (oculto) si es 0. · `badgeText`
+- `lib/compatible.tsx` Cantidad de ofertas compatibles al 100% (globo de la pestaña Ofertas). Se actualiza al abrir la app, al volver · `CompatibleProvider, useCompatible`
 - `lib/connection.tsx` Estado de conexión y sincronización (Nielsen: visibilidad del estado). Si no hay red, el · `ConnectionProvider, useConnection`
 - `lib/offline.test.ts` Borrador de Ollama corregido: usaba estados de seguimiento inexistentes y mocks sin importar.
 - `lib/offline.ts` Funcionamiento sin conexión (RF-16). Recibe el almacenamiento por parámetro (en la app es · `KeyValueStore, QUEUE_KEY, saveCache, readCache, TrackingChange, readQueue, enqueue, flushQueue, …`

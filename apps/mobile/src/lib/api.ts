@@ -77,6 +77,20 @@ async function errorMessage(response: Response): Promise<string> {
   return `Algo salió mal (${response.status}).`;
 }
 
+/** Reintentos de lectura cuando el servidor no responde (por ejemplo, mientras se reinicia): se avisa en pantalla. */
+const RETRY_DELAYS_MS = [1500, 3000, 5000];
+let reconnecting = 0;
+const reconnectListeners = new Set<() => void>();
+export const isReconnecting = () => reconnecting > 0;
+export function subscribeReconnecting(listener: () => void): () => void {
+  reconnectListeners.add(listener);
+  return () => { reconnectListeners.delete(listener); };
+}
+function setReconnecting(delta: number): void {
+  reconnecting += delta;
+  for (const listener of reconnectListeners) listener();
+}
+
 export async function apiFetch<T>(path: string, schema: Parser<T>, init: RequestInit = {}): Promise<T> {
   const send = async () => {
     const token = await SecureStore.getItemAsync(ACCESS);
@@ -90,7 +104,27 @@ export async function apiFetch<T>(path: string, schema: Parser<T>, init: Request
     response = await send();
     if (response.status === 401 && !path.startsWith("/auth/") && (await refresh())) response = await send();
   } catch {
-    throw new ApiError("Sin conexión con el servidor.", 0);
+    // Solo las lecturas (GET) se reintentan solas: reintentar un envío podría duplicarlo.
+    const isRead = init.method === undefined || init.method === "GET";
+    let recovered: Response | null = null;
+    if (isRead) {
+      setReconnecting(1);
+      try {
+        for (const delay of RETRY_DELAYS_MS) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          try {
+            recovered = await send();
+            break;
+          } catch {
+            // se sigue intentando
+          }
+        }
+      } finally {
+        setReconnecting(-1);
+      }
+    }
+    if (recovered === null) throw new ApiError("Sin conexión con el servidor.", 0);
+    response = recovered;
   }
   if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
   return schema.parse(await response.json());

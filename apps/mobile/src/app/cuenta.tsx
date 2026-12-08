@@ -5,7 +5,7 @@ import { CompetencyEditor } from "@/components/CompetencyEditor";
 import { ErrorBox } from "@/components/ErrorBox";
 import { CvImport } from "@/components/CvImport";
 import { RoleFit } from "@/components/RoleViews";
-import { useAlerts } from "@/lib/alerts";
+import { EXPO_GO_NOTE, IN_EXPO_GO, useAlerts } from "@/lib/alerts";
 import { useSession } from "@/lib/session";
 
 // Borrador de Ollama corregido: tragaba todos los errores (catch vacío con any), los textos del
@@ -103,6 +103,7 @@ function SessionPanel({ email }: { email: string }) {
             trackColor={{ false: colors.border, true: colors.primary }} thumbColor="#ffffff"
             accessibilityLabel="Avisos de ofertas compatibles" />
         </View>
+        {IN_EXPO_GO && <Text style={common.muted}>{EXPO_GO_NOTE}</Text>}
         {alerts.error !== null && <ErrorBox message={alerts.error} detail={alerts.errorDetail} />}
       </View>
       <CompetencyEditor />
