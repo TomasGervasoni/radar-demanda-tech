@@ -1,3 +1,4 @@
+import { DonateFooter } from "@/components/DonateFooter";
 import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { colors, common } from "@/components/theme";
@@ -25,6 +26,7 @@ export default function AccountScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={common.screen}>
       <ScrollView contentContainerStyle={common.content} keyboardShouldPersistTaps="handled">
         {user === null ? <AuthForm /> : <SessionPanel email={user.email} />}
+        <DonateFooter />
       </ScrollView>
     </KeyboardAvoidingView>
   );

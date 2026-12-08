@@ -32,3 +32,10 @@ plan gratuito vigente y poner alertas de presupuesto en 0 USD. Si no alcanza, la
 corriendo local y desplegarse solo la web.
 
 Mientras no haya tarjeta, el despliegue gratis es el de `docs/despliegue-gratis.md` (Vercel + Render + Neon).
+
+## Plan gratuito de AWS para cuentas nuevas (verificado 2026-12-08)
+
+Según la [documentación de AWS](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html):
+las cuentas nuevas reciben US$100 de crédito (más hasta US$100 por completar actividades). El **plan gratuito no genera cargos**
+y no incluye servicios que puedan gastar los créditos, **pero termina a los 6 meses o al agotarse el crédito, y entonces la cuenta se cierra
+automáticamente** (se conservan los datos 90 días). O sea: sirve para aprender y practicar con $0, **no como hosting permanente**.

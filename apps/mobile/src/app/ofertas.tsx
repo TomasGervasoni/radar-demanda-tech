@@ -1,3 +1,4 @@
+import { DonateFooter } from "@/components/DonateFooter";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { FeedSchema, type FeedItem, type TrackingStatus } from "@radar/shared";
@@ -63,6 +64,7 @@ export default function OffersScreen() {
       data={data?.items ?? []}
       keyExtractor={(item) => String(item.job.id)}
       refreshControl={<RefreshControl refreshing={feed.loading} onRefresh={() => void feed.reload()} />}
+      ListFooterComponent={<DonateFooter />}
       ListHeaderComponent={
         <View style={{ gap: 12 }}>
           <ApplyTools onImported={() => void feed.reload()} />

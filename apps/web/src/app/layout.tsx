@@ -1,3 +1,4 @@
+import { DonateFooter } from "@/components/DonateFooter";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </a>
             . Clasificación con IA local (Ollama).
           </p>
+          <DonateFooter />
         </footer>
       </body>
     </html>
