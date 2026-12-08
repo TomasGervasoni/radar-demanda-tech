@@ -57,6 +57,8 @@ export const WildcardProfileSchema = z.object({
     avgNice: z.number(),
     /** Las 5 competencias más pedidas: lo que casi seguro se evalúa. */
     core: z.array(ShareItemSchema),
+    /** Las más pedidas como deseables (no indispensables): lo que suma pero no descarta. */
+    nice: z.array(ShareItemSchema),
   }),
 });
 export type WildcardProfile = z.infer<typeof WildcardProfileSchema>;
