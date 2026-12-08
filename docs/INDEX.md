@@ -8,7 +8,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `analytics.ts` Umbrales de las reglas de negocio (configurables). · `THRESHOLDS, StatsFilterSchema, StatsFilter, CompetencyRefSchema, ShareItemSchema, ShareItem, CertificationSuggestionSchema, CertificationSuggestion, …`
 - `classification.ts` Contrato entre el clasificador (Python) y la API (Node). · `PROFILES, ProfileSchema, Profile, CompetencyTypeSchema, CompetencyType, RequirementKindSchema, RequirementKind, RequirementSchema, …`
 - `cv.test.ts` 
-- `cv.ts` Análisis de CV con la clave de Gemini del PROPIO usuario. El PDF viaja directo del dispositivo a · `CvImportInputSchema, CvImportInput, CvImportResultSchema, CvImportResult, CV_GEMINI_MODELS, buildCvPrompt, parseCvResponse, CvAnalysisError, …`
+- `cv.ts` Importación del perfil desde el CV SIN darle nada sensible a la app: el usuario copia un prompt, lo pega · `CvImportInputSchema, CvImportInput, CvImportResultSchema, CvImportResult, CvJsonSchema, CvJson, buildCvPrompt, parseCvJson, …`
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 - `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
 - `job.ts` Esquemas de una oferta de trabajo, compartidos por la API, la web y la app. · `SOURCE_SLUGS, SourceSlugSchema, SourceSlug, SenioritySchema, Seniority, WorkModeSchema, WorkMode, JobTypeSchema, …`
@@ -81,7 +81,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/AdminTables.tsx` Borrador de Ollama corregido: usaba OkSchema como función, redefinía el esquema de auditoría · `ImportRuns, AuditLog`
 - `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
 - `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
-- `components/CvImport.tsx` Analiza el CV con la clave de Gemini del propio usuario. El PDF va del navegador directo a Google; · `CvImport`
+- `components/CvImport.tsx` Importar el perfil desde el CV sin dar claves ni mandar el CV a nuestro servidor: el usuario copia el prompt, · `CvImport`
 - `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
 - `components/EducationPanel.tsx` Formación que piden las ofertas, combinaciones ganadoras (con filtro) y claves del éxito. · `EducationPanel`
 - `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
@@ -108,7 +108,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/ofertas.tsx` Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta.
 - `components/CompetencyEditor.tsx` Agregar y quitar competencias del perfil a mano. Cada cambio se guarda al instante (con estado visible). · `CompetencyEditor`
 - `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
-- `components/CvImport.tsx` Analiza el CV con la clave de Gemini del propio usuario. El PDF va del teléfono directo a Google; nuestro · `CvImport`
+- `components/CvImport.tsx` Importar el perfil desde el CV sin claves ni mandar el CV a nuestro servidor: se copia el prompt, se usa con el CV · `CvImport`
 - `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
 - `components/theme.ts` `colors, common`
 - `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, IN_EXPO_GO, useAlerts`

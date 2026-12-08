@@ -32,7 +32,7 @@ export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool):
   app.post("/me/competencies/from-cv", auth, async (request, reply) => {
     const body = CvImportInputSchema.safeParse(request.body);
     if (!body.success) return reply.status(400).send(invalid(body.error.issues));
-    return addUserCompetenciesByName(db, request.auth?.userId ?? 0, body.data.names);
+    return addUserCompetenciesByName(db, request.auth?.userId ?? 0, body.data.names, body.data.preview === true);
   });
 
   app.get("/me/competencies", auth, async (request) => listUserCompetencies(db, request.auth?.userId ?? 0));
