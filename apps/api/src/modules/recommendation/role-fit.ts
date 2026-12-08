@@ -10,6 +10,10 @@ export function scoreRoleFit(role: MarketRole, owned: ReadonlySet<string>): Role
   const total = defining.reduce((a, i) => a + i.share, 0);
   const have = defining.filter((i) => owned.has(i.competency.name));
   const missing = defining.filter((i) => !owned.has(i.competency.name));
+  // Núcleo del rol: lo que piden ≥ 50% de sus ofertas (si nada llega, las 3 más pedidas). Tenerlo todo alcanza para postularse.
+  const core = defining.filter((i) => i.share >= 0.5);
+  const coreItems = core.length > 0 ? core : defining.slice(0, 3);
+  const coreMet = coreItems.length > 0 && coreItems.every((i) => owned.has(i.competency.name));
   const got = have.reduce((a, i) => a + i.share, 0);
   return {
     slug: role.slug,
@@ -17,6 +21,7 @@ export function scoreRoleFit(role: MarketRole, owned: ReadonlySet<string>): Role
     coverage: total === 0 ? 0 : Math.round((got / total) * 1000) / 1000,
     have: have.map((i) => i.competency.name),
     missing: missing.map((i) => i.competency.name),
+    coreMet,
     certifications: role.certifications.filter((c) => !owned.has(c.name)),
   };
 }

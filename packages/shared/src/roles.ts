@@ -27,6 +27,8 @@ export const RoleFitSchema = z.object({
   coverage: z.number().min(0).max(1),
   have: z.array(z.string()),
   missing: z.array(z.string()),
+  /** true si ya tiene el núcleo del rol (lo que piden ≥ 50% de sus ofertas): alcanza para postularse. */
+  coreMet: z.boolean().default(false),
   certifications: z.array(CertificationSuggestionSchema),
 });
 export type RoleFit = z.infer<typeof RoleFitSchema>;
@@ -34,12 +36,12 @@ export type RoleFit = z.infer<typeof RoleFitSchema>;
 export const RoleFitReportSchema = z.object({ hasCompetencies: z.boolean(), fits: z.array(RoleFitSchema) });
 export type RoleFitReport = z.infer<typeof RoleFitReportSchema>;
 
-/** Qué tan listo está el usuario para postularse a un rol, según su cobertura (mismos cortes que las ofertas: 100% y 60%). */
+/** Qué tan listo está el usuario para postularse a un rol: núcleo completo = listo; si no, según la cobertura (60%). */
 export type RoleReadiness = "ready" | "almost" | "not-yet";
 
-export function roleReadiness(coverage: number): RoleReadiness {
-  if (coverage >= 1) return "ready";
-  if (coverage >= 0.6) return "almost";
+export function roleReadiness(fit: { coreMet: boolean; coverage: number }): RoleReadiness {
+  if (fit.coreMet) return "ready";
+  if (fit.coverage >= 0.6) return "almost";
   return "not-yet";
 }
 

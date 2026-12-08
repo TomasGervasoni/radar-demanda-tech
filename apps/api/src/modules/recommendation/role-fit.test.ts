@@ -18,6 +18,12 @@ describe("scoreRoleFit", () => {
     expect(fit.missing).toEqual(["AWS", "Kubernetes"]);
   });
 
+  it("alcanza para postularse cuando tiene el núcleo (≥ 50% de las ofertas), aunque falte lo menos pedido", () => {
+    const devops = role("devops", [["Docker", 0.6], ["AWS", 0.55], ["Kubernetes", 0.1]]);
+    expect(scoreRoleFit(devops, new Set(["Docker", "AWS"])).coreMet).toBe(true);
+    expect(scoreRoleFit(devops, new Set(["Docker"])).coreMet).toBe(false);
+  });
+
   it("ordena los roles de mejor a peor encaje y omite los de pocos datos", () => {
     const a = role("a", [["Python", 1]]);
     const b = role("b", [["Docker", 1]]);

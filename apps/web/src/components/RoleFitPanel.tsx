@@ -37,8 +37,8 @@ export function RoleFitPanel({ refreshKey }: { refreshKey: number }) {
             {report.fits.slice(0, 4).map((f) => (
               <li key={f.slug} className="rounded-md border border-gray-200 p-3">
                 <ShareBar label={f.name} share={f.coverage} />
-                <p className={"mt-1 text-sm font-semibold " + (roleReadiness(f.coverage) === "ready" ? "text-green-800" : "text-gray-800")}>
-                  {ROLE_READINESS_TEXT[roleReadiness(f.coverage)]}
+                <p className={"mt-1 text-sm font-semibold " + (roleReadiness(f) === "ready" ? "text-green-800" : "text-gray-800")}>
+                  {ROLE_READINESS_TEXT[roleReadiness(f)]}
                 </p>
                 <p className="mt-1 text-xs text-gray-700"><strong>Te falta:</strong> {f.missing.length === 0 ? "nada" : f.missing.slice(0, 5).join(", ")}</p>
                 {f.certifications.length > 0 && (
