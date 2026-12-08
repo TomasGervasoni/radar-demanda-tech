@@ -40,7 +40,7 @@ export function UserNav() {
     <>
       <Link href="/ofertas" className="text-sm text-gray-700 hover:text-gray-900">Mis ofertas</Link>
       <Link href="/perfil" className="text-sm text-gray-700 hover:text-gray-900">Mi perfil</Link>
-      {user.role === "admin" && <><Link href="/admin" className="text-sm text-gray-700 hover:text-gray-900">Admin</Link><Link href="/admin/estado" className="text-sm text-gray-700 hover:text-gray-900">Estado</Link></>}
+      {user.role === "admin" && <><Link href="/admin" className="text-sm text-gray-700 hover:text-gray-900">Admin</Link><Link href="/admin/estado" className="text-sm text-gray-700 hover:text-gray-900">Estado</Link><Link href="/admin/datos" className="text-sm text-gray-700 hover:text-gray-900">Datos</Link></>}
       <span className="ml-auto truncate text-xs text-gray-600">{user.email}</span>
       <button type="button" onClick={logout} disabled={pending} className="text-sm text-gray-700 underline disabled:opacity-60">
         {pending ? "Saliendo…" : "Salir"}

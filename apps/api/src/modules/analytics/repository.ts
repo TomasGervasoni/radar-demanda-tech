@@ -44,6 +44,10 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
   const rows = insufficientData ? [] : await competencyCounts(db, where, params);
   const all = rows
+    .map((r) => ({ competency: ref(r), jobs: Number(r.jobs), share: Number(r.jobs) / total, requiredJobs: Number(r.required_jobs) }))
+    .sort((a, b) => b.share - a.share);
+  // Para "lo indispensable" (núcleo): solo las que se piden como requisito.
+  const allRequired = rows
     .map((r) => ({ competency: ref(r), jobs: Number(r.required_jobs), share: Number(r.required_jobs) / total }))
     .sort((a, b) => b.share - a.share);
   const items = all.filter((i) => i.share > THRESHOLDS.wildcard);
@@ -63,7 +67,7 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
     }] as const),
   );
   const certifications = recommendCertifications(techShares);
-  const core = all.filter((i) => i.competency.type === "technology").slice(0, 5);
+  const core = allRequired.filter((i) => i.competency.type === "technology").slice(0, 5);
   return {
     sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12),
     expectations: { avgRequired: Math.round(avgRequired * 10) / 10, avgNice: Math.round(avgNice * 10) / 10, core, nice, certifications },

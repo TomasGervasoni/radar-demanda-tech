@@ -34,8 +34,12 @@ export const CompetencyRefSchema = z.object({
 
 export const ShareItemSchema = z.object({
   competency: CompetencyRefSchema,
+  /** Ofertas que incluyen la competencia en cualquier parte (indispensable o deseable). */
   jobs: z.number().int().nonnegative(),
+  /** jobs ÷ ofertas IT clasificadas del período. Cada competencia es independiente: no suman 100%. */
   share: z.number().min(0).max(1),
+  /** De esas ofertas, cuántas la piden como indispensable. */
+  requiredJobs: z.number().int().nonnegative().optional(),
 });
 export type ShareItem = z.infer<typeof ShareItemSchema>;
 

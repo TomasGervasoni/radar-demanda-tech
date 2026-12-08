@@ -12,7 +12,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 - `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
 - `job.ts` Esquemas de una oferta de trabajo, compartidos por la API, la web y la app. · `SOURCE_SLUGS, SourceSlugSchema, SourceSlug, SenioritySchema, Seniority, WorkModeSchema, WorkMode, JobTypeSchema, …`
-- `status.ts` Estado del entorno de desarrollo y consumo de las IAs, para el panel de supervisión. · `StatusCheckSchema, StatusCheck, AiUsageSchema, AiUsage, StatusSchema, Status`
+- `status.ts` Estado del entorno de desarrollo y consumo de las IAs, para el panel de supervisión. · `StatusCheckSchema, StatusCheck, AiUsageSchema, AiUsage, StatusSchema, Status, DataAuditSchema, DataAudit`
 - `user.ts` Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. · `CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, Me, UserCompetencyInputSchema, …`
 
 ## apps/api/src
@@ -22,6 +22,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `db/migrate.ts` Aplica en orden los archivos de db/migrations que todavía no se aplicaron.
 - `db/pool.ts` Pool de conexiones a PostgreSQL: reutiliza conexiones en vez de abrir una por consulta. · `createPool`
 - `index.ts` Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
+- `modules/admin/audit.ts` Auditoría para el admin: números absolutos de cada filtro y validación del conteo contra una búsqueda de texto simple. · `dataAudit`
 - `modules/admin/repository.ts` Módulo de Administración. Es el único que cruza módulos a propósito: corrige datos de · `listImportRuns, listPendingCompetencies, approveCompetency, mergeCompetency, rejectCompetency, listReviewJobs, jobRequirements, replaceRequirements, …`
 - `modules/admin/routes.test.ts` 
 - `modules/admin/routes.ts` Rutas del admin (RF-06, HU-03). El rol se verifica en el servidor en cada pedido. · `registerAdminRoutes`
@@ -68,6 +69,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 
 ## apps/web/src
 
+- `app/admin/datos/page.tsx` `metadata`
 - `app/admin/estado/page.tsx` `metadata`
 - `app/admin/page.tsx` `metadata`
 - `app/cuenta/page.tsx` `metadata`
@@ -82,6 +84,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
 - `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
 - `components/CvImport.tsx` Importar el perfil desde el CV sin dar claves ni mandar el CV a nuestro servidor: el usuario copia el prompt, · `CvImport`
+- `components/DataAuditPanel.tsx` Barra horizontal proporcional a `max`, con el número absoluto al lado. · `DataAuditPanel`
 - `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
 - `components/EducationPanel.tsx` Formación que piden las ofertas, combinaciones ganadoras (con filtro) y claves del éxito. · `EducationPanel`
 - `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
