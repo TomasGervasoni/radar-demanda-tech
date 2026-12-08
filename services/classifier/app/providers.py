@@ -7,6 +7,10 @@ de la oferta y el respaldo reintenta una vez antes de pasar al siguiente proveed
 
 from typing import Protocol
 
+import json
+import re
+import time
+
 import httpx
 from pydantic import ValidationError
 
@@ -79,26 +83,32 @@ class OllamaProvider:
 class GeminiProvider:
     name: ProviderName = "gemini"
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash"):
         from google import genai
 
         self.client = genai.Client(api_key=api_key)
         self.model = model
 
-    def classify(self, title: str, description: str) -> Classification:
+    def classify(self, title: str, description: str, _retries: int = 0) -> Classification:
         try:
             response = self.client.models.generate_content(
                 model=self.model,
                 contents=user_message(title, description),
                 config={
-                    "system_instruction": PROMPT,
+                    # El esquema completo es demasiado grande para forzarlo en el servidor de Gemini
+                    # ("too many states"): se pide JSON, se incluye el esquema como texto y se valida acá.
+                    "system_instruction": PROMPT + "\n\nRespondé SOLO un JSON que cumpla este esquema:\n" + json.dumps(Classification.model_json_schema()),
                     "response_mime_type": "application/json",
-                    "response_schema": Classification,
                     "temperature": 0,
                 },
             )
             return Classification.model_validate_json(response.text or "")
         except Exception as error:  # el SDK lanza varios tipos de error
+            if "429" in str(error) and _retries < 4:
+                # Capa gratuita: pocas consultas por minuto. Se espera lo que indica Gemini y se reintenta.
+                m = re.search(r"retry in ([0-9.]+)s", str(error))
+                time.sleep(min(float(m.group(1)) if m else 15.0, 60.0) + 1)
+                return self.classify(title, description, _retries + 1)
             raise ProviderError(f"Gemini falló: {error}") from error
 
 

@@ -32,6 +32,8 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/analytics/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/analytics/filters.ts` Arma el WHERE parametrizado para las vistas de analítica. Función pura: se testea sin base. · `buildFilters, isInsufficient`
 - `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `wildcardProfile, ranking, trend, dataStatus, refreshAnalytics`
+- `modules/analytics/shares.test.ts` Independientes: la suma supera 100%.
+- `modules/analytics/shares.ts` Referencia del cálculo del Perfil comodín: el porcentaje de una competencia es la cantidad de · `competencyShares`
 - `modules/catalog/repository.test.ts` 
 - `modules/catalog/repository.ts` Módulo de Catálogo: dueño de profile, competency y competency_alias. · `aliasKey, resolveCompetency, profileIdBySlug`
 - `modules/classification/client.ts` Cliente HTTP del clasificador en Python. La respuesta se vuelve a validar con el · `classifyJob`
@@ -125,7 +127,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 ## services/classifier/app
 
 - `__init__.py` 
-- `main.py` def (no async): FastAPI lo corre en un hilo aparte y no bloquea el servidor mientras la IA piensa.
+- `main.py` CLASSIFIER_PRIMARY=gemini: usa Gemini primero (nube, sin calentar la GPU) y Ollama de respaldo.
 - `models.py` Modelos Pydantic: el mismo contrato que ClassificationSchema en packages/shared (Zod).
 - `providers.py` Salida estructurada: Ollama obliga al modelo a respetar el esquema JSON.
 
@@ -139,6 +141,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0006_identidad.sql` Etapa 6: módulos de Identidad, Recomendación y Seguimiento.
 - `0007_admin.sql` Etapa 7: administración. Corrección manual de clasificaciones y auditoría (RF-06, HU-03).
 - `0008_solo_it.sql` Las ofertas que no son de IT no deben sumar a ningún porcentaje. Se excluyen de las dos vistas:
+- `0009_solo_vigentes.sql` Solo ofertas VIGENTES entran a los cálculos: las cerradas ya no se piden, así que no deben sumar
 
 ## scripts
 

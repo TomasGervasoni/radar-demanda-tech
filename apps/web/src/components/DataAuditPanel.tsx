@@ -62,6 +62,10 @@ export function DataAuditPanel() {
           &quot;Incluyen&quot; significa que aparece en cualquier parte, indispensable o deseable. Cada competencia se calcula por separado:
           los porcentajes <strong>no suman 100%</strong>.
         </p>
+        <p className="mt-2">
+          <strong>Ejemplo:</strong> de 6 ofertas, las 6 piden Python (6/6 = 100%), 4 piden Inglés (4/6 = 67%) y 3 piden TypeScript
+          (3/6 = 50%). Cada oferta suma a todas las competencias que nombra; no hay un solo &quot;match&quot; por oferta.
+        </p>
       </section>
 
       <section aria-labelledby="d-fuentes">

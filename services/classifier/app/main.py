@@ -21,7 +21,14 @@ def build_providers() -> list[ClassifierProvider]:
     ]
     api_key = os.getenv("GEMINI_API_KEY")
     if api_key:  # Gemini es el respaldo, solo si hay clave
-        providers.append(GeminiProvider(api_key))
+        gemini = GeminiProvider(api_key)
+        # CLASSIFIER_PRIMARY=gemini: usa Gemini primero (nube, sin calentar la GPU) y Ollama de respaldo.
+        if os.getenv("CLASSIFIER_PRIMARY") == "gemini":
+            providers.insert(0, gemini)
+            if os.getenv("CLASSIFIER_GEMINI_ONLY") == "1":  # sin GPU: solo nube
+                providers.pop()
+        else:
+            providers.append(gemini)
     return providers
 
 
