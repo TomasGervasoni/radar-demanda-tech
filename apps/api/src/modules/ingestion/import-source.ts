@@ -3,6 +3,7 @@ import { JobInputSchema } from "@radar/shared";
 import { closeUnseenJobs, finishImportRun, getSourceId, startImportRun, upsertJob } from "./repository.ts";
 import type { RunCounts } from "./repository.ts";
 import type { SourceAdapter } from "./source-adapter.ts";
+import { looksNonIt } from "./non-it-filter.ts";
 
 /**
  * Importa una fuente y registra la ejecución (RF-01, RF-02).
@@ -26,6 +27,7 @@ export async function importSource(
       for (const raw of rawJobs) {
         const mapped = adapter.toJobInput(raw);
         if (mapped === null) continue; // no es tech o no aplica
+        if (adapter.slug !== "hn" && looksNonIt(mapped.title)) continue; // no es de IT
         const job = JobInputSchema.safeParse(mapped);
         if (!job.success) {
           counts.errorCount++;
