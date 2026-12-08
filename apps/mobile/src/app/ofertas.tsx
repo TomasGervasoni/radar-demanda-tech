@@ -62,7 +62,7 @@ export default function OffersScreen() {
     <FlatList
       style={common.screen}
       contentContainerStyle={common.content}
-      data={(data?.items ?? []).filter((i) => !(hideEnglish && i.inEnglish))}
+      data={(data?.items ?? []).filter((i) => !(hideEnglish && i.requiresEnglish))}
       keyExtractor={(item) => String(item.job.id)}
       refreshControl={<RefreshControl refreshing={feed.loading} onRefresh={() => void feed.reload()} />}
       ListFooterComponent={<DonateFooter />}
@@ -78,7 +78,7 @@ export default function OffersScreen() {
             ))}
             <Pressable onPress={() => setHideEnglish((v) => !v)} accessibilityRole="button" accessibilityState={{ selected: hideEnglish }}
               style={[styles.chip, styles.chipEnglish, hideEnglish && styles.chipEnglishActive]}>
-              <Text style={[styles.chipText, hideEnglish && styles.actionTextActive]}>Ocultar en inglés</Text>
+              <Text style={[styles.chipText, hideEnglish && styles.actionTextActive]}>Ocultar las que piden inglés</Text>
             </Pressable>
           </View>
           <Text style={common.title} accessibilityRole="header">Ofertas para vos</Text>
@@ -95,7 +95,7 @@ export default function OffersScreen() {
             <Text style={[styles.badge, item.coverage === 100 ? styles.badgeOk : styles.badgeAlmost]}>
               {item.coverage === 100 ? "Compatible 100%" : `Casi ${item.coverage}%`}
             </Text>
-            {item.inEnglish && <Text style={[styles.badge, styles.badgeEnglish]}>En inglés</Text>}
+            {item.requiresEnglish && <Text style={[styles.badge, styles.badgeEnglish]}>Pide inglés</Text>}
           </View>
           <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(item.job.originalUrl)}>
             <Text style={styles.jobTitle}>{item.job.title}</Text>

@@ -47,8 +47,8 @@ export const FeedItemSchema = z.object({
   missing: z.array(z.string()),
   bonus: z.array(z.string()),
   /** Requisitos que el % NO compara y que la oferta menciona (experiencia, idioma, título...): leerlos en la oferta. */
-  /** La oferta está escrita en inglés. */
-  inEnglish: z.boolean().default(false),
+  /** La oferta exige inglés como requisito indispensable (sin importar en qué idioma esté escrita). */
+  requiresEnglish: z.boolean().default(false),
   notCompared: z.array(z.string()).default([]),
   tracking: z.enum(["favorite", "applied", "interview", "discarded"]).nullable(),
   trackingNote: z.string().nullable().default(null),

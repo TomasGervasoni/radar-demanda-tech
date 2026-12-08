@@ -25,7 +25,7 @@ const FILTERS: { value: TrackingStatus | null; label: string }[] = [
 
 export function Feed() {
   const [filter, setFilter] = useState<TrackingStatus | null>(null);
-  const [hideEnglish, setHideEnglish] = useState(false);
+  const [hideEnglishReq, setHideEnglishReq] = useState(false);
   const [feed, setFeed] = useState<FeedData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -112,8 +112,8 @@ export function Feed() {
           <strong>{feed.compatible}</strong> compatibles · <strong>{feed.almost}</strong> casi compatibles
         </p>
         <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-1">
-          <button type="button" aria-pressed={hideEnglish} onClick={() => setHideEnglish((v) => !v)}
-            className={`rounded-full px-3 py-1 text-xs ${hideEnglish ? "bg-orange-600 text-white" : "border border-orange-400 text-orange-800"}`}>Ocultar ofertas en inglés</button>
+          <button type="button" aria-pressed={hideEnglishReq} onClick={() => setHideEnglishReq((v) => !v)}
+            className={`rounded-full px-3 py-1 text-xs ${hideEnglishReq ? "bg-orange-600 text-white" : "border border-orange-400 text-orange-800"}`}>Ocultar las que piden inglés</button>
           {FILTERS.map((f) => (
             <button key={f.label} type="button" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}
               className={`rounded-full px-3 py-1 text-xs ${filter === f.value ? "bg-gray-800 text-white" : "border border-gray-300 text-gray-700"}`}>{f.label}</button>
@@ -126,7 +126,7 @@ export function Feed() {
           Todavía no hay ofertas que cumplas al 60% o más. Mirá en <Link href="/perfil" className="underline">tu plan</Link> qué conviene aprender.
         </p>
       )}
-      {feed.items.map((item) => (
+      {feed.items.filter((i) => !(hideEnglishReq && i.requiresEnglish)).map((item) => (
         <article key={item.job.id} className="rounded-lg border border-gray-200 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h2 className="font-medium">
@@ -135,7 +135,7 @@ export function Feed() {
               </a>
             </h2>
             <span className="flex gap-1">
-            {item.inEnglish && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-900">En inglés</span>}
+            {item.requiresEnglish && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-900">Pide inglés</span>}
             <span className={`rounded px-2 py-0.5 text-xs font-medium ${item.coverage === 100 ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"}`}>
               {item.coverage === 100 ? "Compatible 100%" : `Casi compatible ${item.coverage}%`}
             </span>

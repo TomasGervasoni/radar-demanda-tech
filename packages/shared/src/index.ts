@@ -11,4 +11,3 @@ export * from "./roles.ts";
 export * from "./applications.ts";
 export * from "./plan-text.ts";
 export * from "./uncompared.ts";
-export * from "./language.ts";
