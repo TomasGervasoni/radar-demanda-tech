@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { THRESHOLDS, type WildcardProfile } from "@radar/shared";
+import { OwnedProvider } from "@/components/Owned";
 import { TypeSection, specializeHint } from "@/components/WildcardTop";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
 import { EducationPanel } from "@/components/EducationPanel";
@@ -13,6 +14,7 @@ import { PROFILE_LABELS, PROFILE_OPTIONS, parseFilters } from "@/lib/filters";
 /** Portada: el Perfil comodín (CU-12, HU-11 sin cuenta). */
 export default function HomePage(props: PageProps<"/">) {
   return (
+    <OwnedProvider>
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">El Perfil comodín</h1>
@@ -55,6 +57,7 @@ export default function HomePage(props: PageProps<"/">) {
         <WildcardSection searchParams={props.searchParams} part="rest" />
       </Suspense>
     </div>
+    </OwnedProvider>
   );
 }
 

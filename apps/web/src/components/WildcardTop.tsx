@@ -1,4 +1,7 @@
+"use client";
+
 import type { CompetencyType, ShareItem, WildcardProfile } from "@radar/shared";
+import { useOwned } from "./Owned";
 import { ShareBar } from "./ShareBar";
 
 const TITLES: Record<CompetencyType, string> = {
@@ -8,24 +11,37 @@ const TITLES: Record<CompetencyType, string> = {
   evidence: "Evidencia",
 };
 
-/** Una sección del Perfil comodín con su propio top (no comparte lugares con las demás). */
+/** Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. */
 export function TypeSection({ profile, type, hint }: { profile: WildcardProfile; type: CompetencyType; hint?: string }) {
+  const owned = useOwned();
   const items: ShareItem[] = profile.topByType[type];
   if (items.length === 0) return null;
+  const shown = type === "technology" ? items.slice(0, 12) : items;
+  const missing = shown.filter((i) => !owned.has(i.competency.id));
+  const loggedIn = owned.size > 0;
   return (
     <section aria-labelledby={"top-" + type} className="space-y-3 rounded-md border border-gray-200 p-4">
       <h2 id={"top-" + type} className="text-lg font-semibold">{TITLES[type]}</h2>
       {hint !== undefined && <p className="text-sm text-gray-700">{hint}</p>}
+      {loggedIn && (
+        <p role="status" className="rounded bg-emerald-50 p-2 text-sm text-emerald-900">
+          Ya tenés {shown.length - missing.length} de {shown.length}.{" "}
+          {missing.length === 0 ? "Cubrís todas." : <>Te faltan: <strong>{missing.slice(0, 6).map((i) => i.competency.name).join(", ")}</strong>.</>}
+        </p>
+      )}
       <ul className="grid gap-3 md:grid-cols-2">
-        {items.map((item) => (
-          <li key={item.competency.id}>
-            <ShareBar
-              label={item.competency.name}
-              share={item.share}
-              detail={item.jobs + " ofertas la incluyen" + (item.requiredJobs === undefined ? "" : " (" + item.requiredJobs + " como indispensable)")}
-            />
-          </li>
-        ))}
+        {shown.map((item) => {
+          const have = owned.has(item.competency.id);
+          return (
+            <li key={item.competency.id} className={loggedIn && !have ? "rounded border border-amber-300 bg-amber-50 p-2" : "p-2"}>
+              <ShareBar
+                label={item.competency.name + (have ? " ✓ ya la tenés" : "")}
+                share={item.share}
+                detail={item.jobs + " ofertas la incluyen" + (item.requiredJobs === undefined ? "" : " (" + item.requiredJobs + " como indispensable)")}
+              />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
