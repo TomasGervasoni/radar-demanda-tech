@@ -23,7 +23,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `db/migrate.ts` Aplica en orden los archivos de db/migrations que todavía no se aplicaron.
 - `db/pool.ts` Pool de conexiones a PostgreSQL: reutiliza conexiones en vez de abrir una por consulta. · `createPool`
 - `index.ts` Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
-- `modules/admin/audit.ts` Auditoría para el admin: números absolutos de cada filtro y validación del conteo contra una búsqueda de texto simple. · `dataAudit`
+- `modules/admin/audit.ts` Métricas del modelo propio de ML, pedidas al clasificador; null si no responde o no está entrenado. · `dataAudit`
 - `modules/admin/repository.ts` Módulo de Administración. Es el único que cruza módulos a propósito: corrige datos de · `listImportRuns, listPendingCompetencies, approveCompetency, mergeCompetency, rejectCompetency, listReviewJobs, jobRequirements, replaceRequirements, …`
 - `modules/admin/routes.test.ts` 
 - `modules/admin/routes.ts` Rutas del admin (RF-06, HU-03). El rol se verifica en el servidor en cada pedido. · `registerAdminRoutes`
@@ -41,6 +41,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/classification/client.ts` Cliente HTTP del clasificador en Python. La respuesta se vuelve a validar con el · `classifyJob`
 - `modules/classification/enrich.test.ts` 
 - `modules/classification/enrich.ts` Enriquecimiento determinista de la clasificación. La IA local (7B) a veces copia frases enteras · `TechMatcher, buildMatcher, findMentions, loadMatchers, enrichJob`
+- `modules/classification/export-dataset.ts` `npm run ml:export`: vuelca las ofertas ya clasificadas a data/ml/dataset.jsonl (una por línea) para entrenar
 - `modules/classification/repository.ts` Módulo de Clasificación: escribe requirement, requirement_option y los campos de IA de job. · `PendingJob, pendingJobs, countPending, saveClassification, markNeedsReview`
 - `modules/classification/run-classify.ts` `npm run classify [-- cantidad]`: clasifica ofertas pendientes con el servicio en Python.
 - `modules/classification/run-enrich.ts` `npm run enrich`: aplica el enriquecimiento a todas las ofertas ya clasificadas (se puede repetir sin duplicar).
@@ -128,7 +129,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
 - `components/RoleViews.tsx` Qué define a cada rol (sus conocimientos más incluidos) y las certificaciones que sirven para entrar. · `RolesCard, RoleFit`
 - `components/theme.ts` `colors, common`
-- `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, alertsPreference, IN_EXPO_GO, EXPO_GO_NOTE, useAlerts`
+- `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, IN_EXPO_GO, checkNewCompatibleJobs, alertsPreference, EXPO_GO_NOTE, useAlerts`
 - `lib/api.ts` Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan · `API_URL, ApiError, AuthResponseSchema, OkSchema, saveTokens, clearTokens, hasSession, isReconnecting, …`
 - `lib/badge.test.ts` 
 - `lib/badge.ts` Texto del globo de la pestaña: "99+" si pasa de 99 para no ocupar más dígitos; null (oculto) si es 0. · `badgeText`
@@ -145,6 +146,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `main.py` CLASSIFIER_PRIMARY=gemini: usa Gemini primero (nube, sin calentar la GPU) y Ollama de respaldo.
 - `models.py` Modelos Pydantic: el mismo contrato que ClassificationSchema en packages/shared (Zod).
 - `providers.py` Salida estructurada: Ollama obliga al modelo a respetar el esquema JSON.
+- `second_opinion.py` Segunda opinión del modelo propio (scikit-learn): predicción rápida y barata, sin IA generativa.
 
 ## db/migrations
 
@@ -158,6 +160,9 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0008_solo_it.sql` Las ofertas que no son de IT no deben sumar a ningún porcentaje. Se excluyen de las dos vistas:
 - `0009_solo_vigentes.sql` Solo ofertas VIGENTES entran a los cálculos: las cerradas ya no se piden, así que no deben sumar
 - `0010_roles_por_titulo.sql` La IA etiquetaba casi todo como "fullstack" (65% de las ofertas). Para las ya clasificadas se corrige el rol
+- `0011_filtro_gestion.sql` Filtro de roles de gestión / no ingeniería. Una oferta con título de gestión (manager, lead, director,
+- `0012_revierte_filtro_gestion.sql` Revierte el filtro de gestión (0011): las ofertas de manager/director/product SÍ cuentan, porque piden conocimiento
+- `0013_conceptos_tecnicos.sql` Conceptos técnicos que piden también los puestos de gestión (manager, director, product): estructuras de
 
 ## scripts
 
@@ -166,4 +171,6 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `import-diario.ps1` Importación diaria (la dispara el Programador de tareas de Windows a las 6:00).
 - `index-codigo.mjs` Genera docs/INDEX.md: cada archivo de código con la primera línea de su comentario principal.
 - `log-ia.mjs` Registra una llamada a una IA de programación en data/logs/ia-usage.jsonl (no se versiona).
+- `ml-train.mjs` `npm run ml:train`: entrena el modelo propio con el Python del entorno virtual del clasificador.
+- `movil-usb.ps1` >
 - `ollama-gen.sh` !/usr/bin/env bash

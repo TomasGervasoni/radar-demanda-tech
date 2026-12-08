@@ -26,7 +26,7 @@ TypeScript de punta a punta, salvo la clasificación en Python.
 | Clasificación | Python (extracción y normalización de tecnologías) |
 | Base de datos | PostgreSQL en Docker (nunca nativo) |
 | IA | Ollama local por defecto (`qwen2.5-coder:7b` sobre Vulkan, AMD RX 5700 XT) + Gemini como alternativa |
-| Deploy | Google Cloud Run |
+| Deploy | AWS (el mercado pide ~2x más AWS que Google Cloud; ver `docs/despliegue-aws.md`) |
 | Reportes | Power BI |
 
 **Proveedores de IA:** Ollama y Gemini se usan detrás de una **interfaz común de

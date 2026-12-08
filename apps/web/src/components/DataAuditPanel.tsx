@@ -111,6 +111,38 @@ export function DataAuditPanel() {
           ))}
         </ul>
       </section>
+      <section aria-labelledby="d-ml">
+        <h2 id="d-ml" className="mb-1 text-lg font-semibold">Modelo propio de Machine Learning</h2>
+        {data.ml === null ? (
+          <p className="text-sm text-gray-700">Todavía no hay modelo entrenado (o el clasificador está apagado). Se entrena con <code>npm run ml:export</code> y <code>npm run ml:train</code>.</p>
+        ) : (
+          <>
+            <p className="mb-2 text-sm text-gray-700">
+              Aprendió de {data.ml.dataset} ofertas ya clasificadas y se evaluó con ofertas que nunca vio (train/test). Se usa como segunda opinión de la IA.
+              Entrenado el {new Date(data.ml.trainedAt).toLocaleDateString("es-AR")}.
+            </p>
+            <ul className="space-y-3">
+              {data.ml.models.map((m) => (
+                <li key={m.name} className="rounded border border-gray-200 p-3 text-sm">
+                  <p className="font-medium">{m.name === "is_it" ? "¿Es una oferta de IT?" : "¿Qué rol es?"}</p>
+                  <p className="text-gray-700">
+                    Acierta {Math.round(m.accuracy * 100)}% (adivinando siempre lo más común: {Math.round(m.baselineAccuracy * 100)}%) · F1 promedio {m.macroF1} · {m.train} para aprender, {m.test} para evaluar
+                  </p>
+                  <table className="mt-2 text-xs">
+                    <thead><tr className="text-left text-gray-600"><th className="pr-4">Clase</th><th className="pr-4">Precision</th><th className="pr-4">Recall</th><th className="pr-4">F1</th><th>Ofertas</th></tr></thead>
+                    <tbody>
+                      {Object.entries(m.classes).map(([name, c]) => (
+                        <tr key={name}><td className="pr-4">{name}</td><td className="pr-4">{c.precision}</td><td className="pr-4">{c.recall}</td><td className="pr-4">{c["f1-score"]}</td><td>{c.support}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
 
       {data.sample !== null && (
         <section aria-labelledby="d-json">

@@ -20,12 +20,19 @@ try {
   const started = Date.now();
   let done = 0;
   let failed = 0;
+  let mlSeen = 0; // ofertas donde el modelo propio dio su segunda opinión
+  let mlDisagree = 0; // y en cuántas no coincidió con la IA (candidatas a revisar)
   while (done + failed < total) {
     const batch = await pendingJobs(pool, Math.min(batchSize, total - done - failed));
     if (batch.length === 0) break;
     for (const job of batch) {
       try {
-        await saveClassification(pool, job.id, await classifyJob(classifierUrl, job.title, job.description));
+        const response = await classifyJob(classifierUrl, job.title, job.description);
+        await saveClassification(pool, job.id, response);
+        if (response.mlOpinion != null) {
+          mlSeen++;
+          if (response.mlOpinion.profile !== response.classification.profile) mlDisagree++;
+        }
         await enrichJob(pool, job.id, matchers); // suma las tecnologías aprobadas que la IA no extrajo
         done++;
       } catch (error) {
@@ -46,6 +53,7 @@ try {
   }
   await refreshAnalytics(pool);
   console.log(`Listo: ${done} clasificadas, ${failed} para revisión.`);
+  if (mlSeen > 0) console.log(`Segunda opinión del modelo propio: coincidió en ${mlSeen - mlDisagree} de ${mlSeen} ofertas.`);
 } finally {
   await pool.end();
 }

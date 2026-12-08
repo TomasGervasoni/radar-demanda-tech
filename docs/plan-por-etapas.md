@@ -18,7 +18,7 @@ móvil. Lo marcado como "posterior" queda para después del MVP.
 | 6. Cuenta y recomendación ✓ | Registro e inicio de sesión, mis competencias, cobertura, feed (100% y 60–99%), plan de aprendizaje, seguimiento de ofertas | Un usuario se registra, carga sus competencias y ve su avance, su plan y sus ofertas compatibles | RF-10 a RF-14, RF-18, HU-06 a HU-09, HU-11 |
 | 7. Admin ✓ | Revisión de importaciones, corrección de clasificaciones, aprobación y fusión de competencias, auditoría | El admin corrige una clasificación y el cambio se refleja en los rankings | RF-06, HU-03 |
 | 8. App móvil | Expo con Perfil comodín, feed, seguimiento sin conexión, notificaciones push y APK | La app instalada desde un APK muestra el avance y avisa de una oferta compatible al 100% | RF-15 a RF-17, HU-10 |
-| 9. Despliegue y README | Cloud Run (API, web y clasificador con Gemini), base en la nube con nivel gratis, README en español e inglés | La web pública funciona en una URL y el README explica cómo correr todo | RNF-06, RNF-09 |
+| 9. Despliegue y README | AWS (ver docs/despliegue-aws.md; antes Cloud Run) (API, web y clasificador con Gemini), base en la nube con nivel gratis, README en español e inglés | La web pública funciona en una URL y el README explica cómo correr todo | RNF-06, RNF-09 |
 | Posterior | Power BI, reporte mensual, fuentes extra, comparación con Stack Overflow, panel "Antes y después de la IA" | — | RF-19 a RF-24 |
 
 ## Etapa 1 en pasos chicos
