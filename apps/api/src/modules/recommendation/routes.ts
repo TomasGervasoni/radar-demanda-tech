@@ -1,12 +1,12 @@
 import type pg from "pg";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { StatsFilterSchema, TrackingStatusSchema, UserCompetenciesInputSchema } from "@radar/shared";
+import { CvImportInputSchema, StatsFilterSchema, TrackingStatusSchema, UserCompetenciesInputSchema } from "@radar/shared";
 import { requireUser } from "../identity/routes.ts";
 import { findUserById } from "../identity/repository.ts";
 import { wildcardProfile } from "../analytics/repository.ts";
 import { buildProgress } from "./progress.ts";
-import { feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
+import { addUserCompetenciesByName, approvedNames, feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
 
 const SearchQuery = z.object({ q: z.string().trim().min(1).max(40), limit: z.coerce.number().int().min(1).max(20).default(10) });
 const PageQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), offset: z.coerce.number().int().min(0).default(0) });
@@ -25,6 +25,14 @@ export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool):
     const query = SearchQuery.safeParse(request.query);
     if (!query.success) return reply.status(400).send(invalid(query.error.issues));
     return searchCompetencies(db, query.data.q, query.data.limit);
+  });
+
+  app.get("/competencies/names", async () => approvedNames(db));
+
+  app.post("/me/competencies/from-cv", auth, async (request, reply) => {
+    const body = CvImportInputSchema.safeParse(request.body);
+    if (!body.success) return reply.status(400).send(invalid(body.error.issues));
+    return addUserCompetenciesByName(db, request.auth?.userId ?? 0, body.data.names);
   });
 
   app.get("/me/competencies", auth, async (request) => listUserCompetencies(db, request.auth?.userId ?? 0));

@@ -6,3 +6,4 @@ export * from "./analytics.ts";
 export * from "./user.ts";
 export * from "./admin.ts";
 export * from "./status.ts";
+export * from "./cv.ts";

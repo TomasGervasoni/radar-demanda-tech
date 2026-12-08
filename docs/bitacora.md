@@ -402,3 +402,11 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Formación (`analytics/education.ts`, `GET /stats/education`):** árbol de formación detectado con expresiones regulares sobre la descripción (grado, tecnicatura, máster/curso). **Concepto — regex:** un patrón de texto que busca palabras; es aproximado y por eso se avisa. Hoy el 65% de las ofertas no menciona ninguna formación.
 - **Combinaciones ganadoras:** trayectos definidos a mano (formación + certificación). El dato es cuántas ofertas mencionan la formación, cuántas piden tecnologías que cubre la certificación y cuántas ambas; el "por qué funciona" es interpretación y se marca así.
 - **Claves del éxito:** tecnologías indispensables que se repiten en ofertas junior y senior (dato) más consejos (interpretación).
+
+## Etapa 10: cargar competencias desde el CV en PDF
+
+- **Decisión de privacidad:** el CV son datos personales. El PDF viaja del dispositivo (web o celular) **directo a Gemini con la clave gratuita del propio usuario**; el servidor nunca ve el CV ni la clave. En el celular la clave queda cifrada en SecureStore; en la web solo en memoria. El servidor recibe únicamente los nombres de competencias detectadas.
+- **Qué se tocó:** `packages/shared/src/cv.ts` (prompt, lectura del JSON de Gemini, cascada de modelos 3.6-flash → 3.5-flash → 3.5-flash-lite, tests con `fetch` inyectado), `POST /me/competencies/from-cv` y `GET /competencies/names` en la API (resuelve nombres y alias contra el catálogo aprobado; lo desconocido se informa y no se carga), `CvImport` en web y en la pantalla Cuenta de la app.
+- **Concepto — Gemini lee PDFs:** se manda el PDF en base64 y el modelo extrae el texto; así no hace falta una librería de PDF en el celular. **Concepto — catálogo cerrado:** se le pasa a la IA la lista de nombres válidos para que no invente competencias.
+- **No se carga el nivel (seniority):** lo decide quien contrata.
+- **Pendiente:** la app instalada (APK) necesita otra compilación para incluir el selector de archivos; en Expo Go ya funciona.
