@@ -46,7 +46,7 @@ export async function approvedNames(db: pg.Pool): Promise<string[]> {
  * Carga las competencias detectadas en un CV (por nombre o alias, sin distinguir mayúsculas) sin borrar
  * las que el usuario ya tenía. Lo que no está en el catálogo aprobado se devuelve en `unknown`.
  */
-export async function addUserCompetenciesByName(db: pg.Pool, userId: number, names: string[]) {
+export async function addUserCompetenciesByName(db: pg.Pool, userId: number, names: string[], preview = false) {
   const found = await db.query<{ id: number; name: string; asked: string }>(
     `SELECT DISTINCT c.id, c.name, n.asked FROM unnest($1::text[]) AS n(asked)
        JOIN competency c ON c.is_approved AND (lower(c.name) = lower(n.asked)
@@ -54,7 +54,7 @@ export async function addUserCompetenciesByName(db: pg.Pool, userId: number, nam
     [names],
   );
   const ids = [...new Set(found.rows.map((r) => r.id))];
-  if (ids.length > 0) {
+  if (!preview && ids.length > 0) {
     await db.query(
       "INSERT INTO user_competency (user_id, competency_id) SELECT $1, unnest($2::int[]) ON CONFLICT DO NOTHING",
       [userId, ids],

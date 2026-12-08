@@ -2,86 +2,146 @@
 
 import { useState } from "react";
 import { z } from "zod";
-import { CvImportResultSchema, analyzeCvWithGemini } from "@radar/shared";
+import { CvImportResultSchema, buildCvPrompt, cvNames, parseCvJson } from "@radar/shared";
+import type { CvImportResult, CvJson } from "@radar/shared";
 import { apiFetch } from "@/lib/client";
 
-type Step = "idle" | "reading" | "analyzing" | "saving" | "done";
-const STEP_TEXT: Record<Exclude<Step, "idle" | "done">, string> = {
-  reading: "Leyendo el PDF…", analyzing: "Gemini está analizando tu CV (puede tardar unos segundos)…", saving: "Cargando tus competencias…",
-};
-
-function toBase64(buffer: ArrayBuffer): string {
-  let binary = "";
-  const bytes = new Uint8Array(buffer);
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(binary);
-}
-
 /**
- * Analiza el CV con la clave de Gemini del propio usuario. El PDF va del navegador directo a Google;
- * nuestro servidor solo recibe los nombres de competencias. La clave vive solo en memoria.
+ * Importar el perfil desde el CV sin dar claves ni mandar el CV a nuestro servidor: el usuario copia el prompt,
+ * lo usa con su CV en la IA que prefiera y pega (o sube) el JSON que le devuelve. Se valida, se muestra
+ * una vista previa y recién al confirmar se carga al perfil.
  */
 export function CvImport({ onImported }: { onImported: () => void }) {
-  const [apiKey, setApiKey] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [step, setStep] = useState<Step>("idle");
+  const [prompt, setPrompt] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [text, setText] = useState("");
+  const [cv, setCv] = useState<CvJson | null>(null);
+  const [preview, setPreview] = useState<CvImportResult | null>(null);
+  const [busy, setBusy] = useState<"prompt" | "preview" | "save" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<string | null>(null);
-  const busy = step !== "idle" && step !== "done";
+  const [done, setDone] = useState<string | null>(null);
 
-  async function run() {
-    if (file === null || apiKey.trim() === "") return;
+  async function copyPrompt() {
     setError(null);
-    setSummary(null);
+    setBusy("prompt");
     try {
-      setStep("reading");
-      const pdfBase64 = toBase64(await file.arrayBuffer());
-      const catalog = await apiFetch("/api/competencies/names", z.array(z.string()));
-      setStep("analyzing");
-      const names = await analyzeCvWithGemini({ apiKey: apiKey.trim(), pdfBase64, catalog });
-      setStep("saving");
-      const result = await apiFetch("/api/me/competencies/from-cv", CvImportResultSchema, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ names }),
-      });
-      setSummary(
-        `Sumamos ${result.added.length} competencias a tu perfil.` +
-          (result.unknown.length > 0 ? ` No están en el catálogo: ${result.unknown.join(", ")}.` : ""),
+      const catalog = prompt === null ? await apiFetch("/api/competencies/names", z.array(z.string())) : null;
+      const full = prompt ?? buildCvPrompt(catalog ?? []);
+      setPrompt(full);
+      await navigator.clipboard.writeText(full);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setError("No pudimos copiar automáticamente. Seleccioná el texto del prompt y copialo a mano.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function review() {
+    setError(null);
+    setDone(null);
+    setPreview(null);
+    setBusy("preview");
+    try {
+      const parsed = parseCvJson(text);
+      setCv(parsed);
+      setPreview(
+        await apiFetch("/api/me/competencies/from-cv", CvImportResultSchema, {
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ names: cvNames(parsed), preview: true }),
+        }),
       );
-      setStep("done");
+    } catch (err) {
+      setCv(null);
+      setError(err instanceof Error ? err.message : "No pudimos leer el JSON.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function confirm() {
+    if (cv === null) return;
+    setError(null);
+    setBusy("save");
+    try {
+      const result = await apiFetch("/api/me/competencies/from-cv", CvImportResultSchema, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ names: cvNames(cv) }),
+      });
+      setDone(`Listo: cargamos ${result.added.length} competencias en tu perfil.`);
+      setPreview(null);
+      setCv(null);
+      setText("");
       onImported();
     } catch (err) {
-      setStep("idle");
-      setError(err instanceof Error ? err.message : "No pudimos analizar tu CV.");
+      setError(err instanceof Error ? err.message : "No pudimos cargar tu perfil.");
+    } finally {
+      setBusy(null);
     }
+  }
+
+  async function onFile(file: File | undefined) {
+    if (file !== undefined) setText(await file.text());
   }
 
   return (
     <section aria-labelledby="cv-titulo" className="space-y-3 rounded-md border border-gray-200 p-4 md:col-span-2">
-      <h2 id="cv-titulo" className="text-lg font-semibold">Cargar competencias desde tu CV (PDF)</h2>
+      <h2 id="cv-titulo" className="text-lg font-semibold">Cargar tu perfil desde tu CV</h2>
       <p className="text-sm text-gray-700">
-        Tu CV <strong>no pasa por nuestro servidor</strong>: va de tu navegador directo a Gemini con tu propia clave gratuita
-        (se pide en <a className="underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a>)
-        y la clave no se guarda. Solo recibimos los nombres de competencias detectadas. No se carga tu nivel: lo decide quien contrata.
+        Sin claves y sin subir tu CV acá: <strong>1)</strong> copiá el prompt, <strong>2)</strong> subí tu CV + este prompt a tu IA
+        preferida (ChatGPT, Gemini, Claude…), <strong>3)</strong> pegá o cargá abajo el JSON que te devuelva.
+        Tu CV nunca pasa por nuestro servidor y no se carga tu nivel: lo decide quien contrata.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          Clave de Gemini
-          <input type="password" autoComplete="off" value={apiKey} onChange={(e) => setApiKey(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" />
-        </label>
-        <label className="block text-sm">
-          CV en PDF
-          <input type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="mt-1 block w-full text-sm" />
-        </label>
+
+      <div>
+        <button type="button" onClick={() => void copyPrompt()} disabled={busy === "prompt"}
+          className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium">
+          <span aria-hidden="true">{copied ? "✓" : "⧉"}</span>
+          {copied ? "¡Prompt copiado!" : busy === "prompt" ? "Preparando…" : "Copiar prompt"}
+        </button>
+        {prompt !== null && (
+          <details className="mt-2 text-xs text-gray-600">
+            <summary className="cursor-pointer">Ver el prompt</summary>
+            <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2">{prompt}</pre>
+          </details>
+        )}
       </div>
-      <button type="button" disabled={busy || file === null || apiKey.trim() === ""} onClick={() => void run()}
+
+      <label className="block text-sm">
+        Pegá acá el JSON que te devolvió la IA
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} spellCheck={false}
+          className="mt-1 block w-full rounded-md border border-gray-300 p-2 font-mono text-xs" />
+      </label>
+      <label className="block text-sm">
+        …o subí el archivo .json
+        <input type="file" accept="application/json,.json,.txt" onChange={(e) => void onFile(e.target.files?.[0])} className="mt-1 block text-sm" />
+      </label>
+
+      <button type="button" onClick={() => void review()} disabled={busy !== null || text.trim() === ""}
         className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
-        {busy ? "Analizando…" : "Analizar mi CV"}
+        {busy === "preview" ? "Revisando…" : "Revisar antes de cargar"}
       </button>
-      {busy && <p role="status" className="text-sm text-gray-700">{STEP_TEXT[step as keyof typeof STEP_TEXT]}</p>}
-      {summary !== null && <p role="status" className="text-sm text-emerald-800">{summary}</p>}
+
       {error !== null && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {done !== null && <p role="status" className="text-sm text-emerald-800">{done}</p>}
+
+      {preview !== null && cv !== null && (
+        <div className="space-y-2 rounded border border-emerald-200 bg-emerald-50 p-3 text-sm">
+          <p><strong>Se van a cargar ({preview.added.length}):</strong> {preview.added.map((a) => a.name).join(", ") || "nada"}.</p>
+          {preview.unknown.length > 0 && (
+            <p className="text-amber-900"><strong>No están en nuestro catálogo (se omiten):</strong> {preview.unknown.join(", ")}.</p>
+          )}
+          {cv.languages.length > 0 && (
+            <p>Idiomas detectados: {cv.languages.map((l) => `${l.name}${l.level ? ` (${l.level})` : ""}`).join(", ")}. Hoy se guarda el idioma, no el nivel.</p>
+          )}
+          {cv.education.length > 0 && (
+            <p>Formación detectada (solo informativa, no se guarda): {cv.education.map((e) => `${e.title}${e.status ? ` (${e.status})` : ""}`).join("; ")}.</p>
+          )}
+          <button type="button" onClick={() => void confirm()} disabled={busy !== null || preview.added.length === 0}
+            className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+            {busy === "save" ? "Cargando…" : "Confirmar y cargar a mi perfil"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

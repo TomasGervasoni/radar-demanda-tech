@@ -403,13 +403,12 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Combinaciones ganadoras:** trayectos definidos a mano (formación + certificación). El dato es cuántas ofertas mencionan la formación, cuántas piden tecnologías que cubre la certificación y cuántas ambas; el "por qué funciona" es interpretación y se marca así.
 - **Claves del éxito:** tecnologías indispensables que se repiten en ofertas junior y senior (dato) más consejos (interpretación).
 
-## Etapa 10: cargar competencias desde el CV en PDF
+## Etapa 10: cargar el perfil desde el CV (prompt + JSON)
 
-- **Decisión de privacidad:** el CV son datos personales. El PDF viaja del dispositivo (web o celular) **directo a Gemini con la clave gratuita del propio usuario**; el servidor nunca ve el CV ni la clave. En el celular la clave queda cifrada en SecureStore; en la web solo en memoria. El servidor recibe únicamente los nombres de competencias detectadas.
-- **Qué se tocó:** `packages/shared/src/cv.ts` (prompt, lectura del JSON de Gemini, cascada de modelos 3.6-flash → 3.5-flash → 3.5-flash-lite, tests con `fetch` inyectado), `POST /me/competencies/from-cv` y `GET /competencies/names` en la API (resuelve nombres y alias contra el catálogo aprobado; lo desconocido se informa y no se carga), `CvImport` en web y en la pantalla Cuenta de la app.
-- **Concepto — Gemini lee PDFs:** se manda el PDF en base64 y el modelo extrae el texto; así no hace falta una librería de PDF en el celular. **Concepto — catálogo cerrado:** se le pasa a la IA la lista de nombres válidos para que no invente competencias.
-- **No se carga el nivel (seniority):** lo decide quien contrata.
-- **Pendiente:** la app instalada (APK) necesita otra compilación para incluir el selector de archivos; en Expo Go ya funciona.
+- **Decisión de privacidad (cambió):** pedir una clave de Gemini generaba desconfianza, así que se quitó. Ahora la app da un **prompt con botón "Copiar"**; el usuario lo usa junto con su CV en la IA que prefiera (ChatGPT, Gemini, Claude…) y carga acá el **JSON** que le devuelve (pegado o como archivo .json). El CV nunca pasa por nuestro servidor.
+- **Qué se tocó:** `packages/shared/src/cv.ts` (prompt con el catálogo, esquema Zod fijo del JSON, `parseCvJson` con mensajes claros en español, tests), `POST /me/competencies/from-cv` (con `preview: true` solo simula) y `GET /competencies/names`, y `CvImport` en la web y en Cuenta (app): copiar prompt, pegar/subir, **vista previa** y confirmar.
+- **Concepto — validar la salida de una IA:** una IA puede devolver JSON roto o con otra forma; por eso se valida con un esquema y se explica el error en lenguaje simple antes de guardar nada. **Concepto — catálogo cerrado:** el prompt incluye los nombres válidos y el servidor descarta lo que no esté en el catálogo aprobado.
+- **No se carga el nivel (seniority).** Formación y nivel de idioma se muestran en la vista previa pero hoy no se guardan.
 
 ## App: avisos claros en Expo Go y edición de competencias
 
