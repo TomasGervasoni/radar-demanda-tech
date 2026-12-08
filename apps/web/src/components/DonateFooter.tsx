@@ -4,7 +4,7 @@ export function DonateFooter() {
   if (url === undefined || url === "") return null;
   return (
     <p className="mx-auto max-w-5xl px-4 pb-6 text-center text-xs text-gray-500">
-      ¿Te sirvió? <a href={url} target="_blank" rel="noopener noreferrer" className="underline">Invitame un cafecito</a> si querés. Es totalmente opcional.
+      ¿Te sirvió? <a href={url} target="_blank" rel="noopener noreferrer" className="underline">Apoyá el proyecto</a> con una donación, si querés. Es opcional.
     </p>
   );
 }
