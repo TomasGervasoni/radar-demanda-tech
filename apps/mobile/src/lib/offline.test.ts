@@ -16,7 +16,7 @@ const item = (id: number, coverage: number): FeedItem => ({
     countries: [], workMode: null, jobType: "employment", seniority: null, salaryMin: null, salaryMax: null, currency: null,
     salaryPeriod: null, publishedAt: "2026-12-01T00:00:00.000Z",
   },
-  coverage, missing: [], bonus: [], notCompared: [], tracking: null, trackingNote: null,
+  coverage, missing: [], bonus: [], notCompared: [], inEnglish: false, tracking: null, trackingNote: null,
 });
 
 describe("caché sin conexión", () => {

@@ -28,6 +28,7 @@ export default function OffersScreen() {
   const { user } = useSession();
   const { track } = useConnection();
   const [filter, setFilter] = useState<TrackingStatus | null>(null);
+  const [hideEnglish, setHideEnglish] = useState(false);
   const feed = useCachedFetch(user === null ? null : `/me/feed?limit=50&offset=0${filter === null ? "" : `&status=${filter}`}`, FeedSchema);
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export default function OffersScreen() {
     <FlatList
       style={common.screen}
       contentContainerStyle={common.content}
-      data={data?.items ?? []}
+      data={(data?.items ?? []).filter((i) => !(hideEnglish && i.inEnglish))}
       keyExtractor={(item) => String(item.job.id)}
       refreshControl={<RefreshControl refreshing={feed.loading} onRefresh={() => void feed.reload()} />}
       ListFooterComponent={<DonateFooter />}
@@ -75,6 +76,10 @@ export default function OffersScreen() {
                 <Text style={[styles.chipText, filter === f.value && styles.actionTextActive]}>{f.label}</Text>
               </Pressable>
             ))}
+            <Pressable onPress={() => setHideEnglish((v) => !v)} accessibilityRole="button" accessibilityState={{ selected: hideEnglish }}
+              style={[styles.chip, styles.chipEnglish, hideEnglish && styles.chipEnglishActive]}>
+              <Text style={[styles.chipText, hideEnglish && styles.actionTextActive]}>Ocultar en inglés</Text>
+            </Pressable>
           </View>
           <Text style={common.title} accessibilityRole="header">Ofertas para vos</Text>
           {data !== null && <Text style={common.muted}>{data.compatible} compatibles · {data.almost} casi compatibles{feed.savedAt !== null ? ` · ${formatDate(feed.savedAt)}` : ""}</Text>}
@@ -90,6 +95,7 @@ export default function OffersScreen() {
             <Text style={[styles.badge, item.coverage === 100 ? styles.badgeOk : styles.badgeAlmost]}>
               {item.coverage === 100 ? "Compatible 100%" : `Casi ${item.coverage}%`}
             </Text>
+            {item.inEnglish && <Text style={[styles.badge, styles.badgeEnglish]}>En inglés</Text>}
           </View>
           <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(item.job.originalUrl)}>
             <Text style={styles.jobTitle}>{item.job.title}</Text>
@@ -122,6 +128,9 @@ export default function OffersScreen() {
 }
 
 const styles = StyleSheet.create({
+  badgeEnglish: { backgroundColor: "#ffedd5", color: "#9a3412" },
+  chipEnglish: { borderColor: "#fb923c" },
+  chipEnglishActive: { backgroundColor: "#ea580c", borderColor: "#ea580c" },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   badge: { fontSize: 12, fontWeight: "600", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: "hidden" },
   badgeOk: { backgroundColor: colors.primarySoft, color: colors.primary },
