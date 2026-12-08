@@ -9,7 +9,9 @@ const NEXT_TO_LEARN = 5;
  * fuera del Perfil comodín.
  */
 export function buildProgress(wildcard: WildcardProfile, userCompetencyIds: ReadonlySet<number>, unlocks: PlanStep[]): Progress {
-  const wildcardRefs = wildcard.items.map((i) => i.competency);
+  // Sin Perfil comodín (nada llega al 50%), el avance se mide contra las más pedidas para que no quede en 0% sin sentido.
+  const base = wildcard.items.length > 0 ? wildcard.items : wildcard.topItems;
+  const wildcardRefs = base.map((i) => i.competency);
   const have = wildcardRefs.filter((c) => userCompetencyIds.has(c.id));
   const missing = wildcardRefs.filter((c) => !userCompetencyIds.has(c.id));
   const byId = new Map(unlocks.map((s) => [s.competency.id, s]));
