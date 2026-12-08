@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
 import Constants, { ExecutionEnvironment } from "expo-constants";
-import { Alert, Linking, Platform } from "react-native";
+import { Platform, ToastAndroid } from "react-native";
 import { describeError } from "../components/ErrorBox.tsx";
 import { z } from "zod";
 import { FeedSchema } from "@radar/shared";
@@ -38,7 +38,6 @@ const native = () =>
       };
 const NOTIFIED_KEY = "radar.notified-jobs";
 const PREF_KEY = "radar.alerts-enabled";
-const MAX_PER_RUN = 3;
 
 native()?.Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
@@ -53,16 +52,19 @@ export async function checkNewCompatibleJobs(): Promise<number> {
   // La primera vez solo se toma nota de lo que ya había: se avisa de lo que aparezca después.
   const fresh = raw === null ? [] : newCompatible(feed.items, notified);
   const modules = native();
-  for (const item of fresh.slice(0, MAX_PER_RUN)) {
-    const body = `${item.job.title} · vía ${item.job.source.name}`;
+  // Un solo aviso resumen por chequeo (nada de una notificación por oferta ni en cola).
+  if (fresh.length > 0) {
+    const first = fresh[0];
+    const title = fresh.length === 1 ? "Oferta nueva al 100%" : `Tenés ${fresh.length} ofertas nuevas al 100%`;
+    const body = fresh.length === 1 && first !== undefined ? `${first.job.title} · vía ${first.job.source.name}` : "Abrí Ofertas para verlas.";
     if (modules === null) {
-      Alert.alert("Oferta compatible al 100%", body, [
-        { text: "Después" },
-        { text: "Ver oferta", onPress: () => void Linking.openURL(item.job.originalUrl) },
-      ]);
+      // Expo Go no trae las notificaciones del sistema: mensaje breve que no bloquea (el globo de Ofertas queda).
+      if (Platform.OS === "android") ToastAndroid.show(`${title}`, ToastAndroid.SHORT);
     } else {
+      // Mismo identificador: la notificación nueva reemplaza a la anterior en vez de apilarse.
       await modules.Notifications.scheduleNotificationAsync({
-        content: { title: "Oferta compatible al 100%", body, data: { url: item.job.originalUrl } },
+        identifier: "ofertas-100",
+        content: { title, body, data: { url: fresh.length === 1 && first !== undefined ? first.job.originalUrl : null } },
         trigger: null,
       });
     }
@@ -85,7 +87,7 @@ modulesAtLoad?.TaskManager.defineTask(ALERT_TASK, async () => {
 
 async function askPermission(): Promise<boolean> {
   const modules = native();
-  if (modules === null) return true; // Expo Go: el aviso es un cartel dentro de la app, no pide permiso
+  if (modules === null) return true; // Expo Go: el aviso es un mensaje breve dentro de la app, no pide permiso
   const { Notifications } = modules;
   // En Android 13+ el pedido de permiso solo aparece si ya existe un canal.
   if (Platform.OS === "android") {
@@ -99,7 +101,7 @@ async function askPermission(): Promise<boolean> {
 /** La preferencia se guarda en el teléfono: el interruptor queda como lo dejaste aunque cierres la app. */
 export const alertsPreference = async (): Promise<boolean> => (await AsyncStorage.getItem(PREF_KEY)) === "1";
 
-export const EXPO_GO_NOTE = "En Expo Go te avisamos cuando abrís o actualizás la app. En segundo plano funciona con la app instalada (APK).";
+export const EXPO_GO_NOTE = "En Expo Go te avisamos con un mensaje breve al abrir o actualizar la app. En segundo plano funciona con la app instalada (APK).";
 
 export function useAlerts() {
   const [enabled, setEnabled] = useState(false);
