@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@radar/shared"],
   // /api/* se reenvía a la API: el navegador habla con un solo origen (cookies httpOnly, sin CORS).
   rewrites: async () => [{ source: "/api/:path*", destination: `${process.env["API_URL"] ?? "http://localhost:3000"}/:path*` }],
+  // Cabeceras de seguridad básicas (HTTPS lo fuerza Vercel).
+  headers: async () => [{
+    source: "/:path*",
+    headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ],
+  }],
   turbopack: {
     rules: {
       "*.css": {

@@ -30,7 +30,17 @@ const ListJobsQuerySchema = z.object({
 });
 
 export function buildApp(deps: AppDeps): FastifyInstance {
-  const app = Fastify({ logger: false, trustProxy: true }) // detrás del proxy de Render/Vercel la IP real viene en X-Forwarded-For;
+  const app = Fastify({ logger: false, trustProxy: true }); // detrás del proxy de Render/Vercel la IP real viene en X-Forwarded-For
+
+  // Los errores internos (500) nunca muestran su detalle al cliente (podría revelar consultas o rutas): se registra en el servidor.
+  app.setErrorHandler((error, _request, reply) => {
+    const status = typeof error === "object" && error !== null && "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : 500;
+    if (status >= 500) {
+      console.error(error);
+      return reply.status(500).send({ error: "Error interno del servidor" });
+    }
+    return reply.status(status).send({ error: error instanceof Error ? error.message : "Solicitud inválida" });
+  });
 
   app.get("/health", async () => ({ status: "ok" }));
 
