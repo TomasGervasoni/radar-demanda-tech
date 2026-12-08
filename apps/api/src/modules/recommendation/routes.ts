@@ -1,7 +1,7 @@
 import type pg from "pg";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { ApplyResultsSchema, CvImportInputSchema, StatsFilterSchema, TrackingStatusSchema, UserCompetenciesInputSchema } from "@radar/shared";
+import { ApplyResultsSchema, CvImportInputSchema, StatsFilterSchema, TITLE_ACCEPTS_STUDENTS, TITLE_REQUIRED, TrackingStatusSchema, UserCompetenciesInputSchema } from "@radar/shared";
 import { requireUser } from "../identity/routes.ts";
 import { findUserById } from "../identity/repository.ts";
 import { wildcardProfile } from "../analytics/repository.ts";
@@ -72,11 +72,14 @@ export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool):
     if (user === null) return reply.status(401).send({ error: "Iniciá sesión para continuar" });
     const owned = await listUserCompetencies(db, user.id);
     const result = await feed(db, user, query.data.limit, query.data.offset, query.data.status ?? null);
-    // Si ya cargó su formación universitaria, el aviso de título lo dice: sigue siendo algo a leer en la oferta
-    // (puede pedir título finalizado), pero no es un faltante.
+    // Con formación universitaria cargada, el aviso de título dice qué significa para él (nunca descuenta el %).
     const hasDegree = owned.some((o) => o.competency.name === "Título universitario");
+    const personal: Record<string, string> = {
+      [TITLE_ACCEPTS_STUDENTS]: `${TITLE_ACCEPTS_STUDENTS} ✓ (podés postularte cursando)`,
+      [TITLE_REQUIRED]: `${TITLE_REQUIRED} (si todavía estás cursando, esta no la cubrís)`,
+    };
     const items = hasDegree
-      ? result.items.map((i) => ({ ...i, notCompared: i.notCompared.map((n) => (n === "título o estudios" ? "título o estudios (ya cargaste tu formación; fijate si piden título finalizado)" : n)) }))
+      ? result.items.map((i) => ({ ...i, notCompared: i.notCompared.map((n) => personal[n] ?? n) }))
       : result.items;
     return { hasCompetencies: owned.length > 0, ...result, items };
   });

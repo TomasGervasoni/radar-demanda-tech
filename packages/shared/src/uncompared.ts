@@ -12,15 +12,33 @@ const CHECKS: { label: string; pattern: RegExp }[] = [
     pattern: /\b(?:fluent|fluency|advanced english|english level|native|b2|c1|c2)\b|ingl[eé]s\s+(?:avanzado|fluido|intermedio|b2|c1|c2|nivel)|nivel de ingl[eé]s/i,
   },
   {
-    label: "título o estudios",
-    pattern: /\b(?:bachelor|degree|master|licenciatura|ingenier[ií]a en|t[ií]tulo|carrera universitaria|graduado)\b/i,
-  },
-  {
     label: "residencia o permiso de trabajo",
     pattern: /work authorization|authorized to work|permiso de trabajo|must (?:reside|be located|live)|residir en|residencia en|visa sponsorship/i,
   },
 ];
 
+export const TITLE_ACCEPTS_STUDENTS = "título: acepta estudiantes o carrera en curso";
+export const TITLE_OR_EQUIVALENT = "título universitario (o experiencia equivalente)";
+export const TITLE_REQUIRED = "título universitario finalizado";
+
+const STUDENT = /\b(?:estudiantes?|cursando|carrera en curso|estudiante avanzado|[uú]ltimos? (?:a[ñn]os?|materias)|students?|currently (?:pursuing|enrolled)|undergraduate|pursuing a)\b/i;
+const EQUIVALENT = /equivalent (?:experience|practical)|o experiencia equivalente|equivalente|or equivalent|or related experience/i;
+const DEGREE = /\b(?:bachelor|degree|master|licenciatura|ingenier[ií]a en|t[ií]tulo|carrera universitaria|graduad[oa]|egresad[oa]|titulad[oa])\b/i;
+
+/** Qué dice la oferta sobre el título: acepta estudiantes, lo pide finalizado o acepta experiencia equivalente. null si no lo menciona. */
+export function detectTitle(text: string): string | null {
+  if (!DEGREE.test(text) && !STUDENT.test(text)) return null;
+  if (STUDENT.test(text)) return TITLE_ACCEPTS_STUDENTS;
+  if (EQUIVALENT.test(text)) return TITLE_OR_EQUIVALENT;
+  return TITLE_REQUIRED;
+}
+
 export function detectUncompared(text: string): string[] {
-  return CHECKS.filter((c) => c.pattern.test(text)).map((c) => c.label);
+  const found = CHECKS.filter((c) => c.pattern.test(text)).map((c) => c.label);
+  const title = detectTitle(text);
+  if (title === null) return found;
+  // El título va antes que la residencia, como en la lista original.
+  const at = found.indexOf("residencia o permiso de trabajo");
+  found.splice(at === -1 ? found.length : at, 0, title);
+  return found;
 }
