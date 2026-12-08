@@ -42,3 +42,25 @@ export function detectUncompared(text: string): string[] {
   found.splice(at === -1 ? found.length : at, 0, title);
   return found;
 }
+
+const YEARS = /\b(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years?|a[ñn]os?|anos)\b/gi;
+
+/** Años de experiencia que pide la oferta (el mayor número que aparece junto a "años"/"years"); null si no hay. Tope 20 por ruido ("10 años de historia"). */
+export function yearsRequired(text: string): number | null {
+  let max: number | null = null;
+  for (const m of text.matchAll(YEARS)) {
+    const n = Number(m[1]);
+    if (n >= 1 && n <= 20 && (max === null || n > max)) max = n;
+  }
+  return max;
+}
+
+/** Los años de experiencia del usuario según sus competencias "N+ años de experiencia" (el mayor N), o 0. */
+export function userYears(competencyNames: readonly string[]): number {
+  let max = 0;
+  for (const name of competencyNames) {
+    const m = /^(\d{1,2})\+ años de experiencia$/.exec(name);
+    if (m !== null) max = Math.max(max, Number(m[1]));
+  }
+  return max;
+}

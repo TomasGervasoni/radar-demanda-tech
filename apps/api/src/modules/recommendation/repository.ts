@@ -1,5 +1,5 @@
 import type pg from "pg";
-import { detectUncompared } from "@radar/shared";
+import { detectUncompared, yearsRequired } from "@radar/shared";
 import type { ApplyOutcome, ApplyResult, CompetencyType, FeedItem, JobListItem, Me, PlanStep, TrackingStatus, UserCompetency, UserCompetencyInput } from "@radar/shared";
 
 /** Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. */
@@ -177,6 +177,7 @@ export async function feed(db: pg.Pool, user: Me, limit: number, offset: number,
     missing: r.missing ?? [],
     bonus: r.bonus ?? [],
     requiresEnglish: r.requires_english,
+    yearsAsked: yearsRequired(`${r.title} ${r.description ?? ""}`),
     notCompared: detectUncompared(`${r.title} ${r.description ?? ""}`),
     tracking: r.tracking,
     trackingNote: r.tracking_note,
