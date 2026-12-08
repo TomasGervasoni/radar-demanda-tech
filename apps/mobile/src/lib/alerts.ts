@@ -18,6 +18,7 @@ import { newCompatible } from "./offline.ts";
  */
 export const ALERT_TASK = "radar-new-compatible-jobs";
 const NOTIFIED_KEY = "radar.notified-jobs";
+const PREF_KEY = "radar.alerts-enabled";
 const MAX_PER_RUN = 3;
 
 Notifications.setNotificationHandler({
@@ -63,9 +64,12 @@ async function askPermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
-/** Expo Go no permite tareas en segundo plano: solo funcionan en la app instalada (APK). */
+/** La preferencia se guarda en el teléfono: el interruptor queda como lo dejaste aunque cierres la app. */
+export const alertsPreference = async (): Promise<boolean> => (await AsyncStorage.getItem(PREF_KEY)) === "1";
+
+/** Expo Go no permite tareas en segundo plano: ahí se avisa al abrir o actualizar la app; en segundo plano, con el APK. */
 export const IN_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
-const EXPO_GO_MESSAGE = "En Expo Go los avisos en segundo plano no funcionan. Van a funcionar en la app instalada (APK) final.";
+export const EXPO_GO_NOTE = "En Expo Go te avisamos cuando abrís o actualizás la app. En segundo plano funciona con la app instalada (APK).";
 
 export function useAlerts() {
   const [enabled, setEnabled] = useState(false);
@@ -74,33 +78,31 @@ export function useAlerts() {
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   useEffect(() => {
-    if (IN_EXPO_GO) return;
-    void TaskManager.isTaskRegisteredAsync(ALERT_TASK).then(setEnabled).catch(() => setEnabled(false));
+    void alertsPreference().then(setEnabled).catch(() => setEnabled(false));
   }, []);
 
   const toggle = useCallback(async () => {
     setError(null);
     setErrorDetail(null);
-    if (IN_EXPO_GO) {
-      setError(EXPO_GO_MESSAGE);
-      return; // el interruptor no cambia: nunca queda en un estado incoherente
-    }
     setBusy(true);
     try {
       if (enabled) {
-        await BackgroundTask.unregisterTaskAsync(ALERT_TASK);
+        if (!IN_EXPO_GO && (await TaskManager.isTaskRegisteredAsync(ALERT_TASK))) await BackgroundTask.unregisterTaskAsync(ALERT_TASK);
+        await AsyncStorage.setItem(PREF_KEY, "0");
         setEnabled(false);
       } else {
         if (!(await askPermission())) throw new Error("Sin permiso de notificaciones: activalo en los ajustes del teléfono.");
-        await BackgroundTask.registerTaskAsync(ALERT_TASK, { minimumInterval: 60 });
-        await checkNewCompatibleJobs();
+        // En Expo Go no hay segundo plano: se avisa al abrir/actualizar la app. En el APK, además, una tarea periódica.
+        if (!IN_EXPO_GO) await BackgroundTask.registerTaskAsync(ALERT_TASK, { minimumInterval: 60 });
+        await AsyncStorage.setItem(PREF_KEY, "1");
         setEnabled(true);
+        await checkNewCompatibleJobs();
       }
     } catch (err) {
       const described = describeError(err);
       setError(described.message === "" ? "No pudimos cambiar los avisos." : `No pudimos cambiar los avisos. ${described.message}`);
       setErrorDetail(described.detail);
-      setEnabled(await TaskManager.isTaskRegisteredAsync(ALERT_TASK).catch(() => false)); // refleja el estado real
+      setEnabled(await alertsPreference().catch(() => false)); // refleja el estado real
     } finally {
       setBusy(false);
     }
