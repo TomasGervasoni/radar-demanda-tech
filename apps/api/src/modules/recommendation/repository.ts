@@ -105,6 +105,26 @@ const PREFERENCES_SQL = `
                   WHERE lower(c) = ANY(SELECT lower(x) FROM unnest($4::text[]) x)
                      OR lower(c) IN ('remote', 'worldwide', 'anywhere', 'latam', 'latin america')))`;
 
+/** Cuántas ofertas vigentes de cada rol (slug del perfil) cumple el usuario al 100% de lo indispensable (mismas preferencias que el feed). */
+export async function compatibleJobsByRole(db: pg.Pool, user: Me): Promise<Map<string, number>> {
+  const result = await db.query<{ slug: string; n: string }>(
+    `${GROUPS_SQL},
+     scored AS (
+       SELECT g.job_id, count(*) FILTER (WHERE kind = 'required') AS total,
+              count(*) FILTER (WHERE kind = 'required' AND met) AS met
+         FROM g GROUP BY g.job_id
+     )
+     SELECT p.slug, count(*) AS n
+       FROM scored sc
+       JOIN job j ON j.id = sc.job_id
+       JOIN profile p ON p.id = j.profile_id
+      WHERE sc.total > 0 AND sc.met = sc.total AND ${PREFERENCES_SQL}
+      GROUP BY p.slug`,
+    [user.id, user.seniority, user.workModes, user.countries],
+  );
+  return new Map(result.rows.map((r) => [r.slug, Number(r.n)]));
+}
+
 interface FeedRow {
   id: number; title: string; company: string | null; source_slug: JobListItem["source"]["slug"]; source_name: string;
   original_url: string; countries: string[]; work_mode: JobListItem["workMode"]; job_type: JobListItem["jobType"];

@@ -465,4 +465,5 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 ## Insignia de preparación por rol y protección de fuentes vacías
 - `packages/shared/src/roles.ts`: `roleReadiness` devuelve "listo" (100% del núcleo del rol: lo indispensable en ≥ 50% de sus ofertas, lo que filtra un ATS, campo `coreMet`), "casi listo" (60–99%) o "todavía no" (<60%), con los mismos cortes que las ofertas. Se muestra bajo cada rol en "Recomendado para vos" (web y móvil).
+- `compatibleJobsByRole` (repository.ts): cuenta, por rol, las ofertas vigentes que el usuario cumple al 100% de lo indispensable; si hay alguna, el rol sale "Listo para postularte".
 - `import-source.ts`: si una fuente responde sin ninguna oferta, la corrida falla y no se cierra nada (evita borrar todo por una fuente rota).

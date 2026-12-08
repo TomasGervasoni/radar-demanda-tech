@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ROLE_READINESS_TEXT, RoleFitReportSchema, roleReadiness } from "@radar/shared";
+import { RoleFitReportSchema, roleReadiness, roleReadinessText } from "@radar/shared";
 import type { RoleFitReport } from "@radar/shared";
 import { apiFetch } from "@/lib/client";
 import { ShareBar } from "./ShareBar";
@@ -38,7 +38,7 @@ export function RoleFitPanel({ refreshKey }: { refreshKey: number }) {
               <li key={f.slug} className="rounded-md border border-gray-200 p-3">
                 <ShareBar label={f.name} share={f.coverage} />
                 <p className={"mt-1 text-sm font-semibold " + (roleReadiness(f) === "ready" ? "text-green-800" : "text-gray-800")}>
-                  {ROLE_READINESS_TEXT[roleReadiness(f)]}
+                  {roleReadinessText(f)}
                 </p>
                 <p className="mt-1 text-xs text-gray-700"><strong>Te falta:</strong> {f.missing.length === 0 ? "nada" : f.missing.slice(0, 5).join(", ")}</p>
                 {f.certifications.length > 0 && (

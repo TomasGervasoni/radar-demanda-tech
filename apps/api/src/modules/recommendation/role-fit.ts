@@ -24,6 +24,7 @@ export function scoreRoleFit(role: MarketRole, owned: ReadonlySet<string>): Role
     have: have.map((i) => i.competency.name),
     missing: missing.map((i) => i.competency.name),
     coreMet,
+    compatibleJobs: 0,
     certifications: role.certifications.filter((c) => !owned.has(c.name)),
   };
 }

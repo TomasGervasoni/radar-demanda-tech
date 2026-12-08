@@ -8,7 +8,7 @@ import { wildcardProfile } from "../analytics/repository.ts";
 import { rolesReport } from "../analytics/roles.ts";
 import { rankRoleFits } from "./role-fit.ts";
 import { buildProgress } from "./progress.ts";
-import { addUserCompetenciesByName, applyResults, approvedNames, feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
+import { addUserCompetenciesByName, applyResults, approvedNames, compatibleJobsByRole, feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
 
 const SearchQuery = z.object({ q: z.string().trim().min(1).max(40), limit: z.coerce.number().int().min(1).max(20).default(10) });
 const PageQuery = z.object({
@@ -39,7 +39,12 @@ export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool):
     const owned = await listUserCompetencies(db, request.auth?.userId ?? 0);
     const { roles } = await rolesReport(db);
     const names = new Set(owned.map((o) => o.competency.name));
-    return { hasCompetencies: owned.length > 0, fits: owned.length === 0 ? [] : rankRoleFits(roles, names) };
+    if (owned.length === 0) return { hasCompetencies: false, fits: [] };
+    // Ofertas reales de cada rol que el usuario ya cumple al 100%: si hay alguna, está listo para postularse a ese rol.
+    const user = await currentUser(request.auth?.userId);
+    const compatible = user === null ? new Map<string, number>() : await compatibleJobsByRole(db, user);
+    const fits = rankRoleFits(roles, names).map((f) => ({ ...f, compatibleJobs: compatible.get(f.slug) ?? 0 }));
+    return { hasCompetencies: true, fits };
   });
 
   app.get("/competencies/names", async () => approvedNames(db));
