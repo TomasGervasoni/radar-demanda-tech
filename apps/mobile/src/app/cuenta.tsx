@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { colors, common } from "@/components/theme";
 import { useAlerts } from "@/lib/alerts";
 import { useSession } from "@/lib/session";
@@ -81,20 +81,24 @@ function SessionPanel({ email }: { email: string }) {
   const { logout } = useSession();
   const alerts = useAlerts();
   const [leaving, setLeaving] = useState(false);
-  const alertLabel = alerts.busy ? (alerts.enabled ? "Desactivando…" : "Activando…") : alerts.enabled ? "Activados" : "Desactivados";
+  const alertState = alerts.busy ? (alerts.enabled ? "Desactivando…" : "Activando…") : alerts.enabled ? "Activados: te avisamos de ofertas al 100%" : "Desactivados";
 
   return (
     <>
       <Text style={common.title} accessibilityRole="header">Tu cuenta</Text>
       <Text style={styles.label}>Sesión iniciada como {email}</Text>
       <View style={common.card}>
-        <Text style={styles.cardTitle}>Avisos de ofertas compatibles</Text>
         <Text style={common.muted}>Te avisamos cuando aparece una oferta que cumplís al 100%. El teléfono revisa cada tanto, aunque la app esté cerrada.</Text>
-        <Pressable accessibilityRole="switch" accessibilityState={{ checked: alerts.enabled, busy: alerts.busy }} disabled={alerts.busy}
-          onPress={() => void alerts.toggle()} style={[styles.switch, alerts.enabled && styles.switchOn]}>
-          {alerts.busy && <ActivityIndicator size="small" color={alerts.enabled ? "#ffffff" : colors.primary} />}
-          <Text style={[styles.switchText, alerts.enabled && styles.switchTextOn]}>{alertLabel}</Text>
-        </Pressable>
+        <View style={styles.switchRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>Avisos de ofertas compatibles</Text>
+            <Text style={alerts.enabled ? styles.stateOn : common.muted}>{alertState}</Text>
+          </View>
+          {alerts.busy && <ActivityIndicator size="small" color={colors.primary} />}
+          <Switch value={alerts.enabled} disabled={alerts.busy} onValueChange={() => void alerts.toggle()}
+            trackColor={{ false: colors.border, true: colors.primary }} thumbColor="#ffffff"
+            accessibilityLabel="Avisos de ofertas compatibles" />
+        </View>
         {alerts.error !== null && <Text style={common.error} accessibilityRole="alert">{alerts.error}</Text>}
       </View>
       <Text style={common.muted}>Para cargar tus competencias usá la web.</Text>
@@ -107,6 +111,8 @@ function SessionPanel({ email }: { email: string }) {
 }
 
 const styles = StyleSheet.create({
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  stateOn: { color: colors.primary, fontWeight: "600" },
   center: { alignItems: "center", justifyContent: "center" },
   tabs: { flexDirection: "row", gap: 8 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 20, backgroundColor: colors.border, alignItems: "center" },
