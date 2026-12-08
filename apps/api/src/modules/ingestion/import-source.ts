@@ -40,6 +40,11 @@ export async function importSource(
       }
       log(`  ${adapter.slug}: página ${page} · ${counts.newCount} nuevas, ${counts.updatedCount} actualizadas, ${counts.errorCount} con error`);
     }
+    // Protección: una fuente que responde "bien" pero sin ninguna oferta casi seguro está rota
+    // (cambió el formato, bloqueo, etc.). Cerrar todo por eso borraría ofertas buenas.
+    if (seen.size === 0) {
+      throw new Error("la fuente no devolvió ninguna oferta; no se cierra nada por seguridad");
+    }
     const closed = await closeUnseenJobs(db, sourceId, run.startedAt);
     await finishImportRun(db, run.id, "succeeded", counts, null);
     log(`${adapter.slug}: listo. ${seen.size} ofertas vigentes, ${closed} cerradas.`);
