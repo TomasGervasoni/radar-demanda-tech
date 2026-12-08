@@ -447,3 +447,11 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Avisos:** la preferencia se guarda en el teléfono (`AsyncStorage`), así el interruptor queda como lo dejaste. En Expo Go no existe el segundo plano: se avisa al abrir la app, al volver a ella y cada 5 minutos con la app abierta; en el APK además corre la tarea periódica. Ya no hay error en Expo Go: se explica la diferencia.
 - **Globo en la pestaña Ofertas:** cantidad de ofertas al 100% (`badgeText`: "99+" desde 100, oculto con 0), tomada de `/me/feed` con `CompatibleProvider`.
 - **Reconexión:** las lecturas (GET) que fallan por red se reintentan solas 3 veces (1,5 s, 3 s y 5 s) mostrando "Reconectando con el servidor…" antes de dar el error. Los envíos no se reintentan, para no duplicarlos.
+
+## Filtro de roles de gestión y conexión USB (movil)
+- **Migración `0011_filtro_gestion.sql`**: las vistas materializadas ahora sacan del cálculo las ofertas con título de gestión
+  (manager, lead, director, program/project, analyst, scientist, consultant, principal) y menos de 3 tecnologías aprobadas
+  (sin contar Agile/Scrum), más títulos ajenos (product management, risk, compliance, toxicología, hardware).
+  Concepto: una *vista materializada* guarda el resultado de una consulta; por eso hay que recrearla al cambiar la regla.
+- `non-it-filter.ts` replica la regla de título en la importación (ofertas nuevas se filtran antes de entrar).
+- **`scripts/movil-usb.ps1` / `npm run movil`**: `adb reverse` (el celular ve `localhost` de la PC por USB) y abre Expo Go. `-Watch` re-aplica al reconectar.

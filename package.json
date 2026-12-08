@@ -22,6 +22,7 @@
     "sync": "npm run import && npm run classify",
     "classifier:dev": "cd services/classifier && .venv\\Scripts\\python -m uvicorn app.main:app --port 8000",
     "make-admin": "npm run make-admin -w @radar/api --",
+    "movil": "powershell -ExecutionPolicy Bypass -File scripts/movil-usb.ps1",
     "estado": "npm run estado -w @radar/api --silent"
   },
   "devDependencies": {
