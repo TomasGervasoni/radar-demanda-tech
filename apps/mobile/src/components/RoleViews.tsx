@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { RoleFitReportSchema, RolesReportSchema } from "@radar/shared";
+import { ROLE_READINESS_TEXT, RoleFitReportSchema, RolesReportSchema, roleReadiness } from "@radar/shared";
 import { colors, common } from "@/components/theme";
 import { ErrorBox } from "@/components/ErrorBox";
 import { useCachedFetch } from "@/lib/useCachedFetch";
@@ -59,6 +59,7 @@ export function RoleFit({ refreshKey = 0 }: { refreshKey?: number }) {
             <View key={f.slug} style={styles.role}>
               <Text style={styles.roleName}>{f.name} · {pct(f.coverage)}</Text>
               <View style={styles.track}><View style={[styles.fill, { width: pct(f.coverage) as `${number}%` }]} /></View>
+              <Text style={[styles.readiness, roleReadiness(f.coverage) === "ready" && styles.readinessReady]}>{ROLE_READINESS_TEXT[roleReadiness(f.coverage)]}</Text>
               <Text style={common.muted}>Te falta: {f.missing.length === 0 ? "nada" : f.missing.slice(0, 5).join(", ")}</Text>
               {f.certifications.length > 0 && (
                 <Text style={common.muted}>Certificaciones: {f.certifications.map((c) => c.name + (c.cost === "free" ? " (gratis)" : "")).join(" · ")}</Text>
@@ -76,6 +77,8 @@ const styles = StyleSheet.create({
   role: { gap: 4, paddingTop: 8 },
   roleName: { fontWeight: "600", color: colors.text },
   item: { color: colors.text },
+  readiness: { fontWeight: "600", color: colors.text },
+  readinessReady: { color: "#166534" },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" },
   fill: { height: 8, backgroundColor: colors.primary },
 });

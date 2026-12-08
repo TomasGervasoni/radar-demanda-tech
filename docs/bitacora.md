@@ -462,3 +462,7 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - Modelo de ML con scikit-learn: ver `docs/guia-machine-learning.md`. Comandos: `npm run ml:export`, `npm run ml:train`.
 - CI/CD descrito con precisión en `docs/ci-cd.md`; despliegue orientado a AWS en `docs/despliegue-aws.md` (AWS 142 ofertas vs Google Cloud 75).
 - El celular queda despierto mientras está enchufado por USB: `adb shell svc power stayon usb` (revertir con `svc power stayon false`).
+
+## Insignia de preparación por rol y protección de fuentes vacías
+- `packages/shared/src/roles.ts`: `roleReadiness(cobertura)` devuelve "listo" (100%), "casi listo" (60–99%) o "todavía no" (<60%), con los mismos cortes que las ofertas. Se muestra bajo cada rol en "Recomendado para vos" (web y móvil).
+- `import-source.ts`: si una fuente responde sin ninguna oferta, la corrida falla y no se cierra nada (evita borrar todo por una fuente rota).
