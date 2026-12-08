@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { APPLY_STATUS_LABEL, ApplyOutcomeSchema, FeedSchema, buildApplyPrompt, parseApplyResults } from "@radar/shared";
+import { APPLY_STATUS_LABEL, ApplyOutcomeSchema, FeedSchema, buildApplyPrompt, offersToApply, parseApplyResults } from "@radar/shared";
 import type { ApplyResults } from "@radar/shared";
 import { apiFetch } from "@/lib/client";
 
@@ -23,10 +23,10 @@ export function ApplyTools({ onImported }: { onImported: () => void }) {
     setMessage(null);
     try {
       const feed = await apiFetch("/api/me/feed?limit=100&offset=0", FeedSchema);
-      const items = feed.items.filter((i) => i.tracking !== "applied");
+      const items = offersToApply(feed.items);
       for (const i of items) titles.current.set(i.job.id, i.job.title);
       await navigator.clipboard.writeText(buildApplyPrompt(items));
-      setMessage(`Copiadas ${items.length} ofertas con instrucciones. Pegalas en tu chat de IA.`);
+      setMessage(`Copiadas ${items.length} ofertas compatibles al 100% con instrucciones. Pegalas en tu chat de IA.`);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "No pudimos copiar las ofertas.");
     } finally {

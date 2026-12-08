@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { APPLY_STATUS_LABEL, ApplyOutcomeSchema, FeedSchema, buildApplyPrompt, parseApplyResults } from "@radar/shared";
+import { APPLY_STATUS_LABEL, ApplyOutcomeSchema, FeedSchema, buildApplyPrompt, offersToApply, parseApplyResults } from "@radar/shared";
 import type { ApplyResults } from "@radar/shared";
 import { colors, common } from "@/components/theme";
 import { apiFetch } from "@/lib/api";
@@ -21,10 +21,10 @@ export function ApplyTools({ onImported }: { onImported: () => void }) {
     setMessage(null);
     try {
       const feed = await apiFetch("/me/feed?limit=100&offset=0", FeedSchema);
-      const items = feed.items.filter((i) => i.tracking !== "applied");
+      const items = offersToApply(feed.items);
       for (const i of items) titles.current.set(i.job.id, i.job.title);
       await Clipboard.setStringAsync(buildApplyPrompt(items));
-      setMessage(`Copiadas ${items.length} ofertas. Pegalas en tu chat de IA.`);
+      setMessage(`Copiadas ${items.length} ofertas compatibles al 100%. Pegalas en tu chat de IA.`);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "No pudimos copiar las ofertas.");
     } finally {

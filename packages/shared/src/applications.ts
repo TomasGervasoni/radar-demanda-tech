@@ -32,6 +32,11 @@ export const APPLY_STATUS_LABEL: Record<ApplyStatus, string> = {
   pending: "Pendiente (sin cambios)",
 };
 
+/** Ofertas para copiar a la IA: solo las compatibles al 100% que todavía no marcó como postuladas. */
+export function offersToApply(items: readonly FeedItem[]): FeedItem[] {
+  return items.filter((i) => i.coverage === 100 && i.tracking !== "applied");
+}
+
 /** Prompt para pegar en un chat de IA junto con la lista de ofertas. */
 export function buildApplyPrompt(items: readonly FeedItem[]): string {
   const offers = items.map((i) => ({
