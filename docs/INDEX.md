@@ -75,6 +75,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
 - `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
 - `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
+- `components/Expectations.tsx` Interpretación (no es un dato medido): qué suele evaluarse de verdad en la entrevista técnica. · `Expectations`
 - `components/Feed.tsx` Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
 - `components/FilterForm.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `FilterForm`
 - `components/MyProfile.tsx` Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se · `MyProfile`

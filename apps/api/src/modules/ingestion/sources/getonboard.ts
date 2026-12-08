@@ -17,6 +17,8 @@ export const GETONBOARD_CATEGORIES = [
   "data-science-analytics",
   "machine-learning-ai",
   "mobile-developer",
+  "cybersecurity",
+  "technical-support",
 ] as const;
 
 const RelationSchema = z.object({ data: z.object({ id: z.coerce.string() }).nullable() });

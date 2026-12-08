@@ -46,7 +46,14 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
     .map((r) => ({ competency: ref(r), jobs: Number(r.required_jobs), share: Number(r.required_jobs) / total }))
     .sort((a, b) => b.share - a.share);
   const items = all.filter((i) => i.share > THRESHOLDS.wildcard);
-  return { sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12) };
+  const sum = (f: (r: CountRow) => number) => (total === 0 ? 0 : rows.reduce((a, r) => a + f(r), 0) / total);
+  const avgRequired = sum((r) => Number(r.required_jobs));
+  const avgNice = sum((r) => Number(r.jobs) - Number(r.required_jobs));
+  const core = all.filter((i) => i.competency.type === "technology").slice(0, 5);
+  return {
+    sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12),
+    expectations: { avgRequired: Math.round(avgRequired * 10) / 10, avgNice: Math.round(avgNice * 10) / 10, core },
+  };
 }
 
 /** RF-07 y RF-09: las competencias más pedidas, con su sueldo promedio en USD. */

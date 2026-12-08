@@ -379,3 +379,8 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Concepto — el porcentaje:** el % de una competencia es *ofertas que la piden ÷ ofertas clasificadas*. No es un promedio. Ejemplo real: Inglés 71 de 268 = 26%.
 - **Concepto — sesgo de la muestra:** la muestra venía mayormente de Himalayas (global, en inglés). La clasificación ahora intercala fuentes. Además, la mayoría de los nombres que extrae la IA quedan "sin aprobar" y no cuentan hasta que el admin los apruebe o fusione.
 - **Concepto — errores:** la app muestra un mensaje claro en español y, en desarrollo (`__DEV__`), un "Ver detalle técnico" con el error crudo.
+
+## Cobertura IT amplia y Perfil comodín por nivel
+
+- **Qué se tocó:** Get on Board suma `cybersecurity` y `technical-support`; el filtro de Himalayas acepta ML/IA, bases de datos, cloud, seguridad, soporte e infraestructura. `StatsFilter` tiene `seniority` (junior / semi_senior / senior; senior incluye "expert"). El Perfil comodín devuelve `expectations` (promedio de requisitos indispensables y deseables por oferta + núcleo de 5 tecnologías) y la web muestra "Lo que realmente se espera".
+- **Concepto — dato vs interpretación:** el bloque separa lo medido (promedios y núcleo, calculados de las ofertas) de la interpretación (texto fijo por nivel sobre qué suele evaluarse en una entrevista). La segunda parte no se presenta como dato.

@@ -16,6 +16,8 @@ export function buildFilters(filter: StatsFilter, firstParam = 1): { where: stri
   if (filter.profile !== undefined) clauses.push(`profile = ${next(filter.profile)}`);
   if (filter.jobType !== undefined) clauses.push(`job_type = ${next(filter.jobType)}`);
   if (filter.workMode !== undefined) clauses.push(`work_mode = ${next(filter.workMode)}`);
+  if (filter.seniority === "senior") clauses.push("seniority IN ('senior', 'expert')");
+  else if (filter.seniority !== undefined) clauses.push(`seniority = ${next(filter.seniority)}`);
   if (filter.country !== undefined) {
     // Compara sin mayúsculas: "argentina" encuentra "Argentina".
     clauses.push(`EXISTS (SELECT 1 FROM unnest(countries) AS c WHERE lower(c) = lower(${next(filter.country)}))`);

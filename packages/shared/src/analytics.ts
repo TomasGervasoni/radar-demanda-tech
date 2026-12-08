@@ -20,6 +20,8 @@ export const StatsFilterSchema = z.object({
   country: z.string().trim().min(2).max(60).optional(),
   jobType: JobTypeSchema.optional(),
   workMode: WorkModeSchema.optional(),
+  /** Nivel: "senior" incluye también las ofertas marcadas "expert". */
+  seniority: z.enum(["junior", "semi_senior", "senior"]).optional(),
   days: z.coerce.number().int().min(7).max(3650).default(THRESHOLDS.wildcardDays),
 });
 export type StatsFilter = z.infer<typeof StatsFilterSchema>;
@@ -47,6 +49,15 @@ export const WildcardProfileSchema = z.object({
   items: z.array(ShareItemSchema),
   /** Las más pedidas aunque no lleguen al umbral, para tener siempre algo que mirar. */
   topItems: z.array(ShareItemSchema),
+  /** Dato (no opinión): cuánto piden las ofertas del filtro y cuál es el núcleo real. */
+  expectations: z.object({
+    /** Promedio de competencias indispensables por oferta. */
+    avgRequired: z.number(),
+    /** Promedio de competencias deseables por oferta. */
+    avgNice: z.number(),
+    /** Las 5 competencias más pedidas: lo que casi seguro se evalúa. */
+    core: z.array(ShareItemSchema),
+  }),
 });
 export type WildcardProfile = z.infer<typeof WildcardProfileSchema>;
 
