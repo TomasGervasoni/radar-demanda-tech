@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { EducationReportSchema, ProgressSchema, WildcardProfileSchema } from "@radar/shared";
+import { z } from "zod";
+import { EducationReportSchema, ProgressSchema, UserCompetencySchema, WildcardProfileSchema, type ShareItem } from "@radar/shared";
 import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useSession } from "@/lib/session";
@@ -26,7 +27,20 @@ export default function HomeScreen() {
   const wildcard = useCachedFetch(level === "" ? "/stats/wildcard-profile" : `/stats/wildcard-profile?seniority=${level}`, WildcardProfileSchema);
   const education = useCachedFetch(level === "" ? "/stats/education" : `/stats/education?seniority=${level}`, EducationReportSchema);
   const progress = useCachedFetch(user === null ? null : "/me/progress", ProgressSchema);
+  const mine = useCachedFetch(user === null ? null : "/me/competencies", z.array(UserCompetencySchema));
+  const owned = new Set((mine.data ?? []).map((m) => m.competency.id));
   const refreshing = wildcard.loading || progress.loading;
+  // Con sesión: marca lo que ya tenés y resume lo que falta; sin sesión se ve el ranking común.
+  const mark = (i: ShareItem) => (owned.has(i.competency.id) ? " ✓ ya la tenés" : "");
+  const summary = (items: ShareItem[]) => {
+    if (owned.size === 0) return null;
+    const missing = items.filter((i) => !owned.has(i.competency.id));
+    return (
+      <Text style={styles.item}>
+        Ya tenés {items.length - missing.length} de {items.length}. {missing.length === 0 ? "Cubrís todas." : "Te faltan: " + missing.slice(0, 6).map((i) => i.competency.name).join(", ") + "."}
+      </Text>
+    );
+  };
 
   return (
     <ScrollView style={common.screen} contentContainerStyle={common.content}
@@ -73,14 +87,16 @@ export default function HomeScreen() {
           <View style={common.card}>
             <Text style={styles.sectionTitle}>Tecnologías: en qué especializarte</Text>
             <Text style={common.muted}>Porcentaje = ofertas de IT que la incluyen (independientes: no suman 100%).</Text>
+            {summary(wildcard.data.topByType.technology.slice(0, 12))}
             {wildcard.data.topByType.technology.slice(0, 12).map((i) => (
-              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}% ({i.jobs} ofertas)</Text>
+              <Text key={i.competency.id} style={owned.size > 0 && !owned.has(i.competency.id) ? [styles.item, styles.missing] : styles.item}>{i.competency.name} · {Math.round(i.share * 100)}% ({i.jobs} ofertas){mark(i)}</Text>
             ))}
           </View>
           <View style={common.card}>
             <Text style={styles.sectionTitle}>Habilidades</Text>
+            {summary(wildcard.data.topByType.soft_skill)}
             {wildcard.data.topByType.soft_skill.map((i) => (
-              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%</Text>
+              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%{mark(i)}</Text>
             ))}
           </View>
           {education.data !== null && !education.data.insufficientData && (
@@ -111,8 +127,9 @@ export default function HomeScreen() {
           <RolesCard />
           <View style={common.card}>
             <Text style={styles.sectionTitle}>Evidencia</Text>
+            {summary(wildcard.data.topByType.evidence)}
             {wildcard.data.topByType.evidence.map((i) => (
-              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%</Text>
+              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%{mark(i)}</Text>
             ))}
           </View>
           <Text style={common.muted}>
@@ -127,6 +144,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  missing: { color: "#92400e", fontWeight: "600" },
   sectionTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
   item: { fontSize: 14, color: colors.text },
   warning: { backgroundColor: colors.warningSoft, color: colors.warning, padding: 10, borderRadius: 8 },
