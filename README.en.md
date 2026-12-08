@@ -12,6 +12,12 @@ Web platform and mobile app that analyzes job offers and freelance projects with
 - Job offer feed: first 100% compatible, then 60 to 99% with "you're missing"
 - Admin panel to approve, merge, or discard skills, correct classifications, with auditing
 - Mobile app that works offline and alerts compatible job offers at 100%
+- Wildcard profile per seniority level (Junior / Mid / Senior): what listings ask for vs. what is realistically expected
+- Recommended certifications **deduced** from the most requested technologies (listings rarely name certifications)
+- Education requested by listings and winning combinations, keeping measured data apart from interpretation
+- Only IT listings count toward percentages
+
+![Wildcard profile](docs/img/perfil-comodin.png)
 
 ## Data sources
 
@@ -64,6 +70,10 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
 
 ## Author
 
