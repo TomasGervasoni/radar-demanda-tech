@@ -13,6 +13,7 @@
     "db:migrate": "node --env-file=../../.env src/db/migrate.ts",
     "import": "node --env-file=../../.env src/modules/ingestion/run-import.ts",
     "classify": "node --env-file=../../.env src/modules/classification/run-classify.ts",
+    "enrich": "node --env-file=../../.env src/modules/classification/run-enrich.ts",
     "make-admin": "node --env-file=../../.env src/modules/identity/make-admin.ts",
     "seed-profile": "node --env-file=../../.env src/modules/identity/seed-profile.ts",
     "estado": "node --env-file=../../.env src/modules/status/cli.ts"

@@ -1,15 +1,11 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { EducationReportSchema, ProgressSchema, WildcardProfileSchema, type CompetencyType } from "@radar/shared";
+import { EducationReportSchema, ProgressSchema, WildcardProfileSchema } from "@radar/shared";
 import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useSession } from "@/lib/session";
 import { formatDate, useCachedFetch } from "@/lib/useCachedFetch";
 import { RolesCard } from "@/components/RoleViews";
-
-const TYPE_LABEL: Record<CompetencyType, string> = {
-  technology: "Tecnologías", soft_skill: "Habilidades blandas", certification: "Certificaciones", evidence: "Evidencia",
-};
 
 /** Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él. */
 const LEVELS = [
@@ -74,19 +70,30 @@ export default function HomeScreen() {
               Mostramos las más pedidas (porcentaje de ofertas de IT que las incluyen, independiente en cada una: no suman 100%).
             </Text>
           )}
-          {(Object.keys(TYPE_LABEL) as CompetencyType[]).map((type) => {
-            const shown = wildcard.data === null ? [] : wildcard.data.items.length > 0 ? wildcard.data.items : wildcard.data.topItems;
-            const items = shown.filter((i) => i.competency.type === type);
-            if (items.length === 0) return null;
-            return (
-              <View key={type} style={common.card}>
-                <Text style={styles.sectionTitle}>{TYPE_LABEL[type]}</Text>
-                {items.map((i) => (
-                  <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}% de las ofertas</Text>
-                ))}
-              </View>
-            );
-          })}
+          <View style={common.card}>
+            <Text style={styles.sectionTitle}>Tecnologías: en qué especializarte</Text>
+            <Text style={common.muted}>Porcentaje = ofertas de IT que la incluyen (independientes: no suman 100%).</Text>
+            {wildcard.data.topByType.technology.slice(0, 12).map((i) => (
+              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}% ({i.jobs} ofertas)</Text>
+            ))}
+          </View>
+          <View style={common.card}>
+            <Text style={styles.sectionTitle}>Habilidades</Text>
+            {wildcard.data.topByType.soft_skill.map((i) => (
+              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%</Text>
+            ))}
+          </View>
+          {education.data !== null && !education.data.insufficientData && (
+            <View style={common.card}>
+              <Text style={styles.sectionTitle}>Combinaciones ganadoras</Text>
+              {education.data.combos.slice(0, 4).map((c) => (
+                <Text key={c.id} style={styles.item}>{c.title}: {c.bothJobs} ofertas piden ambas cosas. {c.rationale} (interpretación)</Text>
+              ))}
+              <Text style={common.muted}>{Math.round(education.data.noMention.share * 100)}% de las ofertas no menciona formación: pesa más la experiencia.</Text>
+              <Text style={styles.sectionTitle}>Claves del éxito</Text>
+              <Text style={styles.item}>Bases que piden juniors y seniors: {education.data.keys.sharedBases.map((i) => i.competency.name).join(", ") || "sin datos"}.</Text>
+            </View>
+          )}
           <View style={common.card}>
             <Text style={styles.sectionTitle}>Lo que realmente se espera</Text>
             <Text style={styles.item}>Datos: cada oferta pide en promedio {wildcard.data.expectations.avgRequired} competencias indispensables y {wildcard.data.expectations.avgNice} deseables.</Text>
@@ -102,17 +109,12 @@ export default function HomeScreen() {
             <Text style={common.muted}>Interpretación (no es un dato medido): {INTERPRETATION[level] ?? "elegí un nivel arriba para ver qué suele esperarse."}</Text>
           </View>
           <RolesCard />
-          {education.data !== null && !education.data.insufficientData && (
-            <View style={common.card}>
-              <Text style={styles.sectionTitle}>Combinaciones ganadoras</Text>
-              {education.data.combos.slice(0, 4).map((c) => (
-                <Text key={c.id} style={styles.item}>{c.title}: {c.bothJobs} ofertas piden ambas cosas. {c.rationale} (interpretación)</Text>
-              ))}
-              <Text style={common.muted}>{Math.round(education.data.noMention.share * 100)}% de las ofertas no menciona formación: pesa más la experiencia.</Text>
-              <Text style={styles.sectionTitle}>Claves del éxito</Text>
-              <Text style={styles.item}>Bases que piden juniors y seniors: {education.data.keys.sharedBases.map((i) => i.competency.name).join(", ") || "sin datos"}.</Text>
-            </View>
-          )}
+          <View style={common.card}>
+            <Text style={styles.sectionTitle}>Evidencia</Text>
+            {wildcard.data.topByType.evidence.map((i) => (
+              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%</Text>
+            ))}
+          </View>
           <Text style={common.muted}>
             Basado en {wildcard.data.sampleSize} ofertas de Get on Board, Himalayas, Remotive y HN.
             {wildcard.savedAt !== null ? ` Actualizado: ${formatDate(wildcard.savedAt)}.` : ""}

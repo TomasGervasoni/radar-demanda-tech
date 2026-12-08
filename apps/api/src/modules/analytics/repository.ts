@@ -70,6 +70,12 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const core = allRequired.filter((i) => i.competency.type === "technology").slice(0, 5);
   return {
     sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12),
+    topByType: {
+      technology: all.filter((i) => i.competency.type === "technology").slice(0, 15),
+      soft_skill: all.filter((i) => i.competency.type === "soft_skill").slice(0, 8),
+      certification: all.filter((i) => i.competency.type === "certification").slice(0, 5),
+      evidence: all.filter((i) => i.competency.type === "evidence").slice(0, 8),
+    },
     expectations: { avgRequired: Math.round(avgRequired * 10) / 10, avgNice: Math.round(avgNice * 10) / 10, core, nice, certifications },
   };
 }
