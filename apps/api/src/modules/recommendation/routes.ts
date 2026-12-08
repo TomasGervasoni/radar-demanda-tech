@@ -5,6 +5,8 @@ import { CvImportInputSchema, StatsFilterSchema, TrackingStatusSchema, UserCompe
 import { requireUser } from "../identity/routes.ts";
 import { findUserById } from "../identity/repository.ts";
 import { wildcardProfile } from "../analytics/repository.ts";
+import { rolesReport } from "../analytics/roles.ts";
+import { rankRoleFits } from "./role-fit.ts";
 import { buildProgress } from "./progress.ts";
 import { addUserCompetenciesByName, approvedNames, feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
 
@@ -25,6 +27,15 @@ export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool):
     const query = SearchQuery.safeParse(request.query);
     if (!query.success) return reply.status(400).send(invalid(query.error.issues));
     return searchCompetencies(db, query.data.q, query.data.limit);
+  });
+
+  app.get("/stats/roles", async () => rolesReport(db));
+
+  app.get("/me/role-fit", auth, async (request) => {
+    const owned = await listUserCompetencies(db, request.auth?.userId ?? 0);
+    const { roles } = await rolesReport(db);
+    const names = new Set(owned.map((o) => o.competency.name));
+    return { hasCompetencies: owned.length > 0, fits: owned.length === 0 ? [] : rankRoleFits(roles, names) };
   });
 
   app.get("/competencies/names", async () => approvedNames(db));

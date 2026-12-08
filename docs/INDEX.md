@@ -12,6 +12,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 - `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
 - `job.ts` Esquemas de una oferta de trabajo, compartidos por la API, la web y la app. · `SOURCE_SLUGS, SourceSlugSchema, SourceSlug, SenioritySchema, Seniority, WorkModeSchema, WorkMode, JobTypeSchema, …`
+- `roles.ts` Un rol (perfil) del mercado: qué conocimientos lo definen y qué certificaciones sirven para entrar. · `MarketRoleSchema, MarketRole, RolesReportSchema, RolesReport, RoleFitSchema, RoleFit, RoleFitReportSchema, RoleFitReport`
 - `status.ts` Estado del entorno de desarrollo y consumo de las IAs, para el panel de supervisión. · `StatusCheckSchema, StatusCheck, AiUsageSchema, AiUsage, StatusSchema, Status, DataAuditSchema, DataAudit`
 - `user.ts` Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. · `CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, Me, UserCompetencyInputSchema, …`
 
@@ -31,7 +32,8 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/analytics/education.ts` Formación pedida en las ofertas. Se detecta con expresiones regulares sobre la descripción · `educationReport`
 - `modules/analytics/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/analytics/filters.ts` Arma el WHERE parametrizado para las vistas de analítica. Función pura: se testea sin base. · `buildFilters, isInsufficient`
-- `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `wildcardProfile, ranking, trend, dataStatus, refreshAnalytics`
+- `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `sampleSize, competencyCounts, wildcardProfile, ranking, trend, dataStatus, refreshAnalytics`
+- `modules/analytics/roles.ts` Nombre legible de cada rol. "other" no es un rol: queda afuera del reporte. · `ROLE_NAMES, rolesReport`
 - `modules/analytics/shares.test.ts` Independientes: la suma supera 100%.
 - `modules/analytics/shares.ts` Referencia del cálculo del Perfil comodín: el porcentaje de una competencia es la cantidad de · `competencyShares`
 - `modules/catalog/repository.test.ts` 
@@ -64,6 +66,8 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/recommendation/progress.test.ts` Borrador de Ollama corregido: faltaban campos de los tipos y las expectativas no seguían la regla.
 - `modules/recommendation/progress.ts` RN-20 / RN-21: compara el Perfil comodín con lo que el usuario ya tiene. · `buildProgress`
 - `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, approvedNames, addUserCompetenciesByName, searchCompetencies, feed, unlocks, setTracking`
+- `modules/recommendation/role-fit.test.ts` 
+- `modules/recommendation/role-fit.ts` Encaje de una persona con un rol: de lo que define al rol (sus tecnologías y habilidades más · `scoreRoleFit, rankRoleFits`
 - `modules/recommendation/routes.ts` `registerRecommendationRoutes`
 - `modules/status/cli.ts` 
 - `modules/status/collect.test.ts` 
@@ -80,6 +84,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/page.tsx` Portada: el Perfil comodín (CU-12, HU-11 sin cuenta).
 - `app/perfil/page.tsx` `metadata`
 - `app/ranking/page.tsx` Panel público: ranking por perfil, tipo, país y modalidad (CU-04, HU-04). · `metadata`
+- `app/roles/page.tsx` Un rol es el tipo de puesto (DevOps, Datos, QA...). Cada oferta se clasifica en uno. · `metadata`
 - `components/AdminGate.tsx` Evita mostrar una página de administración si la sesión no tiene rol admin. · `AdminGate`
 - `components/AdminPanel.tsx` El rol se verifica en la API en cada pedido; acá solo evitamos mostrar un panel que va a fallar. · `AdminPanel`
 - `components/AdminTables.tsx` Borrador de Ollama corregido: usaba OkSchema como función, redefinía el esquema de auditoría · `ImportRuns, AuditLog`
@@ -96,11 +101,12 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/MyProfile.tsx` Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se · `MyProfile`
 - `components/PendingCompetencies.tsx` Borrador de Ollama corregido: redefinía los esquemas compartidos, usaba esquemas como tipos · `PendingCompetencies`
 - `components/ReviewJobs.tsx` HU-03: el admin corrige los requisitos que la IA extrajo de una oferta. · `ReviewJobs`
+- `components/RoleFitPanel.tsx` "Recomendado para vos": en qué roles encajan mejor las competencias cargadas. · `RoleFitPanel`
 - `components/ShareBar.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `ShareBar`
 - `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
 - `components/StatusPanel.tsx` `StatusPanel`
 - `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
-- `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation`
+- `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation, getRoles`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
 - `lib/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `lib/filters.ts` Nombres en español para mostrar (heurística 2: el lenguaje del usuario). · `PROFILE_LABELS, PROFILE_OPTIONS, parseFilters`
@@ -115,6 +121,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
 - `components/CvImport.tsx` Importar el perfil desde el CV sin claves ni mandar el CV a nuestro servidor: se copia el prompt, se usa con el CV · `CvImport`
 - `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
+- `components/RoleViews.tsx` Qué define a cada rol (sus conocimientos más incluidos) y las certificaciones que sirven para entrar. · `RolesCard, RoleFit`
 - `components/theme.ts` `colors, common`
 - `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, IN_EXPO_GO, useAlerts`
 - `lib/api.ts` Cliente de la API para el móvil. A diferencia de la web no hay cookies: los tokens viajan · `API_URL, ApiError, AuthResponseSchema, OkSchema, saveTokens, clearTokens, hasSession, apiFetch`
@@ -142,6 +149,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0007_admin.sql` Etapa 7: administración. Corrección manual de clasificaciones y auditoría (RF-06, HU-03).
 - `0008_solo_it.sql` Las ofertas que no son de IT no deben sumar a ningún porcentaje. Se excluyen de las dos vistas:
 - `0009_solo_vigentes.sql` Solo ofertas VIGENTES entran a los cálculos: las cerradas ya no se piden, así que no deben sumar
+- `0010_roles_por_titulo.sql` La IA etiquetaba casi todo como "fullstack" (65% de las ofertas). Para las ya clasificadas se corrige el rol
 
 ## scripts
 

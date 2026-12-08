@@ -5,6 +5,7 @@ import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useSession } from "@/lib/session";
 import { formatDate, useCachedFetch } from "@/lib/useCachedFetch";
+import { RolesCard } from "@/components/RoleViews";
 
 const TYPE_LABEL: Record<CompetencyType, string> = {
   technology: "Tecnologías", soft_skill: "Habilidades blandas", certification: "Certificaciones", evidence: "Evidencia",
@@ -100,6 +101,7 @@ export default function HomeScreen() {
             ))}
             <Text style={common.muted}>Interpretación (no es un dato medido): {INTERPRETATION[level] ?? "elegí un nivel arriba para ver qué suele esperarse."}</Text>
           </View>
+          <RolesCard />
           {education.data !== null && !education.data.insufficientData && (
             <View style={common.card}>
               <Text style={styles.sectionTitle}>Combinaciones ganadoras</Text>
