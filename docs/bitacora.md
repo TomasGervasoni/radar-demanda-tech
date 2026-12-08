@@ -414,3 +414,9 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 - **Avisos:** Expo Go no soporta tareas en segundo plano. `useAlerts` detecta Expo Go (`Constants.executionEnvironment`), muestra un mensaje claro y deja el interruptor como estaba; ante cualquier otro error muestra mensaje claro + "Ver detalle técnico" (solo en desarrollo) y relee el estado real de la tarea.
 - **Competencias en la app:** `CompetencyEditor` (pantalla Cuenta) busca en el catálogo, agrega y quita competencias y guarda cada cambio al instante con "Guardando…" / "Guardado ✓".
+
+## Auditoría de datos (`/admin/datos`) y porcentaje por "cualquier mención"
+
+- **Fórmula (aclarada con Tomás):** % de una competencia = ofertas de IT clasificadas que la **incluyen en cualquier parte** (indispensable o deseable) ÷ ofertas de IT clasificadas de los últimos 90 días. Cada competencia es independiente: no suman 100%. Antes el Perfil comodín contaba solo "indispensable"; ahora cuenta cualquier mención y muestra aparte cuántas la piden como indispensable (`requiredJobs`).
+- **Página `/admin/datos` (solo admin):** barras con cantidades absolutas por fuente, embudo (guardadas → clasificadas → descartadas por no ser IT → entran al cálculo), controles de calidad (vacías, mal escritas, duplicadas), top de competencias con una **búsqueda de texto independiente** para validar a la IA, y una oferta real cruda y clasificada. API: `GET /admin/data-audit`.
+- **Concepto — validar contra una medición independiente:** para no confiar a ciegas en la IA se compara su conteo con una búsqueda simple de la palabra en la descripción.

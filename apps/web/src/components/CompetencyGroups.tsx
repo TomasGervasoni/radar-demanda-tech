@@ -28,7 +28,7 @@ export function CompetencyGroups({ items }: CompetencyGroupsProps) {
               <ul className="space-y-3">
                 {groupItems.map((item) => (
                   <li key={item.competency.id}>
-                    <ShareBar label={item.competency.name} share={item.share} detail={`${item.jobs} ofertas`} />
+                    <ShareBar label={item.competency.name} share={item.share} detail={`${item.jobs} ofertas la incluyen${item.requiredJobs === undefined ? "" : ` (${item.requiredJobs} como indispensable)`}`} />
                   </li>
                 ))}
               </ul>

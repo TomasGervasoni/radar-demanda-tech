@@ -70,7 +70,7 @@ export default function HomeScreen() {
           {wildcard.data.items.length === 0 && !wildcard.data.insufficientData && (
             <Text style={styles.warning}>
               Ninguna competencia llega al 50% de las {wildcard.data.sampleSize} ofertas, todavía no hay Perfil comodín.
-              Mostramos las más pedidas (porcentaje de ofertas que las piden, no un promedio).
+              Mostramos las más pedidas (porcentaje de ofertas de IT que las incluyen, independiente en cada una: no suman 100%).
             </Text>
           )}
           {(Object.keys(TYPE_LABEL) as CompetencyType[]).map((type) => {
