@@ -389,3 +389,9 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 - **Síntoma:** el APK se cerraba al abrir. Con `adb shell dumpsys dropbox --print data_app_crash` salió la causa: `NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>`.
 - **Concepto — R8/minificación:** en los builds de release Android "adelgaza" el código y borra lo que cree que nadie usa. WorkManager (que usa `expo-background-task`) crea su base de datos por reflexión, así que R8 le borró el constructor. Se arregla con reglas "keep" (`extraProguardRules` en `expo-build-properties`). En Expo Go no pasa porque no minifica.
+
+## Certificaciones deducidas (etapa 11)
+
+- **Problema:** las ofertas casi nunca piden certificaciones, así que contarlas por frecuencia da una lista vacía.
+- **Solución:** `apps/api/src/modules/analytics/certifications.ts` tiene un catálogo de certificaciones reales y las tecnologías que cubre cada una. El puntaje es Σ (% de ofertas que piden la tecnología como indispensable + ½ · % como deseable). Se recomiendan las de mayor puntaje; a igualdad, la gratuita primero. Se muestra el cálculo y se marca como "deducida".
+- **Concepto — dato vs deducción:** el catálogo y los costos los mantiene una persona (aproximados); lo único medido son los porcentajes de las ofertas.

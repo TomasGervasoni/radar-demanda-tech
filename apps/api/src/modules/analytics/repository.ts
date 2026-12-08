@@ -1,6 +1,7 @@
 import type pg from "pg";
 import { THRESHOLDS } from "@radar/shared";
 import type { CompetencyType, DataStatus, Ranking, SourceSlug, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
+import { recommendCertifications } from "./certifications.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
 
 /** Módulo de Analítica: solo lee las vistas materializadas. */
@@ -54,10 +55,18 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
     .filter((i) => i.jobs > 0)
     .sort((a, b) => b.share - a.share)
     .slice(0, 8);
+  const techShares = new Map(
+    rows.filter((r) => r.competency_type === "technology").map((r) => [r.competency_name, {
+      name: r.competency_name,
+      requiredShare: total === 0 ? 0 : Number(r.required_jobs) / total,
+      niceShare: total === 0 ? 0 : (Number(r.jobs) - Number(r.required_jobs)) / total,
+    }] as const),
+  );
+  const certifications = recommendCertifications(techShares);
   const core = all.filter((i) => i.competency.type === "technology").slice(0, 5);
   return {
     sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12),
-    expectations: { avgRequired: Math.round(avgRequired * 10) / 10, avgNice: Math.round(avgNice * 10) / 10, core, nice },
+    expectations: { avgRequired: Math.round(avgRequired * 10) / 10, avgNice: Math.round(avgNice * 10) / 10, core, nice, certifications },
   };
 }
 

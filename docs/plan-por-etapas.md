@@ -36,3 +36,10 @@ Cada paso termina con `npm run typecheck` y los tests en verde, y un commit.
    ejecución.
 5. **API mínima:** Fastify con `GET /health` y `GET /jobs`, que devuelve cada
    oferta con su fuente y su enlace original.
+
+## Etapas agregadas después del MVP
+
+| Etapa | Qué se construye | Estado |
+| --- | --- | --- |
+| 10. Análisis de CV en PDF | Extraer el texto del PDF en el dispositivo y analizarlo con la clave de Gemini de cada usuario (guardada cifrada en su celular); cargar sus competencias y recomendar especialización | Pendiente |
+| 11. Certificaciones deducidas | Catálogo mantenido de certificaciones ligadas a tecnologías; recomendación por puntaje según lo que piden las ofertas del nivel elegido | ✓ |

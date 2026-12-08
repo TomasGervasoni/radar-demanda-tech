@@ -5,7 +5,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 ## packages/shared/src
 
 - `admin.ts` Esquema para ImportRun · `ImportRunSchema, ImportRun, PendingCompetencySchema, PendingCompetency, ApproveCompetencySchema, ApproveCompetency, MergeCompetencySchema, MergeCompetency, …`
-- `analytics.ts` Umbrales de las reglas de negocio (configurables). · `THRESHOLDS, StatsFilterSchema, StatsFilter, CompetencyRefSchema, ShareItemSchema, ShareItem, WildcardProfileSchema, WildcardProfile, …`
+- `analytics.ts` Umbrales de las reglas de negocio (configurables). · `THRESHOLDS, StatsFilterSchema, StatsFilter, CompetencyRefSchema, ShareItemSchema, ShareItem, CertificationSuggestionSchema, CertificationSuggestion, …`
 - `classification.ts` Contrato entre el clasificador (Python) y la API (Node). · `PROFILES, ProfileSchema, Profile, CompetencyTypeSchema, CompetencyType, RequirementKindSchema, RequirementKind, RequirementSchema, …`
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 - `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
@@ -23,6 +23,8 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/admin/repository.ts` Módulo de Administración. Es el único que cruza módulos a propósito: corrige datos de · `listImportRuns, listPendingCompetencies, approveCompetency, mergeCompetency, rejectCompetency, listReviewJobs, jobRequirements, replaceRequirements, …`
 - `modules/admin/routes.test.ts` 
 - `modules/admin/routes.ts` Rutas del admin (RF-06, HU-03). El rol se verifica en el servidor en cada pedido. · `registerAdminRoutes`
+- `modules/analytics/certifications.test.ts` 
+- `modules/analytics/certifications.ts` Catálogo mantenido a mano de certificaciones reales. Las ofertas casi nunca las nombran, así que · `CatalogCertification, CERTIFICATION_CATALOG, TechShare, recommendCertifications`
 - `modules/analytics/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/analytics/filters.ts` Arma el WHERE parametrizado para las vistas de analítica. Función pura: se testea sin base. · `buildFilters, isInsufficient`
 - `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `wildcardProfile, ranking, trend, dataStatus, refreshAnalytics`
@@ -39,6 +41,8 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/ingestion/exchange-rates.ts` Cotizaciones de ExchangeRate-API (gratis, requiere atribución, no se redistribuyen). · `EXCHANGE_RATE_API, RatesResponseSchema, fetchUsdRates, HOURS_PER_MONTH, toMonthlyUsd`
 - `modules/ingestion/html.ts` Convierte HTML simple de una oferta a texto plano legible (sin etiquetas). · `htmlToText`
 - `modules/ingestion/import-source.ts` Importa una fuente y registra la ejecución (RF-01, RF-02). · `importSource`
+- `modules/ingestion/non-it-filter.test.ts` 
+- `modules/ingestion/non-it-filter.ts` Descarta por título las ofertas que claramente no son de IT (ventas, marketing, RR. HH., · `looksNonIt`
 - `modules/ingestion/repository.ts` Acceso a las tablas del módulo de Ingesta: source, import_run y job. · `getSourceId, startImportRun, RunCounts, finishImportRun, upsertJob, closeUnseenJobs, ListJobsParams, listJobs, …`
 - `modules/ingestion/run-import.ts` `npm run import` corre todas las fuentes, o solo las pedidas: `npm run import -- hn remotive`.
 - `modules/ingestion/source-adapter.ts` Contrato que cumple cada fuente. El importador genérico no conoce ninguna API: · `USER_AGENT, sleep, fetchJson, SourceAdapter`
