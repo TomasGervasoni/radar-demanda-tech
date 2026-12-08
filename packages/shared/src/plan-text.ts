@@ -1,4 +1,4 @@
-import type { CompetencyType } from "./analytics.ts";
+import type { CompetencyType } from "./classification.ts";
 
 /**
  * Frase del plan de aprendizaje según el tipo de competencia: la experiencia no se "aprende" ni el portfolio se
