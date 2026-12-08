@@ -7,6 +7,8 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `admin.ts` Esquema para ImportRun · `ImportRunSchema, ImportRun, PendingCompetencySchema, PendingCompetency, ApproveCompetencySchema, ApproveCompetency, MergeCompetencySchema, MergeCompetency, …`
 - `analytics.ts` Umbrales de las reglas de negocio (configurables). · `THRESHOLDS, StatsFilterSchema, StatsFilter, CompetencyRefSchema, ShareItemSchema, ShareItem, CertificationSuggestionSchema, CertificationSuggestion, …`
 - `classification.ts` Contrato entre el clasificador (Python) y la API (Node). · `PROFILES, ProfileSchema, Profile, CompetencyTypeSchema, CompetencyType, RequirementKindSchema, RequirementKind, RequirementSchema, …`
+- `cv.test.ts` 
+- `cv.ts` Análisis de CV con la clave de Gemini del PROPIO usuario. El PDF viaja directo del dispositivo a · `CvImportInputSchema, CvImportInput, CvImportResultSchema, CvImportResult, CV_GEMINI_MODELS, buildCvPrompt, parseCvResponse, CvAnalysisError, …`
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 - `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
 - `job.ts` Esquemas de una oferta de trabajo, compartidos por la API, la web y la app. · `SOURCE_SLUGS, SourceSlugSchema, SourceSlug, SenioritySchema, Seniority, WorkModeSchema, WorkMode, JobTypeSchema, …`
@@ -37,6 +39,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/identity/make-admin.ts` Uso: npm run make-admin -- email@ejemplo.com. Da rol de admin a una cuenta existente.
 - `modules/identity/repository.ts` Módulo de Identidad: dueño de app_user, session y login_attempt. · `createUser, findUserByEmail, findUserById, updatePreferences, recentFailures, recordFailure, clearFailures, createSession, …`
 - `modules/identity/routes.ts` Lee el token de la cookie (web) o del encabezado Authorization (móvil). · `requireUser, registerIdentityRoutes`
+- `modules/identity/seed-profile.ts` Uso: npm run seed-profile -- email@ejemplo.com
 - `modules/identity/tokens.ts` Tokens de sesión (RNF-01): · `ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, AccessClaims, signAccessToken, verifyAccessToken, newRefreshToken, hashToken`
 - `modules/ingestion/exchange-rates.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/ingestion/exchange-rates.ts` Cotizaciones de ExchangeRate-API (gratis, requiere atribución, no se redistribuyen). · `EXCHANGE_RATE_API, RatesResponseSchema, fetchUsdRates, HOURS_PER_MONTH, toMonthlyUsd`
@@ -57,7 +60,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/ingestion/sources/remotive.ts` Importador de Remotive (https://remotive.com/api/remote-jobs). · `REMOTIVE_API, RemotiveResponseSchema, parseRawJob, toJobInput, remotiveAdapter`
 - `modules/recommendation/progress.test.ts` Borrador de Ollama corregido: faltaban campos de los tipos y las expectativas no seguían la regla.
 - `modules/recommendation/progress.ts` RN-20 / RN-21: compara el Perfil comodín con lo que el usuario ya tiene. · `buildProgress`
-- `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, searchCompetencies, feed, unlocks, setTracking`
+- `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, approvedNames, addUserCompetenciesByName, searchCompetencies, feed, unlocks, setTracking`
 - `modules/recommendation/routes.ts` `registerRecommendationRoutes`
 - `modules/status/cli.ts` 
 - `modules/status/collect.test.ts` 
@@ -78,6 +81,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/AdminTables.tsx` Borrador de Ollama corregido: usaba OkSchema como función, redefinía el esquema de auditoría · `ImportRuns, AuditLog`
 - `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
 - `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
+- `components/CvImport.tsx` Analiza el CV con la clave de Gemini del propio usuario. El PDF va del navegador directo a Google; · `CvImport`
 - `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
 - `components/EducationPanel.tsx` Formación que piden las ofertas, combinaciones ganadoras (con filtro) y claves del éxito. · `EducationPanel`
 - `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
@@ -103,6 +107,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/index.tsx` Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él.
 - `app/ofertas.tsx` Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta.
 - `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
+- `components/CvImport.tsx` Analiza el CV con la clave de Gemini del propio usuario. El PDF va del teléfono directo a Google; nuestro · `CvImport`
 - `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
 - `components/theme.ts` `colors, common`
 - `lib/alerts.ts` RF-17 / HU-10: aviso de ofertas compatibles al 100%. En vez de un servidor de push (que · `ALERT_TASK, checkNewCompatibleJobs, useAlerts`

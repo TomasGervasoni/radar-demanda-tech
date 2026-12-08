@@ -36,6 +36,37 @@ export async function replaceUserCompetencies(db: pg.Pool, userId: number, items
   }
 }
 
+/** Nombres del catálogo aprobado: se le pasan a la IA para que use solo nombres válidos. */
+export async function approvedNames(db: pg.Pool): Promise<string[]> {
+  const r = await db.query<{ name: string }>("SELECT name FROM competency WHERE is_approved ORDER BY name");
+  return r.rows.map((x) => x.name);
+}
+
+/**
+ * Carga las competencias detectadas en un CV (por nombre o alias, sin distinguir mayúsculas) sin borrar
+ * las que el usuario ya tenía. Lo que no está en el catálogo aprobado se devuelve en `unknown`.
+ */
+export async function addUserCompetenciesByName(db: pg.Pool, userId: number, names: string[]) {
+  const found = await db.query<{ id: number; name: string; asked: string }>(
+    `SELECT DISTINCT c.id, c.name, n.asked FROM unnest($1::text[]) AS n(asked)
+       JOIN competency c ON c.is_approved AND (lower(c.name) = lower(n.asked)
+         OR c.id IN (SELECT competency_id FROM competency_alias WHERE alias = lower(n.asked)))`,
+    [names],
+  );
+  const ids = [...new Set(found.rows.map((r) => r.id))];
+  if (ids.length > 0) {
+    await db.query(
+      "INSERT INTO user_competency (user_id, competency_id) SELECT $1, unnest($2::int[]) ON CONFLICT DO NOTHING",
+      [userId, ids],
+    );
+  }
+  const matched = new Set(found.rows.map((r) => r.asked));
+  return {
+    added: [...new Map(found.rows.map((r) => [r.id, { id: r.id, name: r.name }])).values()],
+    unknown: names.filter((n) => !matched.has(n)),
+  };
+}
+
 /** Autocompletado del catálogo (HU-07): solo competencias aprobadas, nada de texto libre. */
 export async function searchCompetencies(db: pg.Pool, q: string, limit: number) {
   const result = await db.query<{ id: number; name: string; type: CompetencyType }>(

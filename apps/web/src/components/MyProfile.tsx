@@ -5,6 +5,7 @@ import { z } from "zod";
 import { CompetencyRefSchema, ProgressSchema, UserCompetencySchema } from "@radar/shared";
 import type { PlanStep, Progress, UserCompetency } from "@radar/shared";
 import { apiFetch } from "@/lib/client";
+import { CvImport } from "./CvImport";
 
 // Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se
 // cancelaba, llamaba funciones fuera de alcance y redefinía a mano los tipos compartidos.
@@ -17,6 +18,7 @@ const TYPE_LABEL: Record<Ref["type"], string> = {
 };
 
 export function MyProfile() {
+  const [editorKey, setEditorKey] = useState(0);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [progressError, setProgressError] = useState<string | null>(null);
 
@@ -35,7 +37,8 @@ export function MyProfile() {
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <CompetencyEditor onSaved={() => void loadProgress()} />
+      <CvImport onImported={() => { setEditorKey((k) => k + 1); void loadProgress(); }} />
+      <CompetencyEditor key={editorKey} onSaved={() => void loadProgress()} />
       <ProgressPanel progress={progress} error={progressError} onRetry={() => void loadProgress()} />
     </div>
   );

@@ -41,5 +41,5 @@ Cada paso termina con `npm run typecheck` y los tests en verde, y un commit.
 
 | Etapa | Qué se construye | Estado |
 | --- | --- | --- |
-| 10. Análisis de CV en PDF | Extraer el texto del PDF en el dispositivo y analizarlo con la clave de Gemini de cada usuario (guardada cifrada en su celular); cargar sus competencias y recomendar especialización | Pendiente |
+| 10. Análisis de CV en PDF | Extraer el texto del PDF en el dispositivo y analizarlo con la clave de Gemini de cada usuario (guardada cifrada en su celular); cargar sus competencias y recomendar especialización | ✓ (falta compilar el APK con el selector de archivos) |
 | 11. Certificaciones deducidas | Catálogo mantenido de certificaciones ligadas a tecnologías; recomendación por puntaje según lo que piden las ofertas del nivel elegido | ✓ |
