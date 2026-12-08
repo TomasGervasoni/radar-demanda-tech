@@ -8,7 +8,7 @@ import { competencyCounts, sampleSize } from "./repository.ts";
 /** Nombre legible de cada rol. "other" no es un rol: queda afuera del reporte. */
 export const ROLE_NAMES: Record<Profile, string> = {
   backend: "Backend", frontend: "Frontend", fullstack: "Full Stack", mobile: "Mobile", data: "Datos / Analytics",
-  devops: "DevOps / Infraestructura", qa: "QA / Testing", ml_ai: "IA / Machine Learning", security: "Seguridad", other: "Otro",
+  devops: "DevOps / Infraestructura", qa: "QA / Testing", ml_ai: "IA / Machine Learning", security: "Seguridad", fde: "Forward Deployed Engineer", other: "Otro",
 };
 
 /** Qué define a cada rol: sus tecnologías y habilidades más incluidas y las certificaciones que cubren esas tecnologías. */

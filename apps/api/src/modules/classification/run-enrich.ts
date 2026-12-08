@@ -1,5 +1,6 @@
 import { createPool } from "../../db/pool.ts";
 import { refreshAnalytics } from "../analytics/repository.ts";
+import { applyTitleRoleRules } from "./repository.ts";
 import { enrichJob, loadMatchers } from "./enrich.ts";
 
 // `npm run enrich`: aplica el enriquecimiento a todas las ofertas ya clasificadas (se puede repetir sin duplicar).
@@ -14,6 +15,7 @@ try {
     added += n;
     if (n > 0) touched++;
   }
+  await applyTitleRoleRules(pool);
   await refreshAnalytics(pool);
   console.log(`Enriquecidas ${touched} de ${jobs.rows.length} ofertas: ${added} tecnologías agregadas.`);
 } finally {

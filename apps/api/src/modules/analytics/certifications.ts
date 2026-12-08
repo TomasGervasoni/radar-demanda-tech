@@ -16,6 +16,7 @@ export interface CatalogCertification {
 }
 
 export const CERTIFICATION_CATALOG: readonly CatalogCertification[] = [
+  { name: "Jornadas Cloud (curso gratis de AWS, certificado del curso)", provider: "Commit Academy", cost: "free", costUsd: 0, url: "https://www.commitacademy.io/sp/jornadas-cloud-eg", covers: ["AWS"] },
   { name: "AWS Certified Cloud Practitioner", provider: "AWS", cost: "paid", costUsd: 100, url: "https://aws.amazon.com/certification/certified-cloud-practitioner/", covers: ["AWS"] },
   { name: "AWS Certified Solutions Architect – Associate", provider: "AWS", cost: "paid", costUsd: 150, url: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", covers: ["AWS", "Linux", "Microservicios"] },
   { name: "Microsoft Azure Fundamentals (AZ-900)", provider: "Microsoft", cost: "paid", costUsd: 99, url: "https://learn.microsoft.com/credentials/certifications/azure-fundamentals/", covers: ["Azure"] },

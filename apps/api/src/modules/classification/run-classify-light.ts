@@ -4,7 +4,7 @@ import { createPool } from "../../db/pool.ts";
 import { refreshAnalytics } from "../analytics/repository.ts";
 import { loadMatchers } from "./enrich.ts";
 import { saveLight, techKinds } from "./light.ts";
-import { countPending, pendingJobs } from "./repository.ts";
+import { applyTitleRoleRules, countPending, pendingJobs } from "./repository.ts";
 
 // `npm run classify:light`: clasifica TODAS las ofertas pendientes sin LLM (modelo de ML + catálogo por texto).
 // No usa GPU ni internet más que la base: corre en GitHub Actions. Requiere haber entrenado el modelo (`npm run ml:train`).
@@ -34,6 +34,7 @@ try {
     }
     console.log(`  ${done} de ${total}`);
   }
+  await applyTitleRoleRules(pool);
   await refreshAnalytics(pool);
   console.log(`Listo: ${done} ofertas clasificadas por reglas.`);
 } finally {

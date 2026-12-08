@@ -12,6 +12,7 @@ export const PROFILE_LABELS: Readonly<Record<Profile, string>> = {
   qa: "QA / Testing",
   ml_ai: "Machine Learning / IA",
   security: "Seguridad",
+  fde: "Forward Deployed Engineer",
   other: "Otro",
 };
 

@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Profile = Literal["backend", "frontend", "fullstack", "mobile", "data", "devops", "qa", "ml_ai", "security", "other"]
+Profile = Literal["backend", "frontend", "fullstack", "mobile", "data", "devops", "qa", "ml_ai", "security", "fde", "other"]
 Seniority = Literal["no_experience", "junior", "semi_senior", "senior", "expert"]
 WorkMode = Literal["remote", "hybrid", "on_site"]
 JobType = Literal["employment", "freelance"]

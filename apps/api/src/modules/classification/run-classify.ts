@@ -2,7 +2,7 @@ import { createPool } from "../../db/pool.ts";
 import { refreshAnalytics } from "../analytics/repository.ts";
 import { classifyJob } from "./client.ts";
 import { enrichJob, loadMatchers } from "./enrich.ts";
-import { countPending, markNeedsReview, pendingJobs, saveClassification } from "./repository.ts";
+import { applyTitleRoleRules, countPending, markNeedsReview, pendingJobs, saveClassification } from "./repository.ts";
 
 // `npm run classify [-- cantidad]`: clasifica ofertas pendientes con el servicio en Python.
 // Muestra progreso y tiempo restante estimado (visibilidad del estado del sistema).
@@ -51,6 +51,7 @@ try {
       await new Promise((resolve) => setTimeout(resolve, pauseSeconds * 1000));
     }
   }
+  await applyTitleRoleRules(pool);
   await refreshAnalytics(pool);
   console.log(`Listo: ${done} clasificadas, ${failed} para revisión.`);
   if (mlSeen > 0) console.log(`Segunda opinión del modelo propio: coincidió en ${mlSeen - mlDisagree} de ${mlSeen} ofertas.`);

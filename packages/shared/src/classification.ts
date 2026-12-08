@@ -8,7 +8,7 @@ import { JobTypeSchema, SenioritySchema, WorkModeSchema } from "./job.ts";
  */
 
 export const PROFILES = [
-  "backend", "frontend", "fullstack", "mobile", "data", "devops", "qa", "ml_ai", "security", "other",
+  "backend", "frontend", "fullstack", "mobile", "data", "devops", "qa", "ml_ai", "security", "fde", "other",
 ] as const;
 export const ProfileSchema = z.enum(PROFILES);
 export type Profile = z.infer<typeof ProfileSchema>;

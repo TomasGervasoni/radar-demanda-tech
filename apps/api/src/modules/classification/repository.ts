@@ -77,3 +77,16 @@ export async function saveClassification(db: pg.Pool, jobId: number, response: C
 export async function markNeedsReview(db: pg.Pool, jobId: number): Promise<void> {
   await db.query("UPDATE job SET classification_status = 'needs_review' WHERE id = $1", [jobId]);
 }
+
+/**
+ * Reglas por título que mandan sobre lo que haya decidido la IA o el modelo: "Forward Deployed Engineer" en el título
+ * es inequívoco (rol `fde`). Se corre después de clasificar, antes de refrescar las vistas. Devuelve cuántas ofertas movió.
+ */
+export async function applyTitleRoleRules(db: pg.Pool): Promise<number> {
+  const result = await db.query(
+    `UPDATE job SET profile_id = fde.id
+       FROM (SELECT id FROM profile WHERE slug = 'fde') fde
+      WHERE job.profile_id IS DISTINCT FROM fde.id AND job.title ~* '(forward.?deployed|\yfde\y)'`,
+  );
+  return result.rowCount ?? 0;
+}
