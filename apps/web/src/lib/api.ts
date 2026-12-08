@@ -19,15 +19,25 @@ function toQuery(filter: Partial<StatsFilter> & Record<string, string | number |
   return params.toString();
 }
 
+/**
+ * La API gratis de Render se duerme tras 15 minutos sin visitas y, al despertar (~1 min), responde con una página
+ * HTML o un error 5xx. Por eso se reintenta unas veces con espera antes de rendirse.
+ */
+const RETRY_WAITS_MS = [2000, 5000, 10000, 15000];
+
 async function getJson(path: string): Promise<unknown> {
-  let response: Response;
-  try {
-    response = await fetch(`${API_URL}${path}`);
-  } catch {
-    throw new ApiError("No pudimos conectarnos con la API. ¿Está corriendo?");
+  for (let attempt = 0; ; attempt++) {
+    const wait = RETRY_WAITS_MS[attempt];
+    try {
+      const response = await fetch(`${API_URL}${path}`);
+      if (response.ok && (response.headers.get("content-type") ?? "").includes("json")) return await response.json();
+      if (response.status < 500 && !response.ok) throw new ApiError(`La API respondió con un error (${response.status}).`);
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+    }
+    if (wait === undefined) throw new ApiError("La API está despertando (el servidor gratuito se duerme sin visitas). Recargá la página en un minuto.");
+    await new Promise((resolve) => setTimeout(resolve, wait));
   }
-  if (!response.ok) throw new ApiError(`La API respondió con un error (${response.status}).`);
-  return response.json();
 }
 
 export async function getWildcardProfile(filter: Partial<StatsFilter>): Promise<WildcardProfile> {
