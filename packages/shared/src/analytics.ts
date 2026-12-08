@@ -39,6 +39,20 @@ export const ShareItemSchema = z.object({
 });
 export type ShareItem = z.infer<typeof ShareItemSchema>;
 
+/** Una certificación recomendada y el cálculo que la justifica. */
+export const CertificationSuggestionSchema = z.object({
+  name: z.string(),
+  provider: z.string(),
+  cost: z.enum(["free", "paid", "unknown"]),
+  /** Costo aproximado en USD del examen; solo orientativo. */
+  costUsd: z.number().nullable(),
+  url: z.string(),
+  /** Puntaje: suma de (% indispensable + la mitad del % deseable) de las tecnologías que cubre. */
+  score: z.number(),
+  covers: z.array(z.object({ technology: z.string(), requiredShare: z.number(), niceShare: z.number() })),
+});
+export type CertificationSuggestion = z.infer<typeof CertificationSuggestionSchema>;
+
 /** Respuesta del Perfil comodín (RF-18 pública). */
 export const WildcardProfileSchema = z.object({
   sampleSize: z.number().int().nonnegative(),
@@ -59,6 +73,8 @@ export const WildcardProfileSchema = z.object({
     core: z.array(ShareItemSchema),
     /** Las más pedidas como deseables (no indispensables): lo que suma pero no descarta. */
     nice: z.array(ShareItemSchema),
+    /** Certificaciones DEDUCIDAS (no salen de las ofertas): las que cubren lo más pedido. */
+    certifications: z.array(CertificationSuggestionSchema),
   }),
 });
 export type WildcardProfile = z.infer<typeof WildcardProfileSchema>;

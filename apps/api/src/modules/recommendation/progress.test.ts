@@ -5,7 +5,7 @@ import { buildProgress } from "./progress.ts";
 // Borrador de Ollama corregido: faltaban campos de los tipos y las expectativas no seguían la regla.
 const ref = (id: number) => ({ id, name: `C${id}`, type: "technology" as const });
 const wildcard = (ids: number[]): WildcardProfile => ({
-  sampleSize: 40, insufficientData: false, days: 90, threshold: 0.5, topItems: [], expectations: { avgRequired: 0, avgNice: 0, core: [], nice: [] },
+  sampleSize: 40, insufficientData: false, days: 90, threshold: 0.5, topItems: [], expectations: { avgRequired: 0, avgNice: 0, core: [], nice: [], certifications: [] },
   items: ids.map((id) => ({ competency: ref(id), jobs: 30, share: 0.75 })),
 });
 const step = (id: number, unlocksJobs: number, cost: PlanStep["cost"] = null): PlanStep =>

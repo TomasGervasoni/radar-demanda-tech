@@ -90,6 +90,13 @@ export default function HomeScreen() {
             <Text style={styles.item}>Datos: cada oferta pide en promedio {wildcard.data.expectations.avgRequired} competencias indispensables y {wildcard.data.expectations.avgNice} deseables.</Text>
             <Text style={styles.item}>Indispensables (núcleo): {wildcard.data.expectations.core.map((i) => `${i.competency.name} ${Math.round(i.share * 100)}%`).join(", ") || "sin datos"}.</Text>
             <Text style={styles.item}>Deseables: {wildcard.data.expectations.nice.map((i) => `${i.competency.name} ${Math.round(i.share * 100)}%`).join(", ") || "sin datos"}.</Text>
+            <Text style={styles.sectionTitle}>Certificaciones recomendadas (deducidas)</Text>
+            <Text style={common.muted}>No salen de las ofertas: cubren las tecnologías más pedidas. Costos aproximados.</Text>
+            {wildcard.data.expectations.certifications.slice(0, 4).map((c) => (
+              <Text key={c.name} style={styles.item}>
+                {c.name} · {c.cost === "free" ? "gratis" : c.cost === "paid" ? `pago ~US$ ${c.costUsd ?? "?"} (puede tener costo)` : "costo desconocido"} · cubre {c.covers.map((v) => v.technology).join(", ")}
+              </Text>
+            ))}
             <Text style={common.muted}>Interpretación (no es un dato medido): {INTERPRETATION[level] ?? "elegí un nivel arriba para ver qué suele esperarse."}</Text>
           </View>
           <Text style={common.muted}>
