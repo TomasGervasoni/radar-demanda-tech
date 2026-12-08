@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useState } from "react";
 import { z } from "zod";
-import { CompetencyRefSchema, ProgressSchema, UserCompetencySchema } from "@radar/shared";
+import { CompetencyRefSchema, planPhrase, ProgressSchema, UserCompetencySchema } from "@radar/shared";
 import type { PlanStep, Progress, UserCompetency } from "@radar/shared";
 import { apiFetch } from "@/lib/client";
 import { CvImport } from "./CvImport";
@@ -178,7 +178,7 @@ function CompetencyEditor({ onSaved }: { onSaved: () => void }) {
 function Step({ step }: { step: PlanStep }) {
   return (
     <li className="text-sm">
-      <span className="font-medium">{step.competency.name}</span>
+      <span className="font-medium">{planPhrase(step.competency)}</span>
       <span className="text-gray-600">
         {" "}· desbloquea {step.unlocksJobs} {step.unlocksJobs === 1 ? "oferta" : "ofertas"}
         {step.avgSalaryUsd !== null && ` · ${usd.format(step.avgSalaryUsd)}/mes promedio`}
