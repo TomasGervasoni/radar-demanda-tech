@@ -1,4 +1,5 @@
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ProgressSchema, WildcardProfileSchema, type CompetencyType } from "@radar/shared";
 import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
@@ -10,9 +11,22 @@ const TYPE_LABEL: Record<CompetencyType, string> = {
 };
 
 /** Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él. */
+const LEVELS = [
+  { value: "", label: "Todos" }, { value: "junior", label: "Junior" },
+  { value: "semi_senior", label: "Semi Senior" }, { value: "senior", label: "Senior" },
+] as const;
+
+/** Interpretación (no es un dato medido) de lo que suele evaluarse en la entrevista técnica. */
+const INTERPRETATION: Record<string, string> = {
+  junior: "Se espera que tengas nociones y bases de las tecnologías centrales, ganas de aprender y un proyecto propio para mostrar. Las listas largas suelen estar sobrecargadas.",
+  semi_senior: "Se espera autonomía: resolver problemas de código con criterio y experiencia real en proyectos. El resto de la lista suele ser deseable.",
+  senior: "Se espera que resuelvas problemas complejos, decidas arquitectura y tengas experticia profunda en el núcleo; lo secundario se aprende en el trabajo.",
+};
+
 export default function HomeScreen() {
   const { user } = useSession();
-  const wildcard = useCachedFetch("/stats/wildcard-profile", WildcardProfileSchema);
+  const [level, setLevel] = useState<string>("");
+  const wildcard = useCachedFetch(level === "" ? "/stats/wildcard-profile" : `/stats/wildcard-profile?seniority=${level}`, WildcardProfileSchema);
   const progress = useCachedFetch(user === null ? null : "/me/progress", ProgressSchema);
   const refreshing = wildcard.loading || progress.loading;
 
@@ -21,6 +35,15 @@ export default function HomeScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void wildcard.reload(); void progress.reload(); }} />}>
       <Text style={common.title} accessibilityRole="header">Perfil comodín</Text>
       <Text style={common.muted}>Lo que piden más de la mitad de las ofertas de los últimos 90 días.</Text>
+
+      <View style={styles.chips} accessibilityRole="radiogroup">
+        {LEVELS.map((l) => (
+          <Pressable key={l.value} onPress={() => setLevel(l.value)} accessibilityRole="radio" accessibilityState={{ selected: level === l.value }}
+            style={[styles.chip, level === l.value && styles.chipOn]}>
+            <Text style={level === l.value ? styles.chipTextOn : styles.chipText}>{l.label}</Text>
+          </Pressable>
+        ))}
+      </View>
 
       {progress.data !== null && (
         <View style={common.card} accessibilityLabel={`Tu avance: ${progress.data.percent}%`}>
@@ -62,6 +85,13 @@ export default function HomeScreen() {
               </View>
             );
           })}
+          <View style={common.card}>
+            <Text style={styles.sectionTitle}>Lo que realmente se espera</Text>
+            <Text style={styles.item}>Datos: cada oferta pide en promedio {wildcard.data.expectations.avgRequired} competencias indispensables y {wildcard.data.expectations.avgNice} deseables.</Text>
+            <Text style={styles.item}>Indispensables (núcleo): {wildcard.data.expectations.core.map((i) => `${i.competency.name} ${Math.round(i.share * 100)}%`).join(", ") || "sin datos"}.</Text>
+            <Text style={styles.item}>Deseables: {wildcard.data.expectations.nice.map((i) => `${i.competency.name} ${Math.round(i.share * 100)}%`).join(", ") || "sin datos"}.</Text>
+            <Text style={common.muted}>Interpretación (no es un dato medido): {INTERPRETATION[level] ?? "elegí un nivel arriba para ver qué suele esperarse."}</Text>
+          </View>
           <Text style={common.muted}>
             Basado en {wildcard.data.sampleSize} ofertas de Get on Board, Himalayas, Remotive y HN.
             {wildcard.savedAt !== null ? ` Actualizado: ${formatDate(wildcard.savedAt)}.` : ""}
@@ -77,6 +107,11 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
   item: { fontSize: 14, color: colors.text },
   warning: { backgroundColor: colors.warningSoft, color: colors.warning, padding: 10, borderRadius: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { color: colors.text },
+  chipTextOn: { color: "#fff", fontWeight: "600" },
   track: { height: 10, borderRadius: 5, backgroundColor: colors.border, overflow: "hidden" },
   fill: { height: 10, backgroundColor: colors.primary },
 });

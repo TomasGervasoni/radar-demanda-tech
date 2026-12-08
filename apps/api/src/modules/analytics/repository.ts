@@ -49,10 +49,15 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const sum = (f: (r: CountRow) => number) => (total === 0 ? 0 : rows.reduce((a, r) => a + f(r), 0) / total);
   const avgRequired = sum((r) => Number(r.required_jobs));
   const avgNice = sum((r) => Number(r.jobs) - Number(r.required_jobs));
+  const nice = rows
+    .map((r) => ({ competency: ref(r), jobs: Number(r.jobs) - Number(r.required_jobs), share: (Number(r.jobs) - Number(r.required_jobs)) / total }))
+    .filter((i) => i.jobs > 0)
+    .sort((a, b) => b.share - a.share)
+    .slice(0, 8);
   const core = all.filter((i) => i.competency.type === "technology").slice(0, 5);
   return {
     sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12),
-    expectations: { avgRequired: Math.round(avgRequired * 10) / 10, avgNice: Math.round(avgNice * 10) / 10, core },
+    expectations: { avgRequired: Math.round(avgRequired * 10) / 10, avgNice: Math.round(avgNice * 10) / 10, core, nice },
   };
 }
 

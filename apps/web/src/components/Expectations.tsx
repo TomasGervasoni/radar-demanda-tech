@@ -14,7 +14,8 @@ const INTERPRETATION: Readonly<Record<Level, string>> = {
 
 /** Debajo de "lo que piden": lo que realmente se espera, separando datos de interpretación. */
 export function Expectations({ profile, level }: { profile: WildcardProfile; level: Level | undefined }) {
-  const { avgRequired, avgNice, core } = profile.expectations;
+  const { avgRequired, avgNice, core, nice } = profile.expectations;
+  const fmt = (items: typeof core) => items.map((i) => `${i.competency.name} (${Math.round(i.share * 100)}%)`).join(", ") || "sin datos suficientes";
   return (
     <section aria-labelledby="espera-titulo" className="space-y-3 rounded-md border border-gray-200 p-4">
       <h2 id="espera-titulo" className="text-lg font-semibold">
@@ -24,8 +25,12 @@ export function Expectations({ profile, level }: { profile: WildcardProfile; lev
         <h3 className="text-sm font-medium text-gray-900">Lo que dicen los datos</h3>
         <p className="mt-1 text-sm text-gray-700">
           Cada oferta de este filtro pide en promedio <strong>{avgRequired}</strong> competencias indispensables y{" "}
-          <strong>{avgNice}</strong> deseables. El núcleo, lo más repetido, es:{" "}
-          {core.map((i) => `${i.competency.name} (${Math.round(i.share * 100)}%)`).join(", ") || "sin datos suficientes"}.
+          <strong>{avgNice}</strong> deseables. </p>
+        <p className="mt-1 text-sm text-gray-700">
+          <strong>Indispensables más repetidos (núcleo):</strong> {fmt(core)}.
+        </p>
+        <p className="mt-1 text-sm text-gray-700">
+          <strong>Deseables más repetidos (suman pero no descartan):</strong> {fmt(nice)}.
         </p>
       </div>
       <div>
