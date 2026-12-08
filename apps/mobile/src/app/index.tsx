@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { z } from "zod";
 import { EducationReportSchema, ProgressSchema, UserCompetencySchema, WildcardProfileSchema, type ShareItem } from "@radar/shared";
 import { ErrorBox } from "@/components/ErrorBox";
@@ -96,6 +96,9 @@ export default function HomeScreen() {
             {wildcard.data.topByType.soft_skill.map((i) => (
               <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%{mark(i)}</Text>
             ))}
+            <Text style={common.muted}>
+              Recomendado: <Text style={styles.link} onPress={() => void Linking.openURL("https://youtube.com/playlist?list=PLeZM_KlLd432-fJNRG2mZamaMLBdlK4uM")}>curso gratis de habilidades blandas</Text> (Franco Pisso, YouTube · recomendación del autor)
+            </Text>
           </View>
           {education.data !== null && !education.data.insufficientData && (
             <View style={common.card}>
@@ -143,6 +146,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   missing: { color: "#92400e", fontWeight: "600" },
+  link: { color: "#047857", textDecorationLine: "underline" },
   sectionTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
   item: { fontSize: 14, color: colors.text },
   warning: { backgroundColor: colors.warningSoft, color: colors.warning, padding: 10, borderRadius: 8 },

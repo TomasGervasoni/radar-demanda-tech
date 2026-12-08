@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { FeedSchema, type Feed as FeedData, type FeedItem, type TrackingStatus } from "@radar/shared";
 import { apiFetch, OkSchema } from "@/lib/client";
+import { ApplyTools } from "./ApplyTools";
 
 // Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba
 // react-router-dom, estados de seguimiento inexistentes y un "pendiente" compartido por todos los botones.
@@ -15,7 +16,15 @@ const ACTIONS: { status: TrackingStatus; label: string }[] = [
   { status: "discarded", label: "Descartar" },
 ];
 
+const FILTERS: { value: TrackingStatus | null; label: string }[] = [
+  { value: null, label: "Todas" },
+  { value: "applied", label: "Postuladas" },
+  { value: "favorite", label: "Favoritas" },
+  { value: "discarded", label: "Descartadas" },
+];
+
 export function Feed() {
+  const [filter, setFilter] = useState<TrackingStatus | null>(null);
   const [feed, setFeed] = useState<FeedData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -24,12 +33,12 @@ export function Feed() {
   const load = useCallback(async (offset: number) => {
     setError(null);
     try {
-      const page = await apiFetch(`/api/me/feed?limit=${PAGE}&offset=${offset}`, FeedSchema);
+      const page = await apiFetch(`/api/me/feed?limit=${PAGE}&offset=${offset}${filter === null ? "" : `&status=${filter}`}`, FeedSchema);
       setFeed((prev) => (prev === null || offset === 0 ? page : { ...page, items: [...prev.items, ...page.items] }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos cargar las ofertas.");
     }
-  }, []);
+  }, [filter]);
 
   useEffect(() => {
     void load(0);
@@ -49,7 +58,7 @@ export function Feed() {
           ? prev
           : {
               ...prev,
-              items: next === "discarded"
+              items: (next === "discarded" && filter !== "discarded") || (filter !== null && next !== filter)
                 ? prev.items.filter((i) => i.job.id !== item.job.id)
                 : prev.items.map((i) => (i.job.id === item.job.id ? { ...i, tracking: next } : i)),
             },
@@ -95,10 +104,19 @@ export function Feed() {
 
   const total = feed.compatible + feed.almost;
   return (
-    <div className="space-y-3">
-      <p role="status" className="text-sm text-gray-700">
-        <strong>{feed.compatible}</strong> compatibles · <strong>{feed.almost}</strong> casi compatibles
-      </p>
+    <div className="space-y-5">
+      <ApplyTools onImported={() => void load(0)} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="text-sm text-gray-700">
+          <strong>{feed.compatible}</strong> compatibles · <strong>{feed.almost}</strong> casi compatibles
+        </p>
+        <div role="group" aria-label="Filtrar por estado" className="flex gap-1">
+          {FILTERS.map((f) => (
+            <button key={f.label} type="button" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}
+              className={`rounded-full px-3 py-1 text-xs ${filter === f.value ? "bg-gray-800 text-white" : "border border-gray-300 text-gray-700"}`}>{f.label}</button>
+          ))}
+        </div>
+      </div>
       {error !== null && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {feed.items.length === 0 && (
         <p className="text-sm text-gray-600">
@@ -106,7 +124,7 @@ export function Feed() {
         </p>
       )}
       {feed.items.map((item) => (
-        <article key={item.job.id} className="rounded-lg border border-gray-200 bg-white p-4">
+        <article key={item.job.id} className="rounded-lg border border-gray-200 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h2 className="font-medium">
               <a href={item.job.originalUrl} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:underline">
@@ -122,7 +140,8 @@ export function Feed() {
           </p>
           {item.missing.length > 0 && <p className="mt-2 text-sm text-amber-900">Te falta: {item.missing.join(", ")}</p>}
           {item.bonus.length > 0 && <p className="mt-1 text-xs text-gray-600">Además sumás: {item.bonus.join(", ")}</p>}
-          <div className="mt-3 flex gap-2">
+          {item.trackingNote !== null && <p className="mt-2 text-xs text-gray-600">Nota: {item.trackingNote}</p>}
+          <div className="mt-4 flex gap-2">
             {ACTIONS.map(({ status, label }) => {
               const busy = saving === `${item.job.id}:${status}`;
               return (

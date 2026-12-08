@@ -1,17 +1,21 @@
 import type pg from "pg";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { CvImportInputSchema, StatsFilterSchema, TrackingStatusSchema, UserCompetenciesInputSchema } from "@radar/shared";
+import { ApplyResultsSchema, CvImportInputSchema, StatsFilterSchema, TrackingStatusSchema, UserCompetenciesInputSchema } from "@radar/shared";
 import { requireUser } from "../identity/routes.ts";
 import { findUserById } from "../identity/repository.ts";
 import { wildcardProfile } from "../analytics/repository.ts";
 import { rolesReport } from "../analytics/roles.ts";
 import { rankRoleFits } from "./role-fit.ts";
 import { buildProgress } from "./progress.ts";
-import { addUserCompetenciesByName, approvedNames, feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
+import { addUserCompetenciesByName, applyResults, approvedNames, feed, listUserCompetencies, replaceUserCompetencies, searchCompetencies, setTracking, unlocks } from "./repository.ts";
 
 const SearchQuery = z.object({ q: z.string().trim().min(1).max(40), limit: z.coerce.number().int().min(1).max(20).default(10) });
-const PageQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), offset: z.coerce.number().int().min(0).default(0) });
+const PageQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+  status: TrackingStatusSchema.optional(),
+});
 const TrackingBody = z.object({ status: TrackingStatusSchema.nullable() });
 const JobParams = z.object({ jobId: z.coerce.number().int().positive() });
 
@@ -62,8 +66,15 @@ export function registerRecommendationRoutes(app: FastifyInstance, db: pg.Pool):
     const user = await currentUser(request.auth?.userId);
     if (user === null) return reply.status(401).send({ error: "Iniciá sesión para continuar" });
     const owned = await listUserCompetencies(db, user.id);
-    const result = await feed(db, user, query.data.limit, query.data.offset);
+    const result = await feed(db, user, query.data.limit, query.data.offset, query.data.status ?? null);
     return { hasCompetencies: owned.length > 0, ...result };
+  });
+
+  // Resultados que devolvió la IA del usuario (ver buildApplyPrompt en @radar/shared). Sin APIs ni credenciales.
+  app.post("/me/applications", auth, async (request, reply) => {
+    const body = ApplyResultsSchema.safeParse(request.body);
+    if (!body.success) return reply.status(400).send(invalid(body.error.issues));
+    return applyResults(db, request.auth?.userId ?? 0, body.data.results);
   });
 
   app.get("/me/progress", auth, async (request, reply) => {

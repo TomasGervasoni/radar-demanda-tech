@@ -1,5 +1,5 @@
 import type pg from "pg";
-import type { CompetencyType, FeedItem, JobListItem, Me, PlanStep, TrackingStatus, UserCompetency, UserCompetencyInput } from "@radar/shared";
+import type { ApplyOutcome, ApplyResult, CompetencyType, FeedItem, JobListItem, Me, PlanStep, TrackingStatus, UserCompetency, UserCompetencyInput } from "@radar/shared";
 
 /** Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. */
 
@@ -110,11 +110,11 @@ interface FeedRow {
   original_url: string; countries: string[]; work_mode: JobListItem["workMode"]; job_type: JobListItem["jobType"];
   seniority: JobListItem["seniority"]; salary_min: string | null; salary_max: string | null; currency: string | null;
   salary_period: JobListItem["salaryPeriod"]; published_at: Date; total: string; met: string;
-  missing: string[] | null; bonus: string[] | null; tracking: TrackingStatus | null; compatible_count: string; total_count: string;
+  missing: string[] | null; bonus: string[] | null; tracking: TrackingStatus | null; tracking_note: string | null; compatible_count: string; total_count: string;
 }
 
 /** RN-10 / RN-11: ofertas al 100% primero, después las de 60% a 99% con lo que falta. */
-export async function feed(db: pg.Pool, user: Me, limit: number, offset: number) {
+export async function feed(db: pg.Pool, user: Me, limit: number, offset: number, status: TrackingStatus | null = null) {
   const result = await db.query<FeedRow>(
     `${GROUPS_SQL},
      scored AS (
@@ -127,18 +127,18 @@ export async function feed(db: pg.Pool, user: Me, limit: number, offset: number)
      )
      SELECT j.id, j.title, j.company, s.slug AS source_slug, s.name AS source_name, j.original_url, j.countries,
             j.work_mode, j.job_type, j.seniority, j.salary_min, j.salary_max, j.currency, j.salary_period,
-            j.published_at, sc.total, sc.met, sc.missing, sc.bonus, t.status AS tracking,
+            j.published_at, sc.total, sc.met, sc.missing, sc.bonus, t.status AS tracking, t.note AS tracking_note,
             count(*) FILTER (WHERE sc.met = sc.total) OVER () AS compatible_count, count(*) OVER () AS total_count
        FROM scored sc
        JOIN job j ON j.id = sc.job_id
        JOIN source s ON s.id = j.source_id
        LEFT JOIN job_tracking t ON t.job_id = j.id AND t.user_id = $1
       WHERE sc.total > 0 AND sc.met * 100 >= sc.total * 60
-        AND (t.status IS DISTINCT FROM 'discarded')
+        AND (CASE WHEN $7::text IS NULL THEN t.status IS DISTINCT FROM 'discarded' ELSE t.status = $7 END)
         AND ${PREFERENCES_SQL}
       ORDER BY (sc.met = sc.total) DESC, j.published_at DESC
       LIMIT $5 OFFSET $6`,
-    [user.id, user.seniority, user.workModes, user.countries, limit, offset],
+    [user.id, user.seniority, user.workModes, user.countries, limit, offset, status],
   );
   const items: FeedItem[] = result.rows.map((r) => ({
     job: {
@@ -152,6 +152,7 @@ export async function feed(db: pg.Pool, user: Me, limit: number, offset: number)
     missing: r.missing ?? [],
     bonus: r.bonus ?? [],
     tracking: r.tracking,
+    trackingNote: r.tracking_note,
   }));
   const first = result.rows[0];
   const compatible = first === undefined ? 0 : Number(first.compatible_count);
@@ -199,7 +200,28 @@ export async function setTracking(db: pg.Pool, userId: number, jobId: number, st
   }
   await db.query(
     `INSERT INTO job_tracking (user_id, job_id, status) VALUES ($1, $2, $3)
-     ON CONFLICT (user_id, job_id) DO UPDATE SET status = EXCLUDED.status, updated_at = now()`,
+     ON CONFLICT (user_id, job_id) DO UPDATE SET status = EXCLUDED.status, note = NULL, updated_at = now()`,
     [userId, jobId, status],
   );
+}
+
+/**
+ * Aplica el JSON de resultados que devolvió la IA del usuario: "applied" y "discarded" se guardan como seguimiento
+ * (con la nota); "pending" no cambia nada. Los ids que no existen se informan aparte.
+ */
+export async function applyResults(db: pg.Pool, userId: number, results: readonly ApplyResult[]): Promise<ApplyOutcome> {
+  const existing = await db.query<{ id: number }>("SELECT id FROM job WHERE id = ANY($1::int[])", [results.map((r) => r.id)]);
+  const known = new Set(existing.rows.map((r) => r.id));
+  const outcome: ApplyOutcome = { applied: 0, discarded: 0, skipped: 0, unknown: [] };
+  for (const r of results) {
+    if (!known.has(r.id)) { outcome.unknown.push(r.id); continue; }
+    if (r.status === "pending") { outcome.skipped++; continue; }
+    await db.query(
+      `INSERT INTO job_tracking (user_id, job_id, status, note) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (user_id, job_id) DO UPDATE SET status = EXCLUDED.status, note = EXCLUDED.note, updated_at = now()`,
+      [userId, r.id, r.status, r.note ?? null],
+    );
+    outcome[r.status]++;
+  }
+  return outcome;
 }

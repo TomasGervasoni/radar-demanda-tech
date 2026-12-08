@@ -43,6 +43,12 @@ export function TypeSection({ profile, type, hint }: { profile: WildcardProfile;
           );
         })}
       </ul>
+      {type === "soft_skill" && (
+        <p className="pt-1 text-xs text-gray-500">
+          Recomendado: <a href="https://youtube.com/playlist?list=PLeZM_KlLd432-fJNRG2mZamaMLBdlK4uM" target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">curso gratis de habilidades blandas</a>{" "}
+          (Franco Pisso, YouTube · recomendación del autor)
+        </p>
+      )}
     </section>
   );
 }

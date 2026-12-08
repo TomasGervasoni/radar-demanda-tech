@@ -47,6 +47,7 @@ export const FeedItemSchema = z.object({
   missing: z.array(z.string()),
   bonus: z.array(z.string()),
   tracking: z.enum(["favorite", "applied", "interview", "discarded"]).nullable(),
+  trackingNote: z.string().nullable().default(null),
 });
 export type FeedItem = z.infer<typeof FeedItemSchema>;
 

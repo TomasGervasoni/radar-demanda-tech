@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { FeedSchema, type FeedItem, type TrackingStatus } from "@radar/shared";
+import { ApplyTools } from "@/components/ApplyTools";
 import { ErrorBox } from "@/components/ErrorBox";
 import { colors, common } from "@/components/theme";
 import { useCompatible } from "@/lib/compatible";
@@ -14,11 +15,19 @@ const ACTIONS: { status: TrackingStatus; label: string }[] = [
   { status: "discarded", label: "Descartar" },
 ];
 
+const FILTERS: { value: TrackingStatus | null; label: string }[] = [
+  { value: null, label: "Todas" },
+  { value: "applied", label: "Postuladas" },
+  { value: "favorite", label: "Favoritas" },
+  { value: "discarded", label: "Descartadas" },
+];
+
 /** Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta. */
 export default function OffersScreen() {
   const { user } = useSession();
   const { track } = useConnection();
-  const feed = useCachedFetch(user === null ? null : "/me/feed?limit=50&offset=0", FeedSchema);
+  const [filter, setFilter] = useState<TrackingStatus | null>(null);
+  const feed = useCachedFetch(user === null ? null : `/me/feed?limit=50&offset=0${filter === null ? "" : `&status=${filter}`}`, FeedSchema);
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { setCount } = useCompatible();
@@ -36,7 +45,7 @@ export default function OffersScreen() {
       const result = await track(item.job.id, next);
       feed.setData((prev) => prev === null ? prev : {
         ...prev,
-        items: next === "discarded" ? prev.items.filter((i) => i.job.id !== item.job.id) : prev.items.map((i) => (i.job.id === item.job.id ? { ...i, tracking: next } : i)),
+        items: (next === "discarded" && filter !== "discarded") || (filter !== null && next !== filter) ? prev.items.filter((i) => i.job.id !== item.job.id) : prev.items.map((i) => (i.job.id === item.job.id ? { ...i, tracking: next } : i)),
       });
       setNotice(result === "queued" ? "Guardado en el teléfono: se envía al volver la conexión." : "Guardado ✓");
     } catch (err) {
@@ -55,7 +64,16 @@ export default function OffersScreen() {
       keyExtractor={(item) => String(item.job.id)}
       refreshControl={<RefreshControl refreshing={feed.loading} onRefresh={() => void feed.reload()} />}
       ListHeaderComponent={
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: 12 }}>
+          <ApplyTools onImported={() => void feed.reload()} />
+          <View style={styles.row}>
+            {FILTERS.map((f) => (
+              <Pressable key={f.label} onPress={() => setFilter(f.value)} accessibilityRole="button" accessibilityState={{ selected: filter === f.value }}
+                style={[styles.chip, filter === f.value && styles.chipActive]}>
+                <Text style={[styles.chipText, filter === f.value && styles.actionTextActive]}>{f.label}</Text>
+              </Pressable>
+            ))}
+          </View>
           <Text style={common.title} accessibilityRole="header">Ofertas para vos</Text>
           {data !== null && <Text style={common.muted}>{data.compatible} compatibles · {data.almost} casi compatibles{feed.savedAt !== null ? ` · ${formatDate(feed.savedAt)}` : ""}</Text>}
           {data === null && feed.loading && <><View style={common.skeleton} /><View style={common.skeleton} /></>}
@@ -76,6 +94,7 @@ export default function OffersScreen() {
           </Pressable>
           <Text style={common.muted}>{item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name}</Text>
           {item.missing.length > 0 && <Text style={styles.missing}>Te falta: {item.missing.join(", ")}</Text>}
+          {item.trackingNote !== null && <Text style={common.muted}>Nota: {item.trackingNote}</Text>}
           <View style={styles.row}>
             {ACTIONS.map(({ status, label }) => {
               const busy = saving === `${item.job.id}:${status}`;
@@ -103,6 +122,9 @@ const styles = StyleSheet.create({
   jobTitle: { fontSize: 16, fontWeight: "600", color: colors.primary },
   missing: { fontSize: 13, color: colors.warning },
   notice: { fontSize: 13, color: colors.primary },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
+  chipActive: { backgroundColor: colors.text, borderColor: colors.text },
+  chipText: { fontSize: 12, color: colors.text },
   action: { minWidth: 84, minHeight: 36, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10 },
   actionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   actionText: { fontSize: 13, color: colors.text },
