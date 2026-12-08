@@ -83,23 +83,30 @@ export function CvImport({ onImported }: { onImported?: () => void }) {
   return (
     <View style={common.card}>
       <Text style={styles.title}>Cargar tu perfil desde tu CV</Text>
-      <Text style={common.muted}>
-        Sin claves y sin subir tu CV acá: 1) copiá el prompt, 2) subí tu CV + el prompt a tu IA preferida (ChatGPT, Gemini, Claude…),
-        3) pegá o cargá abajo el JSON que te devuelva. No se carga tu nivel: lo decide quien contrata.
-      </Text>
+      <Text style={styles.strong}>Sin subir tu CV acá: lo procesás vos con tu IA y nosotros solo recibimos el resultado.</Text>
+
+      <Text style={styles.step}>1. Copiá el prompt</Text>
       <Pressable onPress={() => void copyPrompt()} disabled={busy !== null} accessibilityRole="button" style={styles.secondary}>
         <Text style={styles.secondaryText}>{copied ? "✓ ¡Prompt copiado!" : "⧉ Copiar prompt"}</Text>
       </Pressable>
-      <TextInput value={text} onChangeText={setText} placeholder="Pegá acá el JSON que te devolvió la IA" multiline autoCapitalize="none"
+
+      <Text style={styles.step}>2. Subí tu CV y el prompt a tu IA</Text>
+      <Text style={common.muted}>ChatGPT, Gemini, Claude o la que prefieras. Te va a devolver un JSON.</Text>
+
+      <Text style={styles.step}>3. Pegá o subí el JSON</Text>
+      <TextInput value={text} onChangeText={setText} placeholder="Pegá acá lo que te devolvió la IA" multiline autoCapitalize="none"
         autoCorrect={false} style={[styles.input, { minHeight: 110, textAlignVertical: "top" }]} accessibilityLabel="JSON del CV" />
       <Pressable onPress={() => void pickFile()} accessibilityRole="button" style={styles.secondary}>
         <Text style={styles.secondaryText}>…o elegir un archivo .json</Text>
       </Pressable>
+
+      <Text style={styles.step}>4. Revisá y confirmá</Text>
       <Pressable onPress={() => void review()} disabled={busy !== null || text.trim() === ""} accessibilityRole="button"
         accessibilityState={{ busy: busy !== null }} style={[styles.primary, (busy !== null || text.trim() === "") && styles.disabled]}>
         {busy !== null && <ActivityIndicator color="#fff" />}
         <Text style={styles.primaryText}>{busy !== null ? busy : "Revisar antes de cargar"}</Text>
       </Pressable>
+      <Text style={common.muted}>No se carga tu nivel de seniority: lo decide quien contrata.</Text>
       {error !== null && <ErrorBox message={error.message} detail={error.detail} />}
       {done !== null && <Text style={styles.ok}>{done}</Text>}
       {preview !== null && cv !== null && (
@@ -119,6 +126,8 @@ export function CvImport({ onImported }: { onImported?: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  strong: { fontSize: 14, fontWeight: "600", color: colors.text },
+  step: { fontSize: 15, fontWeight: "600", color: colors.text, marginTop: 6 },
   title: { fontSize: 16, fontWeight: "600", color: colors.text },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, color: colors.text, fontSize: 12 },
   secondary: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, alignItems: "center" },

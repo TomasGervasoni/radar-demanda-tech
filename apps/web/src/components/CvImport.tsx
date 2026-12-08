@@ -87,39 +87,47 @@ export function CvImport({ onImported }: { onImported: () => void }) {
     <section aria-labelledby="cv-titulo" className="space-y-3 rounded-md border border-gray-200 p-4 md:col-span-2">
       <h2 id="cv-titulo" className="text-lg font-semibold">Cargar tu perfil desde tu CV</h2>
       <p className="text-sm text-gray-700">
-        Sin claves y sin subir tu CV acá: <strong>1)</strong> copiá el prompt, <strong>2)</strong> subí tu CV + este prompt a tu IA
-        preferida (ChatGPT, Gemini, Claude…), <strong>3)</strong> pegá o cargá abajo el JSON que te devuelva.
-        Tu CV nunca pasa por nuestro servidor y no se carga tu nivel: lo decide quien contrata.
+        <strong>Sin subir tu CV acá:</strong> lo procesás vos con tu IA y nosotros solo recibimos el resultado.
       </p>
 
-      <div>
-        <button type="button" onClick={() => void copyPrompt()} disabled={busy === "prompt"}
-          className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium">
-          <span aria-hidden="true">{copied ? "✓" : "⧉"}</span>
-          {copied ? "¡Prompt copiado!" : busy === "prompt" ? "Preparando…" : "Copiar prompt"}
-        </button>
-        {prompt !== null && (
-          <details className="mt-2 text-xs text-gray-600">
-            <summary className="cursor-pointer">Ver el prompt</summary>
-            <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2">{prompt}</pre>
-          </details>
-        )}
-      </div>
-
-      <label className="block text-sm">
-        Pegá acá el JSON que te devolvió la IA
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} spellCheck={false}
-          className="mt-1 block w-full rounded-md border border-gray-300 p-2 font-mono text-xs" />
-      </label>
-      <label className="block text-sm">
-        …o subí el archivo .json
-        <input type="file" accept="application/json,.json,.txt" onChange={(e) => void onFile(e.target.files?.[0])} className="mt-1 block text-sm" />
-      </label>
-
-      <button type="button" onClick={() => void review()} disabled={busy !== null || text.trim() === ""}
-        className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
-        {busy === "preview" ? "Revisando…" : "Revisar antes de cargar"}
-      </button>
+      <ol className="space-y-4 text-sm text-gray-800">
+        <li>
+          <p className="font-medium">1. Copiá el prompt</p>
+          <button type="button" onClick={() => void copyPrompt()} disabled={busy === "prompt"}
+            className="mt-1 inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium">
+            <span aria-hidden="true">{copied ? "✓" : "⧉"}</span>
+            {copied ? "¡Prompt copiado!" : busy === "prompt" ? "Preparando…" : "Copiar prompt"}
+          </button>
+          {prompt !== null && (
+            <details className="mt-2 text-xs text-gray-600">
+              <summary className="cursor-pointer">Ver el prompt</summary>
+              <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2">{prompt}</pre>
+            </details>
+          )}
+        </li>
+        <li>
+          <p className="font-medium">2. Subí tu CV y el prompt a tu IA</p>
+          <p className="text-gray-600">ChatGPT, Gemini, Claude o la que prefieras. Te va a devolver un JSON.</p>
+        </li>
+        <li>
+          <p className="font-medium">3. Pegá o subí el JSON</p>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} spellCheck={false}
+            aria-label="JSON que devolvió la IA" placeholder="Pegá acá lo que te devolvió la IA"
+            className="mt-1 block w-full rounded-md border border-gray-300 p-2 font-mono text-xs" />
+          <label className="mt-2 block text-gray-600">
+            …o subí el archivo .json{" "}
+            <input type="file" accept="application/json,.json,.txt" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" />
+          </label>
+        </li>
+        <li>
+          <p className="font-medium">4. Revisá y confirmá</p>
+          <button type="button" onClick={() => void review()} disabled={busy !== null || text.trim() === ""}
+            className="mt-1 rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+            {busy === "preview" ? "Revisando…" : "Revisar antes de cargar"}
+          </button>
+        </li>
+      </ol>
+      <p className="text-xs text-gray-500">No se carga tu nivel de seniority: lo decide quien contrata.</p>
 
       {error !== null && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {done !== null && <p role="status" className="text-sm text-emerald-800">{done}</p>}
