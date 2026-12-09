@@ -49,7 +49,7 @@ async function Roles() {
             {role.sampleSize} ofertas vigentes de los últimos {report.days} días · Fuente: Get on Board, Himalayas, Remotive, HN
           </p>
           {role.insufficientData ? (
-            <p className="mt-3 text-sm text-gray-700">Datos insuficientes: hacen falta más ofertas de este rol para sacar conclusiones.</p>
+            <p className="mt-3 text-sm text-gray-700">Sin ofertas vigentes de este rol por ahora.</p>
           ) : (
             <div className="mt-3 space-y-3">
               <div>

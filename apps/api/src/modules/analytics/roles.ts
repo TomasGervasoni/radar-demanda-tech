@@ -2,7 +2,7 @@ import type pg from "pg";
 import { PROFILES, THRESHOLDS } from "@radar/shared";
 import type { MarketRole, RolesReport } from "@radar/shared";
 import { recommendCertifications } from "./certifications.ts";
-import { buildFilters, isInsufficient } from "./filters.ts";
+import { buildFilters } from "./filters.ts";
 import { competencyCounts, sampleSize } from "./repository.ts";
 
 /** Nombre legible de cada rol. "other" no es un rol: queda afuera del reporte. */
@@ -16,7 +16,7 @@ export async function rolesReport(db: pg.Pool, days: number = THRESHOLDS.wildcar
     if (slug === "other") continue;
     const { where, params } = buildFilters({ profile: slug, days });
     const total = await sampleSize(db, where, params);
-    const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
+    const insufficientData = total === 0;
     const rows = total === 0 ? [] : await competencyCounts(db, where, params);
     const shares = rows
       .map((r) => ({
@@ -38,5 +38,6 @@ export async function rolesReport(db: pg.Pool, days: number = THRESHOLDS.wildcar
       certifications: recommendCertifications(techShares, undefined, 6),
     });
   }
+  roles.sort((a, b) => b.sampleSize - a.sampleSize || a.name.localeCompare(b.name));
   return { days, roles };
 }

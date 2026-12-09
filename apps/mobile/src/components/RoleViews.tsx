@@ -20,7 +20,7 @@ export function RolesCard() {
         <View key={r.slug} style={styles.role}>
           <Text style={styles.roleName}>{r.name} <Text style={common.muted}>· {r.sampleSize} ofertas</Text></Text>
           {r.insufficientData ? (
-            <Text style={common.muted}>Datos insuficientes todavía.</Text>
+            <Text style={common.muted}>Sin ofertas vigentes de este rol por ahora.</Text>
           ) : (
             <>
               <Text style={styles.item}>
