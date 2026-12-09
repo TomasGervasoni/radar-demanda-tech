@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
 import { FilterForm } from "@/components/FilterForm";
-import { ShareBar } from "@/components/ShareBar";
+import { OwnedProvider } from "@/components/Owned";
+import { RankingList } from "@/components/RankingList";
 import { SkeletonList } from "@/components/SkeletonList";
 import { getDataStatus, getRanking } from "@/lib/api";
 import { PROFILE_OPTIONS, parseFilters } from "@/lib/filters";
@@ -13,11 +14,10 @@ export const metadata: Metadata = {
   description: "Las competencias más pedidas en ofertas tech reales, con sueldo promedio en USD.",
 };
 
-const usd = new Intl.NumberFormat("es-AR", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
 /** Panel público: ranking por perfil, tipo, país y modalidad (CU-04, HU-04). */
 export default function RankingPage(props: PageProps<"/ranking">) {
   return (
+    <OwnedProvider>
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Ranking de competencias</h1>
@@ -35,6 +35,7 @@ export default function RankingPage(props: PageProps<"/ranking">) {
         <RankingTable searchParams={props.searchParams} />
       </Suspense>
     </div>
+    </OwnedProvider>
   );
 }
 
@@ -61,28 +62,7 @@ async function RankingTable({ searchParams }: Pick<PageProps<"/ranking">, "searc
         </p>
       );
     }
-    return (
-      <ol className="space-y-4 rounded-lg border border-gray-200 bg-white p-4">
-        {ranking.items.map((item, index) => (
-          <li key={item.competency.id} className="flex gap-3">
-            <span className="w-6 text-right text-sm tabular-nums text-gray-500">{index + 1}</span>
-            <div className="flex-1">
-              <ShareBar
-                label={item.competency.name}
-                share={item.share}
-                count={item.jobs}
-                total={ranking.sampleSize}
-                detail={`${
-                  item.avgSalaryUsd === null
-                    ? "sin datos de sueldo"
-                    : `${usd.format(item.avgSalaryUsd)}/mes promedio (${item.salarySample} con sueldo)`
-                }`}
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
-    );
+    return <RankingList items={ranking.items} sampleSize={ranking.sampleSize} />;
   } catch (error) {
     return <ErrorMessage error={error} />;
   }
