@@ -88,14 +88,14 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>Tecnologías: en qué especializarte</Text>
             {summary(wildcard.data.topByType.technology.slice(0, 12))}
             {wildcard.data.topByType.technology.slice(0, 12).map((i) => (
-              <Text key={i.competency.id} style={owned.size > 0 && !owned.has(i.competency.id) ? [styles.item, styles.missing] : styles.item}>{i.competency.name} · {Math.round(i.share * 100)}% ({i.jobs} ofertas){mark(i)}</Text>
+              <Text key={i.competency.id} style={owned.size > 0 && !owned.has(i.competency.id) ? [styles.item, styles.missing] : styles.item}>{i.competency.name} · {i.jobs} ofertas{mark(i)}</Text>
             ))}
           </View>
           <View style={common.card}>
             <Text style={styles.sectionTitle}>Habilidades</Text>
             {summary(wildcard.data.topByType.soft_skill)}
             {wildcard.data.topByType.soft_skill.map((i) => (
-              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%{mark(i)}</Text>
+              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {i.jobs} ofertas{mark(i)}</Text>
             ))}
             <Text style={common.muted}>
               Recomendado: <Text style={styles.link} onPress={() => void Linking.openURL("https://youtube.com/playlist?list=PLeZM_KlLd432-fJNRG2mZamaMLBdlK4uM")}>curso gratis de habilidades blandas</Text> (Franco Pisso, YouTube · recomendación del autor)
@@ -115,8 +115,8 @@ export default function HomeScreen() {
           <View style={common.card}>
             <Text style={styles.sectionTitle}>Lo que realmente se espera</Text>
             <Text style={styles.item}>Datos: cada oferta pide en promedio {wildcard.data.expectations.avgRequired} competencias indispensables y {wildcard.data.expectations.avgNice} deseables.</Text>
-            <Text style={styles.item}>Indispensables (núcleo): {wildcard.data.expectations.core.map((i) => `${i.competency.name} ${Math.round(i.share * 100)}%`).join(", ") || "sin datos"}.</Text>
-            <Text style={styles.item}>Deseables: {wildcard.data.expectations.nice.map((i) => `${i.competency.name} ${Math.round(i.share * 100)}%`).join(", ") || "sin datos"}.</Text>
+            <Text style={styles.item}>Indispensables (núcleo): {wildcard.data.expectations.core.map((i) => `${i.competency.name} (${i.jobs} ofertas)`).join(", ") || "sin datos"}.</Text>
+            <Text style={styles.item}>Deseables: {wildcard.data.expectations.nice.map((i) => `${i.competency.name} (${i.jobs} ofertas)`).join(", ") || "sin datos"}.</Text>
             <Text style={styles.sectionTitle}>Certificaciones recomendadas (deducidas)</Text>
             <Text style={common.muted}>No salen de las ofertas: cubren las tecnologías más pedidas. Costos aproximados.</Text>
             {wildcard.data.expectations.certifications.slice(0, 4).map((c) => (
@@ -131,7 +131,7 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>Evidencia</Text>
             {summary(wildcard.data.topByType.evidence)}
             {wildcard.data.topByType.evidence.map((i) => (
-              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {Math.round(i.share * 100)}%{mark(i)}</Text>
+              <Text key={i.competency.id} style={styles.item}>{i.competency.name} · {i.jobs} ofertas{mark(i)}</Text>
             ))}
           </View>
           <Text style={common.muted}>

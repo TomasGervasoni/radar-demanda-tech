@@ -4,6 +4,7 @@ import { ShareBar } from "./ShareBar";
 
 interface CompetencyGroupsProps {
   items: ShareItem[];
+  total?: number | undefined;
 }
 
 const competencyGroups: Record<CompetencyType, string> = {
@@ -13,7 +14,7 @@ const competencyGroups: Record<CompetencyType, string> = {
   evidence: 'Evidencia',
 };
 
-export function CompetencyGroups({ items }: CompetencyGroupsProps) {
+export function CompetencyGroups({ items, total }: CompetencyGroupsProps) {
   const types = Object.keys(competencyGroups) as CompetencyType[];
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -28,7 +29,7 @@ export function CompetencyGroups({ items }: CompetencyGroupsProps) {
               <ul className="space-y-3">
                 {groupItems.map((item) => (
                   <li key={item.competency.id}>
-                    <ShareBar label={item.competency.name} share={item.share} detail={`${item.jobs} ofertas la incluyen${item.requiredJobs === undefined ? "" : ` (${item.requiredJobs} como indispensable)`}`} />
+                    <ShareBar label={item.competency.name} share={item.share} count={item.jobs} total={total} detail={item.requiredJobs === undefined ? undefined : `${item.requiredJobs} como indispensable`} />
                   </li>
                 ))}
               </ul>

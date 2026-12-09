@@ -15,7 +15,7 @@ const INTERPRETATION: Readonly<Record<Level, string>> = {
 /** Debajo de "lo que piden": lo que realmente se espera, separando datos de interpretación. */
 export function Expectations({ profile, level }: { profile: WildcardProfile; level: Level | undefined }) {
   const { avgRequired, avgNice, core, nice, certifications } = profile.expectations;
-  const fmt = (items: typeof core) => items.map((i) => `${i.competency.name} (${Math.round(i.share * 100)}%)`).join(", ") || "sin datos suficientes";
+  const fmt = (items: typeof core) => items.map((i) => `${i.competency.name} (${i.jobs} ofertas)`).join(", ") || "sin datos suficientes";
   return (
     <section aria-labelledby="espera-titulo" className="space-y-3 rounded-md border border-gray-200 p-4">
       <h2 id="espera-titulo" className="text-lg font-semibold">

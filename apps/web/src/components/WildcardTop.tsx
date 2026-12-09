@@ -1,6 +1,9 @@
 "use client";
 
-import type { CompetencyType, ShareItem, WildcardProfile } from "@radar/shared";
+import { RoleFitReportSchema, roleReadiness, roleReadinessText } from "@radar/shared";
+import type { CompetencyType, RoleFitReport, ShareItem, WildcardProfile } from "@radar/shared";
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/client";
 import { useOwned, useOwnedNames } from "./Owned";
 import { ShareBar } from "./ShareBar";
 
@@ -37,7 +40,9 @@ export function TypeSection({ profile, type, hint }: { profile: WildcardProfile;
               <ShareBar
                 label={item.competency.name + (have ? " ✓ ya la tenés" : "")}
                 share={item.share}
-                detail={item.jobs + " ofertas la incluyen" + (item.requiredJobs === undefined ? "" : " (" + item.requiredJobs + " como indispensable)")}
+                count={item.jobs}
+                total={profile.sampleSize}
+                detail={item.requiredJobs === undefined ? undefined : item.requiredJobs + " como indispensable"}
               />
             </li>
           );
@@ -75,7 +80,47 @@ export function TopRequirements({ profile }: { profile: WildcardProfile }) {
           const coveringName = item.coveredBy.find((name) => ownedNames.has(name.toLowerCase()));
           const have = coveringName !== undefined;
           return <li key={item.group + item.competency.name} className={loggedIn && !have ? "rounded border border-amber-300 bg-amber-50 p-2" : "p-2"}>
-            <ShareBar label={(index + 1) + ". " + item.competency.name + (have ? " ✓ ya la tenés" : "")} share={item.share} detail={item.jobs + " ofertas" + (item.group === "concept" ? " · concepto" + (have ? " · cuenta por: " + coveringName : "") : "")} />
+            <ShareBar label={(index + 1) + ". " + item.competency.name + (have ? " ✓ ya la tenés" : "")} share={item.share} count={item.jobs} total={profile.sampleSize} detail={item.group === "concept" ? "concepto" + (have ? " · cuenta por: " + coveringName : "") : undefined} />
+          </li>;
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** Roles más frecuentes del filtro y encaje personal cuando hay sesión. */
+export function TopRoles({ profile }: { profile: WildcardProfile }) {
+  const [report, setReport] = useState<RoleFitReport | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    apiFetch("/api/me/role-fit", RoleFitReportSchema)
+      .then(setReport)
+      .catch(() => setReport(null))
+      .finally(() => setLoaded(true));
+  }, []);
+  const items = profile.topRoles;
+  if (items.length === 0) return null;
+  const readiness = new Map((report?.fits ?? []).map((fit) => [fit.slug, fit]));
+  const ready = items.flatMap((item) => {
+    const fit = readiness.get(item.slug);
+    return fit !== undefined && roleReadiness(fit) === "ready" ? [item.name] : [];
+  });
+  return (
+    <section aria-labelledby="top-roles" className="space-y-3 rounded-md border border-gray-200 p-4">
+      <h2 id="top-roles" className="text-lg font-semibold">Top 10 de roles</h2>
+      <p className="text-sm text-gray-700">Porcentaje de las {profile.sampleSize} ofertas de IT que corresponde a cada rol (cada oferta cuenta en un solo rol).</p>
+      {loaded && report?.hasCompetencies === true && (
+        <p role="status" className="rounded bg-emerald-50 p-2 text-sm text-emerald-900">Encajás en {ready.length} de 10 roles{ready.length > 0 ? ": " + ready.join(", ") : ""}.</p>
+      )}
+      <ol className="grid gap-3 md:grid-cols-2">
+        {items.map((item, index) => {
+          const fit = readiness.get(item.slug);
+          return <li key={item.slug} className="p-2">
+            <ShareBar label={(index + 1) + ". " + item.name} share={item.share} count={item.jobs} total={profile.sampleSize} />
+            {loaded && report?.hasCompetencies === true && fit !== undefined && <>
+              <p className={"mt-1 text-sm font-semibold " + (roleReadiness(fit) === "ready" ? "text-green-800" : "text-gray-800")}>{roleReadinessText(fit)}</p>
+              <p className="mt-1 text-xs text-gray-700"><strong>Te falta:</strong> {fit.missing.length === 0 ? "nada" : fit.missing.slice(0, 3).join(", ")}</p>
+            </>}
           </li>;
         })}
       </ol>

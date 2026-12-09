@@ -4,6 +4,8 @@ import type { CompetencyType, DataStatus, Ranking, SourceSlug, StatsFilter, Tren
 import { recommendCertifications } from "./certifications.ts";
 import { CONCEPTS, CONCEPT_COVERED_BY, TEXT_CONCEPTS, conceptOf, coveredByForConcept, textConcepts } from "./concepts.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
+import { ROLE_NAMES } from "./role-names.ts";
+import type { Profile } from "@radar/shared";
 
 /** Módulo de Analítica: solo lee las vistas materializadas. */
 
@@ -15,6 +17,18 @@ interface CountRow {
   required_jobs: string;
   avg_salary: string | null;
   salary_sample: string;
+}
+
+interface RoleCountRow { profile: Profile; jobs: string }
+
+/** Convierte conteos por perfil en participaciones sobre todas las ofertas IT. */
+export function buildTopRoles(rows: RoleCountRow[], total: number): WildcardProfile["topRoles"] {
+  if (total === 0) return [];
+  return rows
+    .filter((row) => row.profile !== "other")
+    .map((row) => ({ slug: row.profile, name: ROLE_NAMES[row.profile], jobs: Number(row.jobs), share: Number(row.jobs) / total }))
+    .sort((a, b) => b.share - a.share)
+    .slice(0, 10);
 }
 
 export async function sampleSize(db: pg.Pool, where: string, params: unknown[]): Promise<number> {
@@ -88,6 +102,10 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const { where, params } = buildFilters(filter);
   const total = await sampleSize(db, where, params);
   const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
+  const roleRows = insufficientData ? [] : (await db.query<RoleCountRow>(
+    `SELECT profile, count(*) AS jobs FROM mv_classified_job WHERE ${where} GROUP BY profile`, params,
+  )).rows;
+  const topRoles = insufficientData ? [] : buildTopRoles(roleRows, total);
   const rows = insufficientData ? [] : await competencyCounts(db, where, params);
   const [requirementRows, textRows] = insufficientData
     ? [[], []]
@@ -132,7 +150,7 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const certifications = recommendCertifications(techShares);
   const core = allRequired.filter((i) => i.competency.type === "technology").slice(0, 5);
   return {
-    sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12), topRequirements,
+    sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12), topRequirements, topRoles,
     topByType: {
       technology: all.filter((i) => i.competency.type === "technology").slice(0, 15),
       soft_skill: all.filter((i) => i.competency.type === "soft_skill").slice(0, 8),

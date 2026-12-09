@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { THRESHOLDS, type WildcardProfile } from "@radar/shared";
 import { OwnedProvider } from "@/components/Owned";
-import { TopRequirements, TypeSection } from "@/components/WildcardTop";
+import { TopRequirements, TopRoles, TypeSection } from "@/components/WildcardTop";
 import { specializeHint } from "@/lib/hints";
 import { DataStatusBanner } from "@/components/DataStatusBanner";
 import { EducationPanel } from "@/components/EducationPanel";
@@ -99,6 +99,7 @@ async function WildcardSection({ searchParams, part }: Pick<PageProps<"/">, "sea
         </h2>
         {profile.items.length === 0 && <TopNotice profile={profile} />}
         <TopRequirements profile={profile} />
+        <TopRoles profile={profile} />
         <TypeSection profile={profile} type="technology" hint={specializeHint(profile)} />
         <TypeSection profile={profile} type="soft_skill" />
       </section>

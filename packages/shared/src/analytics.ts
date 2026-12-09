@@ -72,6 +72,12 @@ export const WildcardProfileSchema = z.object({
     /** Nombres de competencias del catálogo que cubren este requisito. */
     coveredBy: z.array(z.string()).default([]),
   })).default([]),
+  topRoles: z.array(z.object({
+    slug: z.string(),
+    name: z.string(),
+    jobs: z.number().int().nonnegative(),
+    share: z.number().min(0).max(1),
+  })).default([]),
   /** Top propio de cada tipo (tecnologías, habilidades, certificaciones, evidencia): cada sección tiene sus lugares. */
   topByType: z.object({
     technology: z.array(ShareItemSchema),

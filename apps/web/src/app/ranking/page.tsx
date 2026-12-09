@@ -70,7 +70,9 @@ async function RankingTable({ searchParams }: Pick<PageProps<"/ranking">, "searc
               <ShareBar
                 label={item.competency.name}
                 share={item.share}
-                detail={`${item.jobs} de ${ranking.sampleSize} ofertas · ${
+                count={item.jobs}
+                total={ranking.sampleSize}
+                detail={`${
                   item.avgSalaryUsd === null
                     ? "sin datos de sueldo"
                     : `${usd.format(item.avgSalaryUsd)}/mes promedio (${item.salarySample} con sueldo)`

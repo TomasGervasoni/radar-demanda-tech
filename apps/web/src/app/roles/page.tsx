@@ -57,13 +57,13 @@ async function Roles() {
                 <ul className="mt-1 space-y-2">
                   {role.technologies.slice(0, 6).map((t) => (
                     <li key={t.competency.id}>
-                      <ShareBar label={t.competency.name} share={t.share} detail={t.jobs + " de " + role.sampleSize + " ofertas del rol"} />
+                      <ShareBar label={t.competency.name} share={t.share} count={t.jobs} total={role.sampleSize} />
                     </li>
                   ))}
                 </ul>
                 {role.skills.length > 0 && (
                   <p className="mt-2 text-sm text-gray-700">
-                    <strong>Habilidades:</strong> {role.skills.map((s) => s.competency.name + " (" + Math.round(s.share * 100) + "%)").join(", ")}.
+                    <strong>Habilidades:</strong> {role.skills.map((s) => s.competency.name + " (" + s.jobs + " ofertas)").join(", ")}.
                   </p>
                 )}
               </div>

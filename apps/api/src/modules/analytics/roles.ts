@@ -1,15 +1,13 @@
 import type pg from "pg";
 import { PROFILES, THRESHOLDS } from "@radar/shared";
-import type { Profile, MarketRole, RolesReport } from "@radar/shared";
+import type { MarketRole, RolesReport } from "@radar/shared";
 import { recommendCertifications } from "./certifications.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
 import { competencyCounts, sampleSize } from "./repository.ts";
 
 /** Nombre legible de cada rol. "other" no es un rol: queda afuera del reporte. */
-export const ROLE_NAMES: Record<Profile, string> = {
-  backend: "Backend", frontend: "Frontend", fullstack: "Full Stack", mobile: "Mobile", data: "Datos / Analytics",
-  devops: "DevOps / Infraestructura", qa: "QA / Testing", ml_ai: "IA / Machine Learning", security: "Seguridad", fde: "Forward Deployed Engineer", other: "Otro",
-};
+export { ROLE_NAMES } from "./role-names.ts";
+import { ROLE_NAMES } from "./role-names.ts";
 
 /** Qué define a cada rol: sus tecnologías y habilidades más incluidas y las certificaciones que cubren esas tecnologías. */
 export async function rolesReport(db: pg.Pool, days: number = THRESHOLDS.wildcardDays): Promise<RolesReport> {

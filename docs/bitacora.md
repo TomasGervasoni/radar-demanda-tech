@@ -483,3 +483,8 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Qué se tocó:** `apps/api/src/modules/analytics/concepts.ts` (agrupa variantes del catálogo en conceptos: arquitectura, diseño de sistemas, POO, SOLID y patrones, eventos, microservicios), `repository.ts` (`topRequirements`), `packages/shared/src/analytics.ts`, `WildcardTop.tsx` y `page.tsx`.
 - **Concepto:** el 100% es el total de ofertas de IT del filtro; cada requisito muestra qué % de esas ofertas lo pide, contando cada oferta una sola vez aunque nombre varias variantes del mismo concepto.
 - **Verificación:** Python = 271 de 759 ofertas (36%); en el texto aparece en 295 de 978 y todas están extraídas como requisito, así que no está subestimado. Los conceptos agrupados quedan entre 2% y 12%, por eso no entran al top 20.
+
+## Top 10 de roles y cantidades en vez de porcentajes
+
+- **Qué se tocó:** `topRoles` en `repository.ts` y `packages/shared/src/analytics.ts`; `TopRoles` en `WildcardTop.tsx`; `ShareBar` acepta `count` y `total`; rankings, roles, expectativas y la pantalla de inicio del móvil muestran cantidades.
+- **Concepto:** el porcentaje se sigue calculando por dentro (decide qué entra al top, el orden y el largo de la barra), pero en pantalla se muestra la cantidad de ofertas ("Python: 271 ofertas"). Quedan como porcentaje la compatibilidad de cada oferta con el perfil y la cobertura por rol.
