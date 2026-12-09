@@ -57,11 +57,14 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/classification/enrich.ts` Enriquecimiento determinista de la clasificación. La IA local (7B) a veces copia frases enteras · `TechMatcher, buildMatcher, findMentions, loadMatchers, enrichJob`
 - `modules/classification/export-dataset.ts` `npm run ml:export`: vuelca las ofertas ya clasificadas a data/ml/dataset.jsonl (una por línea) para entrenar
 - `modules/classification/light.test.ts` 
-- `modules/classification/light.ts` Clasificación liviana, sin LLM: el rol lo decide el modelo de ML propio y las tecnologías salen de buscar en el · `Kind, kindForMention, LightResult, techKinds, saveLight`
+- `modules/classification/light.ts` Clasificación liviana, sin LLM: el rol lo decide el modelo de ML propio y las tecnologías salen de buscar en el · `REQUIRED_HEADER, NICE_HEADER, Kind, kindForMention, LightResult, techKinds, saveLight`
+- `modules/classification/refine.test.ts` 
+- `modules/classification/refine.ts` Detecta menciones de inglés que expresan nivel o capacidad requerida. · `RequirementKind, detectEnglish, findAlternatives, refineKind`
 - `modules/classification/repository.ts` Módulo de Clasificación: escribe requirement, requirement_option y los campos de IA de job. · `PendingJob, pendingJobs, countPending, saveClassification, markNeedsReview, applyTitleRoleRules`
 - `modules/classification/run-classify-light.ts` `npm run classify:light`: clasifica TODAS las ofertas pendientes sin LLM (modelo de ML + catálogo por texto).
 - `modules/classification/run-classify.ts` `npm run classify [-- cantidad]`: clasifica ofertas pendientes con el servicio en Python.
 - `modules/classification/run-enrich.ts` `npm run enrich`: aplica el enriquecimiento a todas las ofertas ya clasificadas (se puede repetir sin duplicar).
+- `modules/classification/run-refine.ts` Las competencias que aprobó la migración 0017 por frecuencia incluyen nombres genéricos ("Cloud", "Security", "Web"):
 - `modules/identity/make-admin.ts` Uso: npm run make-admin -- email@ejemplo.com. Da rol de admin a una cuenta existente.
 - `modules/identity/repository.ts` Módulo de Identidad: dueño de app_user, session y login_attempt. · `createUser, findUserByEmail, findUserById, updatePreferences, recentFailures, recordFailure, clearFailures, createSession, …`
 - `modules/identity/routes.ts` Lee el token de la cookie (web) o del encabezado Authorization (móvil). · `requireUser, registerIdentityRoutes`
@@ -190,6 +193,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0014_nota_seguimiento.sql` Nota opcional del seguimiento de una oferta (por qué se descartó, cómo se postuló...). La completa la IA del
 - `0015_clasificacion_por_reglas.sql` Clasificación liviana (sin LLM) para la importación automática en la nube: el catálogo por texto + el modelo de ML
 - `0016_rol_fde_y_llms.sql` Crea el rol FDE y las competencias aprobadas de IA generativa.
+- `0017_aprobar_competencias_frecuentes.sql` Aprueba competencias frecuentes y de nombre limpio para que mv_job_competency las incluya; hoy se pierde el 89% de los requisitos (13.623 de 15.245) porque apuntan a competencias sin aprobar.
 
 ## scripts
 

@@ -498,3 +498,10 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Qu? se toc?:** `apps/web/src/lib/api.ts`, `apps/web/next.config.ts` y `apps/api/src/app.ts`; se agreg? `ttl-cache.ts` y sus pruebas. La cach? reutiliza resultados y cargas simult?neas, y vence a las 12 horas.
 - **Concepto:** guardar c?lculos p?blicos evita consultas repetidas a Neon y despertares de Render. Doce horas permiten refrescar dos veces por d?a sin recalcular en cada visita.
 - Los datos personales (`/me/*`, autenticaci?n, feed y tracking) siguen en vivo y no se cachean.
+
+## Extractor de requisitos: aprobar lo frecuente y refinar sin IA
+
+- **Problema medido:** el 89% de los requisitos (13.623 de 15.245) apuntaban a competencias sin aprobar y la vista `mv_job_competency` solo cuenta las aprobadas, así que el análisis perdía casi todo lo que la IA sí había encontrado (Postman, JMeter, Clean Architecture, BigQuery...).
+- **`0017_aprobar_competencias_frecuentes.sql`:** aprueba tecnologías y certificaciones que piden al menos 3 ofertas y tienen nombre limpio. No borra ni fusiona nada; guarda los ids en `competency_aprobadas_0017` para poder revertir.
+- **`refine.ts` y `run-refine.ts` (`npm run refine`):** refinado determinista, idempotente y sin LLM. Detecta el inglés como requisito (incluidos sus niveles, que se cuentan todos como la competencia "Inglés"), entiende "A o B" / "A/B" / "al menos una de" como UN requisito con alternativas, agrega herramientas del catálogo que la IA no extrajo y corrige indispensable/deseable según la sección del aviso. Se agregó al final de `sync:cloud`.
+- **Concepto:** un requisito con alternativas se cumple con cualquiera; por eso unir "Katalon o Selenium" en un solo requisito evita pedirle a la persona algo que no hace falta para pasar el filtro ATS.

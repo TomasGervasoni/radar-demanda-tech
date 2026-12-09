@@ -8,8 +8,8 @@ import type { TechMatcher } from "./enrich.ts";
  * aparece: después de "Requisitos" es indispensable; después de "Deseable / Nice to have" o sin sección, deseable
  * (salvo que esté en el título). Es menos fino que la IA pero corre gratis en GitHub Actions.
  */
-const REQUIRED_HEADER = /(requirements|requisitos|qualifications|must have|what you'?ll need|what we'?re looking for|you have|you bring|se requiere|buscamos)/i;
-const NICE_HEADER = /(nice to have|bonus|a plus|preferred|deseable|valorable|se valora|plus:)/i;
+export const REQUIRED_HEADER = /(requirements|requisitos|qualifications|must have|what you'?ll need|what we'?re looking for|you have|you bring|se requiere|buscamos)/i;
+export const NICE_HEADER = /(nice to have|bonus|a plus|preferred|deseable|valorable|se valora|plus:)/i;
 
 export type Kind = "required" | "nice_to_have";
 

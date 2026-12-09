@@ -19,6 +19,7 @@
     "import": "npm run import -w @radar/api",
     "classify": "npm run classify -w @radar/api --",
     "enrich": "npm run enrich -w @radar/api",
+    "refine": "npm run refine -w @radar/api",
     "ml:export": "npm run ml:export -w @radar/api",
     "sync": "npm run import && npm run classify",
     "classifier:dev": "cd services/classifier && .venv\\Scripts\\python -m uvicorn app.main:app --port 8000",
@@ -27,7 +28,7 @@
     "estado": "npm run estado -w @radar/api --silent",
     "ml:train": "node scripts/ml-train.mjs",
     "classify:light": "npm run classify:light -w @radar/api",
-    "sync:cloud": "npm run db:migrate:prod -w @radar/api && npm run import:prod -w @radar/api && npm run ml:export && npm run ml:train && npm run classify:light"
+    "sync:cloud": "npm run db:migrate:prod -w @radar/api && npm run import:prod -w @radar/api && npm run ml:export && npm run ml:train && npm run classify:light && npm run refine"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

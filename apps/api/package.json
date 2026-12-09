@@ -17,6 +17,7 @@
     "classify": "node --env-file-if-exists=../../.env src/modules/classification/run-classify.ts",
     "ml:export": "node --env-file-if-exists=../../.env src/modules/classification/export-dataset.ts",
     "enrich": "node --env-file-if-exists=../../.env src/modules/classification/run-enrich.ts",
+    "refine": "node --env-file-if-exists=../../.env src/modules/classification/run-refine.ts",
     "make-admin": "node --env-file-if-exists=../../.env src/modules/identity/make-admin.ts",
     "seed-profile": "node --env-file-if-exists=../../.env src/modules/identity/seed-profile.ts",
     "estado": "node --env-file-if-exists=../../.env src/modules/status/cli.ts",

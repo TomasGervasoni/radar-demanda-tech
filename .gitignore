@@ -49,3 +49,5 @@ data/ml/
 
 # Tareas para los asistentes de IA (uso local)
 data/tareas/
+
+data/backups/
