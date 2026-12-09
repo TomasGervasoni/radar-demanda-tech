@@ -2,7 +2,7 @@ import type pg from "pg";
 import { THRESHOLDS } from "@radar/shared";
 import type { CompetencyType, DataStatus, Ranking, SourceSlug, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
 import { recommendCertifications } from "./certifications.ts";
-import { CONCEPTS, conceptOf } from "./concepts.ts";
+import { CONCEPTS, TEXT_CONCEPTS, conceptOf, textConcepts } from "./concepts.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
 
 /** Módulo de Analítica: solo lee las vistas materializadas. */
@@ -39,29 +39,47 @@ export async function competencyCounts(db: pg.Pool, where: string, params: unkno
 const ref = (r: CountRow) => ({ id: r.competency_id, name: r.competency_name, type: r.competency_type });
 
 interface RequirementRow { job_id: number; competency_id?: number; competency_name: string; competency_type: CompetencyType }
-interface RequirementCount { id: number; name: string; group: "technology" | "concept"; jobs: number }
+interface JobTextRow { job_id: number; text: string }
+interface TextRequirementRow { job_id: number; name: string }
 
-/** Cuenta ofertas distintas para cada nombre, aunque una oferta tenga variantes repetidas. */
-export function countDistinct(rows: RequirementRow[]): RequirementCount[] {
+/** Une competencias del catálogo y conceptos del texto contando cada oferta una sola vez. */
+export function mergeTextConceptCounts(rows: RequirementRow[], textRows: TextRequirementRow[]): { id: number; name: string; group: "technology" | "concept"; jobs: number }[] {
   const counts = new Map<string, { id: number; group: "technology" | "concept"; jobs: Set<number> }>();
   for (const row of rows) {
     if (row.competency_type !== "technology") continue;
-    const concept = conceptOf(row.competency_name);
+    const concept = row.competency_name === "LLMs" ? "LLMs / IA generativa" : conceptOf(row.competency_name);
     const name = concept ?? row.competency_name;
     const group = concept === null ? "technology" : "concept";
     const entry = counts.get(name) ?? { id: row.competency_id ?? 0, group, jobs: new Set<number>() };
     entry.jobs.add(row.job_id);
     counts.set(name, entry);
   }
+  for (const row of textRows) {
+    const conceptIndex = TEXT_CONCEPTS.findIndex((concept) => concept.name === row.name);
+    if (conceptIndex < 0) continue;
+    const entry = counts.get(row.name) ?? { id: -(100 + conceptIndex), group: "concept", jobs: new Set<number>() };
+    entry.jobs.add(row.job_id);
+    counts.set(row.name, entry);
+  }
   return [...counts].map(([name, entry]) => ({ id: entry.id, name, group: entry.group, jobs: entry.jobs.size }));
 }
 
-async function requirementCounts(db: pg.Pool, where: string, params: unknown[]): Promise<RequirementCount[]> {
+async function requirementCounts(db: pg.Pool, where: string, params: unknown[]): Promise<RequirementRow[]> {
   const result = await db.query<RequirementRow>(
     `SELECT job_id, competency_id, competency_name, competency_type FROM mv_job_competency WHERE ${where}`,
     params,
   );
-  return countDistinct(result.rows);
+  return result.rows;
+}
+
+async function textRequirementRows(db: pg.Pool, where: string, params: unknown[]): Promise<TextRequirementRow[]> {
+  const result = await db.query<JobTextRow>(
+    `SELECT m.job_id, j.title || ' ' || j.description AS text
+       FROM (SELECT * FROM mv_classified_job WHERE ${where}) m
+       JOIN job j ON j.id = m.job_id`,
+    params,
+  );
+  return result.rows.flatMap((row) => textConcepts(row.text).map((name) => ({ job_id: row.job_id, name })));
 }
 
 /** RN-19: competencias indispensables en más del 50% de las ofertas del período. */
@@ -70,12 +88,15 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const total = await sampleSize(db, where, params);
   const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
   const rows = insufficientData ? [] : await competencyCounts(db, where, params);
-  const requirementRows = insufficientData ? [] : await requirementCounts(db, where, params);
-  const topRequirements = requirementRows
+  const [requirementRows, textRows] = insufficientData
+    ? [[], []]
+    : await Promise.all([requirementCounts(db, where, params), textRequirementRows(db, where, params)]);
+  const mergedRequirementRows = mergeTextConceptCounts(requirementRows, textRows);
+  const topRequirements = mergedRequirementRows
     .map((item) => {
-      const conceptIndex = CONCEPTS.findIndex((concept) => concept.name === item.name);
+      const textConceptIndex = TEXT_CONCEPTS.findIndex((concept) => concept.name === item.name);
       return {
-        competency: { id: item.group === "concept" ? -(conceptIndex + 1) : item.id, name: item.name, type: "technology" as const },
+        competency: { id: item.group === "concept" ? (textConceptIndex >= 0 ? -(100 + textConceptIndex) : -(CONCEPTS.findIndex((c) => c.name === item.name) + 1)) : item.id, name: item.name, type: "technology" as const },
         jobs: item.jobs,
         share: total === 0 ? 0 : item.jobs / total,
         group: item.group,

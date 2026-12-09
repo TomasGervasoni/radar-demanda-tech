@@ -61,7 +61,7 @@ export function TopRequirements({ profile }: { profile: WildcardProfile }) {
   return (
     <section aria-labelledby="top20" className="space-y-3 rounded-md border border-gray-200 p-4">
       <h2 id="top20" className="text-lg font-semibold">Lo más pedido: top 20 de tecnologías y conceptos</h2>
-      <p className="text-sm text-gray-700">Porcentaje de las {profile.sampleSize} ofertas de IT que lo piden (100% = todas las ofertas del filtro). Se muestran tecnologías y conceptos de ingeniería agrupados por tema.</p>
+      <p className="text-sm text-gray-700">Porcentaje de las {profile.sampleSize} ofertas de IT que lo piden (100% = todas las ofertas del filtro). Se muestran tecnologías y conceptos de ingeniería agrupados por tema. Los conceptos se detectan también en el texto de la oferta.</p>
       <ol className="grid gap-3 md:grid-cols-2">
         {items.map((item, index) => {
           const have = item.group === "technology" && item.competency.id >= 0 && owned.has(item.competency.id);
