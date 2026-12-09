@@ -33,9 +33,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/roles" className="text-sm text-gray-700 hover:text-gray-900">
               Roles
             </Link>
-            <Link href="/preguntar" className="text-sm text-gray-700 hover:text-gray-900">
-              Preguntar
-            </Link>
             <UserNav />
           </nav>
         </header>

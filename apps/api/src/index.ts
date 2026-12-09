@@ -3,7 +3,6 @@ import rateLimit from "@fastify/rate-limit";
 import { buildApp } from "./app.ts";
 import { registerAdminRoutes } from "./modules/admin/routes.ts";
 import { registerIdentityRoutes } from "./modules/identity/routes.ts";
-import { registerRagRoutes } from "./modules/rag/routes.ts";
 import { registerRecommendationRoutes } from "./modules/recommendation/routes.ts";
 import { createPool } from "./db/pool.ts";
 import { educationReport } from "./modules/analytics/education.ts";
@@ -24,7 +23,6 @@ await app.register(cookie);
 await app.register(rateLimit, { global: true, max: 300, timeWindow: "1 minute" }); // tope general por IP; login/registro tienen uno más estricto
 registerIdentityRoutes(app, pool);
 registerRecommendationRoutes(app, pool);
-registerRagRoutes(app, pool);
 registerAdminRoutes(app, pool);
 
 const port = Number(process.env["PORT"] ?? process.env["API_PORT"] ?? 3000); // PORT lo define la nube (Render)

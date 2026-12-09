@@ -477,8 +477,3 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - Con menos de 30 ofertas un rol muestra "datos insuficientes" (regla del proyecto); FDE tiene ~19 vigentes y crece con la importación diaria.
 - Curso gratis "Jornadas Cloud" (Commit Academy: 3 clases, apuntes y certificado del curso, por mail) en el catálogo de recomendaciones para AWS. Es un certificado del curso, no la certificación oficial de AWS.
 
-## RAG: "Preguntale a las ofertas"
-- **Qué es RAG** (Retrieval-Augmented Generation): primero se *recuperan* las ofertas relevantes de la base y luego un LLM *redacta* la respuesta usando solo ellas, citando cada una. Así no inventa y siempre se puede verificar en el enlace original.
-- `apps/api/src/modules/rag/search.ts`: recuperación con búsqueda de texto completo de Postgres (sin costo extra; embeddings + pgvector quedan como mejora futura). `answer.ts`: arma el prompt y llama a Gemini (`GEMINI_API_KEY`, opcional `GEMINI_MODEL`); sin clave o si falla, responde un resumen sin IA. `routes.ts`: `POST /ask`, exige sesión y tiene tope de 10 pedidos por minuto.
-- Web: página `/preguntar` (`AskJobs.tsx`). Para que responda con IA en producción hay que cargar `GEMINI_API_KEY` en las variables de entorno de Render (gratis, desde Google AI Studio).
-- Codex escribió `search.ts`, `answer.ts` y la página; Claude revisó el diff, corrió typecheck y tests, y escribió la ruta.
