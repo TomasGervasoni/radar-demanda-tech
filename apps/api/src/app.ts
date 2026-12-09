@@ -4,6 +4,7 @@ import { z } from "zod";
 import { StatsFilterSchema } from "@radar/shared";
 import type { DataStatus, EducationReport, JobListItem, Ranking, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
 import type { ListJobsParams } from "./modules/ingestion/repository.ts";
+import { cached, createTtlCache } from "./modules/analytics/ttl-cache.ts";
 
 /** Lo que la API necesita de afuera. Se inyecta para poder testear sin base de datos. */
 export interface AppDeps {
@@ -13,6 +14,10 @@ export interface AppDeps {
   education?: (filter: StatsFilter) => Promise<EducationReport>;
   trend: (competencyId: number, filter: StatsFilter) => Promise<Trend | null>;
   dataStatus: () => Promise<DataStatus>;
+}
+
+export interface BuildAppOptions {
+  cacheTtlMs?: number;
 }
 
 const RankingQuerySchema = StatsFilterSchema.extend({
@@ -29,8 +34,11 @@ const ListJobsQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
-export function buildApp(deps: AppDeps): FastifyInstance {
+export function buildApp(deps: AppDeps, options: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: false, trustProxy: true }); // detrás del proxy de Render/Vercel la IP real viene en X-Forwarded-For
+  const publicCache = createTtlCache<unknown>(options.cacheTtlMs ?? 12 * 60 * 60 * 1000);
+  const cacheResponse = (key: string, loader: () => Promise<unknown>) => cached(publicCache, key, loader);
+  const cacheHeader = "public, s-maxage=43200, stale-while-revalidate=86400"; // los datos públicos se refrescan cada 12 horas
 
   // Los errores internos (500) nunca muestran su detalle al cliente (podría revelar consultas o rutas): se registra en el servidor.
   app.setErrorHandler((error, _request, reply) => {
@@ -58,20 +66,23 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const query = StatsFilterSchema.safeParse(request.query);
     if (!query.success) return reply.status(400).send(invalid(query.error.issues));
     if (deps.education === undefined) return reply.status(501).send({ error: "No disponible" });
-    return deps.education(query.data);
+    reply.header("Cache-Control", cacheHeader);
+    return cacheResponse(request.url, () => deps.education?.(query.data) ?? Promise.resolve(null));
   });
 
   app.get("/stats/wildcard-profile", async (request, reply) => {
     const query = StatsFilterSchema.safeParse(request.query);
     if (!query.success) return reply.status(400).send(invalid(query.error.issues));
-    return deps.wildcardProfile(query.data);
+    reply.header("Cache-Control", cacheHeader);
+    return cacheResponse(request.url, () => deps.wildcardProfile(query.data));
   });
 
   app.get("/stats/ranking", async (request, reply) => {
     const query = RankingQuerySchema.safeParse(request.query);
     if (!query.success) return reply.status(400).send(invalid(query.error.issues));
     const { limit, ...filter } = query.data;
-    return deps.ranking(filter, limit);
+    reply.header("Cache-Control", cacheHeader);
+    return cacheResponse(request.url, () => deps.ranking(filter, limit));
   });
 
   app.get("/stats/trend/:competencyId", async (request, reply) => {
@@ -79,12 +90,16 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const query = StatsFilterSchema.safeParse(request.query);
     if (!params.success) return reply.status(400).send(invalid(params.error.issues));
     if (!query.success) return reply.status(400).send(invalid(query.error.issues));
-    const result = await deps.trend(params.data.competencyId, query.data);
+    const result = await cacheResponse(request.url, () => deps.trend(params.data.competencyId, query.data));
     if (result === null) return reply.status(404).send({ error: "No existe esa competencia" });
+    reply.header("Cache-Control", cacheHeader);
     return result;
   });
 
-  app.get("/stats/status", async () => deps.dataStatus());
+  app.get("/stats/status", async (request, reply) => {
+    reply.header("Cache-Control", cacheHeader);
+    return cacheResponse(request.url, deps.dataStatus);
+  });
 
   return app;
 }

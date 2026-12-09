@@ -78,5 +78,23 @@ describe("API", () => {
     const response = await app.inject({ method: "GET", url: "/stats/trend/999" });
     expect(response.statusCode).toBe(404);
   });
+
+  it("cachea ranking público para la misma query", async () => {
+    let calls = 0;
+    const { app } = appWithJobs([]);
+    // Cada buildApp conserva un caché aislado para los datos públicos.
+    const cachedApp = buildApp({
+      listJobs: async () => ({ total: 0, items: [] }),
+      wildcardProfile: async () => ({ sampleSize: 40, insufficientData: false, days: 90, threshold: 0.5, items: [], topItems: [], topRequirements: [], topRoles: [], topByType: { technology: [], soft_skill: [], certification: [], evidence: [] }, expectations: { avgRequired: 0, avgNice: 0, core: [], nice: [], certifications: [] } }),
+      ranking: async () => { calls++; return { sampleSize: 10, insufficientData: true, days: 90, items: [] }; },
+      trend: async () => null,
+      dataStatus: async () => ({ classifiedJobs: 0, pendingJobs: 0, sources: [] }),
+    });
+    await cachedApp.inject({ method: "GET", url: "/stats/ranking?profile=backend" });
+    await cachedApp.inject({ method: "GET", url: "/stats/ranking?profile=backend" });
+    expect(calls).toBe(1);
+    await app.close();
+    await cachedApp.close();
+  });
 });
 

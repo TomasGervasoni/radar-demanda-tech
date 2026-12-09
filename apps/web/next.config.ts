@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  cacheLife: { "half-day": { stale: 43200, revalidate: 43200, expire: 86400 } },
   partialPrefetching: true,
   // El paquete compartido se publica como TypeScript: Next lo compila junto con la web.
   transpilePackages: ["@radar/shared"],

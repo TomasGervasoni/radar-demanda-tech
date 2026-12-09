@@ -25,8 +25,8 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 
 ## apps/api/src
 
-- `app.test.ts` 
-- `app.ts` Lo que la API necesita de afuera. Se inyecta para poder testear sin base de datos. · `AppDeps, buildApp`
+- `app.test.ts` Cada buildApp conserva un caché aislado para los datos públicos.
+- `app.ts` Lo que la API necesita de afuera. Se inyecta para poder testear sin base de datos. · `AppDeps, BuildAppOptions, buildApp`
 - `db/migrate.ts` Aplica en orden los archivos de db/migrations que todavía no se aplicaron.
 - `db/pool.ts` Pool de conexiones a PostgreSQL: reutiliza conexiones en vez de abrir una por consulta. · `createPool`
 - `index.ts` Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
@@ -36,13 +36,20 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/admin/routes.ts` Rutas del admin (RF-06, HU-03). El rol se verifica en el servidor en cada pedido. · `registerAdminRoutes`
 - `modules/analytics/certifications.test.ts` 
 - `modules/analytics/certifications.ts` Catálogo mantenido a mano de certificaciones reales. Las ofertas casi nunca las nombran, así que · `CatalogCertification, CERTIFICATION_CATALOG, TechShare, recommendCertifications`
+- `modules/analytics/concepts.test.ts` 
+- `modules/analytics/concepts.ts` Conceptos de ingeniería que agrupan variantes frecuentes del catálogo. · `CONCEPTS, TEXT_CONCEPTS, CONCEPT_COVERED_BY, coveredByForConcept, textConcepts, conceptOf`
 - `modules/analytics/education.ts` Formación pedida en las ofertas. Se detecta con expresiones regulares sobre la descripción · `educationReport`
 - `modules/analytics/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/analytics/filters.ts` Arma el WHERE parametrizado para las vistas de analítica. Función pura: se testea sin base. · `buildFilters, isInsufficient`
-- `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `sampleSize, competencyCounts, wildcardProfile, ranking, trend, dataStatus, refreshAnalytics`
-- `modules/analytics/roles.ts` Nombre legible de cada rol. "other" no es un rol: queda afuera del reporte. · `ROLE_NAMES, rolesReport`
+- `modules/analytics/repository.test.ts` 
+- `modules/analytics/repository.ts` Módulo de Analítica: solo lee las vistas materializadas. · `buildTopRoles, sampleSize, competencyCounts, mergeTextConceptCounts, wildcardProfile, ranking, trend, dataStatus, …`
+- `modules/analytics/role-names.ts` Nombre legible de cada perfil; "other" no participa en el ranking de roles. · `ROLE_NAMES`
+- `modules/analytics/roles.test.ts` 
+- `modules/analytics/roles.ts` Nombre legible de cada rol. "other" no es un rol: queda afuera del reporte. · `rolesReport`
 - `modules/analytics/shares.test.ts` Independientes: la suma supera 100%.
 - `modules/analytics/shares.ts` Referencia del cálculo del Perfil comodín: el porcentaje de una competencia es la cantidad de · `competencyShares`
+- `modules/analytics/ttl-cache.test.ts` 
+- `modules/analytics/ttl-cache.ts` Caché en memoria con vencimiento y deduplicación de cargas simultáneas. · `TtlCache, createTtlCache, cached`
 - `modules/catalog/repository.test.ts` 
 - `modules/catalog/repository.ts` Módulo de Catálogo: dueño de profile, competency y competency_alias. · `aliasKey, resolveCompetency, profileIdBySlug`
 - `modules/classification/client.ts` Cliente HTTP del clasificador en Python. La respuesta se vuelve a validar con el · `classifyJob`
@@ -116,15 +123,16 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/Feed.tsx` (Vercel instala con package-lock.json sincronizado.) Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
 - `components/FilterForm.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `FilterForm`
 - `components/MyProfile.tsx` Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se · `MyProfile`
-- `components/Owned.tsx` Ids de las competencias que la persona ya cargó. Vacío si no hay sesión (la página sigue siendo pública). · `OwnedProvider, useOwned`
+- `components/Owned.tsx` Ids de las competencias que la persona ya cargó. Vacío si no hay sesión (la página sigue siendo pública). · `OwnedProvider, useOwned, useOwnedNames`
 - `components/PendingCompetencies.tsx` Borrador de Ollama corregido: redefinía los esquemas compartidos, usaba esquemas como tipos · `PendingCompetencies`
+- `components/RankingList.tsx` Lista del ranking con el avance personal cuando hay una sesión iniciada. · `RankingList`
 - `components/ReviewJobs.tsx` HU-03: el admin corrige los requisitos que la IA extrajo de una oferta. · `ReviewJobs`
 - `components/RoleFitPanel.tsx` "Recomendado para vos": en qué roles encajan mejor las competencias cargadas. · `RoleFitPanel`
 - `components/ShareBar.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `ShareBar`
 - `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
 - `components/StatusPanel.tsx` `StatusPanel`
 - `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
-- `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. · `TypeSection`
+- `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. · `TypeSection, TopRequirements, TopRoles`
 - `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation, getRoles`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
 - `lib/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
@@ -136,7 +144,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/_layout.tsx` 
 - `app/cuenta.tsx` Borrador de Ollama corregido: tragaba todos los errores (catch vacío con any), los textos del
 - `app/index.tsx` Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él.
-- `app/ofertas.tsx` Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta.
+- `app/ofertas.tsx` Feed: muestra ofertas donde se cumplen todos los requisitos indispensables.
 - `components/ApplyTools.tsx` Copiar las ofertas para tu IA y pegar el JSON de resultados (sin APIs ni credenciales). Con vista previa y confirmación. · `ApplyTools`
 - `components/CompetencyEditor.tsx` Agregar y quitar competencias del perfil a mano. Cada cambio se guarda al instante (con estado visible). · `CompetencyEditor`
 - `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
@@ -181,7 +189,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0013_conceptos_tecnicos.sql` Conceptos técnicos que piden también los puestos de gestión (manager, director, product): estructuras de
 - `0014_nota_seguimiento.sql` Nota opcional del seguimiento de una oferta (por qué se descartó, cómo se postuló...). La completa la IA del
 - `0015_clasificacion_por_reglas.sql` Clasificación liviana (sin LLM) para la importación automática en la nube: el catálogo por texto + el modelo de ML
-- `0016_rol_fde_y_llms.sql` Rol "Forward Deployed Engineer" (FDE) y conceptos de IA generativa en el catálogo.
+- `0016_rol_fde_y_llms.sql` Crea el rol FDE y las competencias aprobadas de IA generativa.
 
 ## scripts
 

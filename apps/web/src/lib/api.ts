@@ -4,7 +4,7 @@ import type { DataStatus, EducationReport, RolesReport, Ranking, StatsFilter, Wi
 
 /**
  * Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema
- * compartido y se guarda en caché unos minutos ("use cache"): los datos cambian una vez
+ * compartido y se guarda en caché 12 horas ("use cache"): los datos cambian una vez
  * por día, no hace falta pedirlos en cada visita.
  */
 const API_URL = process.env["API_URL"] ?? "http://localhost:3000";
@@ -42,30 +42,30 @@ async function getJson(path: string): Promise<unknown> {
 
 export async function getWildcardProfile(filter: Partial<StatsFilter>): Promise<WildcardProfile> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("half-day");
   return WildcardProfileSchema.parse(await getJson(`/stats/wildcard-profile?${toQuery(filter)}`));
 }
 
 export async function getRanking(filter: Partial<StatsFilter>, limit = 15): Promise<Ranking> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("half-day");
   return RankingSchema.parse(await getJson(`/stats/ranking?${toQuery({ ...filter, limit })}`));
 }
 
 export async function getDataStatus(): Promise<DataStatus> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("half-day");
   return DataStatusSchema.parse(await getJson("/stats/status"));
 }
 
 export async function getEducation(filter: Partial<StatsFilter>): Promise<EducationReport> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("half-day");
   return EducationReportSchema.parse(await getJson(`/stats/education?${toQuery(filter)}`));
 }
 
 export async function getRoles(): Promise<RolesReport> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("half-day");
   return RolesReportSchema.parse(await getJson("/stats/roles"));
 }

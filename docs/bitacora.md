@@ -493,3 +493,8 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 - **Qué se tocó:** `Feed.tsx`, `ofertas/page.tsx`, `RoleFitPanel.tsx`, `ofertas.tsx` y `RoleViews.tsx` del móvil, y `packages/shared/src/roles.ts`.
 - **Concepto:** un filtro ATS descarta la postulación si falta un requisito indispensable, así que "casi compatible" ya no es una recomendación. Las ofertas de 60–99% se siguen listando, pero como "no recomendadas" y con "Te falta (indispensable): …", sin porcentaje.
+
+## Cach? de 12 horas para los datos p?blicos
+- **Qu? se toc?:** `apps/web/src/lib/api.ts`, `apps/web/next.config.ts` y `apps/api/src/app.ts`; se agreg? `ttl-cache.ts` y sus pruebas. La cach? reutiliza resultados y cargas simult?neas, y vence a las 12 horas.
+- **Concepto:** guardar c?lculos p?blicos evita consultas repetidas a Neon y despertares de Render. Doce horas permiten refrescar dos veces por d?a sin recalcular en cada visita.
+- Los datos personales (`/me/*`, autenticaci?n, feed y tracking) siguen en vivo y no se cachean.
