@@ -417,14 +417,14 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 ## Auditoría de datos (`/admin/datos`) y porcentaje por "cualquier mención"
 
-- **Fórmula (aclarada con Tomás):** % de una competencia = ofertas de IT clasificadas que la **incluyen en cualquier parte** (indispensable o deseable) ÷ ofertas de IT clasificadas de los últimos 90 días. Cada competencia es independiente: no suman 100%. Antes el Perfil comodín contaba solo "indispensable"; ahora cuenta cualquier mención y muestra aparte cuántas la piden como indispensable (`requiredJobs`).
+- **Fórmula (aclarada):** % de una competencia = ofertas de IT clasificadas que la **incluyen en cualquier parte** (indispensable o deseable) ÷ ofertas de IT clasificadas de los últimos 90 días. Cada competencia es independiente: no suman 100%. Antes el Perfil comodín contaba solo "indispensable"; ahora cuenta cualquier mención y muestra aparte cuántas la piden como indispensable (`requiredJobs`).
 - **Página `/admin/datos` (solo admin):** barras con cantidades absolutas por fuente, embudo (guardadas → clasificadas → descartadas por no ser IT → entran al cálculo), controles de calidad (vacías, mal escritas, duplicadas), top de competencias con una **búsqueda de texto independiente** para validar a la IA, y una oferta real cruda y clasificada. API: `GET /admin/data-audit`.
 - **Concepto — validar contra una medición independiente:** para no confiar a ciegas en la IA se compara su conteo con una búsqueda simple de la palabra en la descripción.
 
 ## Solo ofertas vigentes, Gemini arreglado y alias unificados
 
 - **Migración 0009:** las vistas materializadas ahora exigen `is_active`: las ofertas cerradas (204 contadas por error) ya no suman a ningún porcentaje. También se ampliaron los rubros no-IT que descarta (energía solar, ingenierías civil/mecánica/eléctrica/química, manufactura, farma).
-- **Alias:** variantes como "Experiencia en AWS" o "SQL databases" se fusionaron con `AWS` y `SQL` (`data/merge-aliases.sql`) y quedaron como alias para que las próximas clasificaciones las reconozcan.
+- **Alias:** variantes como "Experiencia en AWS" o "SQL databases" se fusionaron con `AWS` y `SQL` (`scripts/merge-aliases.sql`) y quedaron como alias para que las próximas clasificaciones las reconozcan.
 - **Gemini en el clasificador:** fallaba por dos causas: el esquema JSON era demasiado grande para forzarlo en el servidor de Gemini ("too many states"; ahora se pide JSON, se incluye el esquema como texto y se valida con Pydantic) y el modelo viejo ya no existe. La capa gratis permite solo 20 consultas por día por modelo (y 5 por minuto), así que **no alcanza para vaciar el backlog**: se sigue con Ollama en tandas con pausas para no calentar la placa. `CLASSIFIER_PRIMARY=gemini` y `CLASSIFIER_GEMINI_ONLY=1` quedan como opciones.
 - **Prioridad:** la cola clasifica primero las ofertas vigentes de los últimos 90 días, que son las que cuentan.
 - **Test del ejemplo:** `shares.test.ts` verifica el ejemplo de 6 ofertas (Python 100%, Inglés 67%, TypeScript 50%); el mismo ejemplo está explicado en `/admin/datos`.
@@ -438,7 +438,7 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 ## Auditoría de recall del clasificador y Perfil comodín por secciones
 
-- **Auditoría (60 ofertas al azar):** se comparó lo que extrajo la IA contra una búsqueda de texto de cada tecnología aprobada. La IA local (7B) encontraba solo ~40% de las tecnologías que aparecen en el texto: copiaba frases enteras ("JavaScript y/o Python", "SQL (PostgreSQL)") que quedaban "sin aprobar" y no contaban. El script es `data/audit-recall.mjs`.
+- **Auditoría (60 ofertas al azar):** se comparó lo que extrajo la IA contra una búsqueda de texto de cada tecnología aprobada. La IA local (7B) encontraba solo ~40% de las tecnologías que aparecen en el texto: copiaba frases enteras ("JavaScript y/o Python", "SQL (PostgreSQL)") que quedaban "sin aprobar" y no contaban. El script es `scripts/audit-recall.mjs`.
 - **Corrección (`classification/enrich.ts`):** después de clasificar, se buscan en el texto las tecnologías aprobadas (con alias) que la IA no extrajo y se agregan como requisito, heredando indispensable/deseable de la frase donde estaban. Nombres ambiguos (Go, C, R, Express, Spark, Swift, Excel, Agile) solo entran por alias. `npm run enrich` lo aplica a todo lo ya clasificado; `npm run classify` lo hace al clasificar. Limitación: cuenta cualquier mención (también una incidental), igual que la definición del %.
 - **Perfil comodín por secciones:** Tecnologías (en qué especializarte) → Habilidades → Combinaciones ganadoras → Lo que realmente se espera → Evidencia. Cada tipo tiene su propio top (`topByType`), así no se quitan lugares.
 

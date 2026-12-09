@@ -1,5 +1,7 @@
 # Radar de demanda tech
 
+[![CI](https://github.com/TomasGervasoni/radar-demanda-tech/actions/workflows/ci.yml/badge.svg)](https://github.com/TomasGervasoni/radar-demanda-tech/actions/workflows/ci.yml)
+
 [English version](README.en.md)
 
 Plataforma web y app móvil que analiza con IA ofertas de trabajo y proyectos freelance para medir qué tecnologías, habilidades blandas, certificaciones y evidencias pide el mercado. Su centro es el Perfil comodín: lo mínimo que piden más de la mitad de las ofertas de los últimos 90 días.
@@ -18,6 +20,10 @@ Plataforma web y app móvil que analiza con IA ofertas de trabajo y proyectos fr
 - Solo cuentan ofertas de IT en los porcentajes
 
 ![Perfil comodín](docs/img/perfil-comodin.png)
+
+### App móvil
+
+<img src="docs/img/movil-perfil-comodin.png" alt="Perfil comodín" width="250"> <img src="docs/img/movil-ofertas.png" alt="Ofertas compatibles" width="250"> <img src="docs/img/movil-combinaciones.png" alt="Combinaciones ganadoras" width="250">
 
 ## Fuentes de datos
 
@@ -61,6 +67,7 @@ Requisitos: Node.js 24, Docker Desktop, Python 3.13 y Ollama con el modelo qwen2
 - Toda entrada validada con esquemas compartidos
 - Tests y CI en cada push
 - Las interfaces siguen las 10 heurísticas de Nielsen, sobre todo la visibilidad del estado (skeletons, botones con estado, estado de conexión en el móvil)
+- Desarrollo asistido por IA (Claude, Gemini CLI y Codex CLI) en tareas acotadas; cada cambio se revisa con typecheck y tests
 - Bitácora de aprendizaje en [docs/bitacora.md](docs/bitacora.md)
 
 ## Comandos
@@ -77,5 +84,5 @@ MIT, ver [LICENSE](LICENSE).
 
 ## Autor
 
-Tomás Gervasoni.
+Tomás Gervasoni · [GitHub](https://github.com/TomasGervasoni)
 

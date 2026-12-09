@@ -1,6 +1,6 @@
 # Guía de aprendizaje del Radar de Demanda Tech
 
-¡Hola, Tomás! Esta guía está pensada especialmente para vos. Aunque estés dando tus primeros pasos en la programación, este proyecto es tuyo y acá vas a entender cómo se conecta cada pieza sin rodeos ni jerga innecesaria. Cada vez que aparezca un término técnico por primera vez, lo vamos a explicar con una frase simple y una analogía de la vida cotidiana.
+Esta guía está pensada para quien recién empieza a programar: acá se entiende cómo se conecta cada pieza sin rodeos ni jerga innecesaria. Cada vez que aparezca un término técnico por primera vez, lo vamos a explicar con una frase simple y una analogía de la vida cotidiana.
 
 ---
 
@@ -33,7 +33,7 @@ Por cada capa, te proponemos un orden de lectura de 3 a 6 archivos reales de tu 
 | `db/migrations/0006_identidad.sql` | Guarda las cuentas de usuario, sus contraseñas protegidas y sus preferencias guardadas. | Restricciones de unicidad y registros. |
 | `db/migrations/0007_admin.sql` | Agrega las herramientas para que el administrador audite y corrija los datos que la inteligencia artificial extrajo mal. | Auditoría y control de cambios. |
 
-* **Ejercicio seguro para Tomás:** Abrí `db/migrations/0005_analitica.sql` y leé los nombres de las columnas que forman los rankings. No modifiques nada todavía, solo identificalas. Luego ejecutá en tu terminal:
+* **Ejercicio seguro:** Abrí `db/migrations/0005_analitica.sql` y leé los nombres de las columnas que forman los rankings. No modifiques nada todavía, solo identificalas. Luego ejecutá en tu terminal:
   ```bash
   npm run typecheck
   ```
@@ -53,7 +53,7 @@ Por cada capa, te proponemos un orden de lectura de 3 a 6 archivos reales de tu 
 | `packages/shared/src/analytics.ts` | Guarda los umbrales numéricos de las reglas de negocio (ej. qué porcentaje define una coincidencia). | Constantes configurables. |
 | `packages/shared/src/user.ts` | Define las reglas para registrarse, iniciar sesión y guardar preferencias de usuario. | Validación de credenciales. |
 
-* **Ejercicio seguro para Tomás:** Abrí `packages/shared/src/analytics.ts` y buscá la sección de umbrales (`THRESHOLDS`). Cambiá temporalmente un número de porcentaje de coincidencia. Ejecutá en tu terminal:
+* **Ejercicio seguro:** Abrí `packages/shared/src/analytics.ts` y buscá la sección de umbrales (`THRESHOLDS`). Cambiá temporalmente un número de porcentaje de coincidencia. Ejecutá en tu terminal:
   ```bash
   npm test
   ```
@@ -74,7 +74,7 @@ Por cada capa, te proponemos un orden de lectura de 3 a 6 archivos reales de tu 
 | `apps/api/src/modules/classification/client.ts` | Es el cliente HTTP que llama por debajo al servicio en Python para clasificar las ofertas con IA. | Comunicación entre servicios (HTTP fetch). |
 | `apps/api/src/modules/identity/routes.ts` | Maneja las rutas de registro, inicio de sesión y verificación de tokens de seguridad. | Autenticación y cookies/tokens. |
 
-* **Ejercicio seguro para Tomás:** Abrí `apps/api/src/app.ts` y observá cómo se configuran las rutas básicas. Ejecutá en tu terminal:
+* **Ejercicio seguro:** Abrí `apps/api/src/app.ts` y observá cómo se configuran las rutas básicas. Ejecutá en tu terminal:
   ```bash
   npm run typecheck
   ```
@@ -93,7 +93,7 @@ Por cada capa, te proponemos un orden de lectura de 3 a 6 archivos reales de tu 
 | `services/classifier/app/providers.py` | Conecta con Ollama (en tu computadora) o con Gemini (de respaldo) para hacer la magia de la IA. | Patrón proveedor / interfaz común. |
 | `services/classifier/tests/test_classifier.py` | Pruebas automáticas que aseguran que el clasificador responde correctamente ante textos de prueba. | Tests unitarios con `pytest`. |
 
-* **Ejercicio seguro para Tomás:** Abrí `services/classifier/tests/test_classifier.py` para ver cómo se comprueba que la IA funciona bien con datos simulados. (Para correr los tests de Python, podés usar pytest dentro de la carpeta del servicio).
+* **Ejercicio seguro:** Abrí `services/classifier/tests/test_classifier.py` para ver cómo se comprueba que la IA funciona bien con datos simulados. (Para correr los tests de Python, podés usar pytest dentro de la carpeta del servicio).
 
 ---
 
@@ -109,7 +109,7 @@ Por cada capa, te proponemos un orden de lectura de 3 a 6 archivos reales de tu 
 | `apps/web/src/components/FilterForm.tsx` | El formulario con filtros (por seniority, modalidad, etc.) para afinar la búsqueda. | Formularios y manejo de eventos. |
 | `apps/web/src/lib/client.ts` | El puente que hace las peticiones HTTP desde el navegador hacia la API. | Cliente HTTP centralizado. |
 
-* **Ejercicio seguro para Tomás:** Abrí `apps/web/src/components/FilterForm.tsx` y leé los textos de las etiquetas que ve el usuario en pantalla. Luego ejecutá:
+* **Ejercicio seguro:** Abrí `apps/web/src/components/FilterForm.tsx` y leé los textos de las etiquetas que ve el usuario en pantalla. Luego ejecutá:
   ```bash
   npm run typecheck
   ```
@@ -129,7 +129,7 @@ Por cada capa, te proponemos un orden de lectura de 3 a 6 archivos reales de tu 
 | `apps/mobile/src/lib/api.ts` | El cliente que se conecta a la API desde el dispositivo móvil usando tokens de seguridad. | Cabeceras de autorización HTTP. |
 | `apps/mobile/src/lib/offline.ts` | Guarda y recupera datos del almacenamiento local del teléfono y encola acciones sin red. | Caché local y cola de sincronización. |
 
-* **Ejercicio seguro para Tomás:** Abrí `apps/mobile/src/components/ConnectionBanner.tsx` para ver cómo la app detecta si hay conexión a internet. Luego ejecutá:
+* **Ejercicio seguro:** Abrí `apps/mobile/src/components/ConnectionBanner.tsx` para ver cómo la app detecta si hay conexión a internet. Luego ejecutá:
   ```bash
   npm run typecheck
   ```

@@ -1,7 +1,7 @@
 # Estándares de calidad
 
 Una etapa está **terminada** solo cuando cumple todo lo de esta página **y
-Tomás la aprueba**. Si algo no se cumple, la etapa sigue abierta.
+el autor la aprueba**. Si algo no se cumple, la etapa sigue abierta.
 
 ## 1. Definición de terminado (todas las etapas)
 
@@ -18,7 +18,7 @@ Tomás la aprueba**. Si algo no se cumple, la etapa sigue abierta.
 - Cada paso tiene su commit, con mensaje en español.
 - El paso está explicado en `docs/bitacora.md`: qué se tocó, dónde y el
   concepto detrás, para poder defenderlo en una entrevista.
-- **Aprobación de Tomás** antes de cerrar la etapa.
+- **Aprobación del autor** antes de cerrar la etapa.
 
 ## 2. Código
 

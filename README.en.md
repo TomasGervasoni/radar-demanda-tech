@@ -1,5 +1,7 @@
 # Radar de demanda tech
 
+[![CI](https://github.com/TomasGervasoni/radar-demanda-tech/actions/workflows/ci.yml/badge.svg)](https://github.com/TomasGervasoni/radar-demanda-tech/actions/workflows/ci.yml)
+
 [Versión en español](README.md)
 
 Web platform and mobile app that analyzes job offers and freelance projects with AI to measure what technologies, soft skills, certifications, and evidence the market is asking for. Its center is the Wildcard Profile: the minimum requested by more than half of job offers in the last 90 days.
@@ -18,6 +20,10 @@ Web platform and mobile app that analyzes job offers and freelance projects with
 - Only IT listings count toward percentages
 
 ![Wildcard profile](docs/img/perfil-comodin.png)
+
+### Mobile app
+
+<img src="docs/img/movil-perfil-comodin.png" alt="Wildcard profile" width="250"> <img src="docs/img/movil-ofertas.png" alt="Matching offers" width="250"> <img src="docs/img/movil-combinaciones.png" alt="Winning combinations" width="250">
 
 ## Data sources
 
@@ -62,6 +68,7 @@ Requirements: Node.js 24, Docker Desktop, Python 3.13, and Ollama with the qwen2
 - Tests and CI on every push
 - The interfaces follow the 10 Nielsen heuristics, especially visibility of state (skeletons, stateful buttons, mobile connection status)
 - Learning log in [docs/bitacora.md](docs/bitacora.md) (in Spanish)
+- AI-assisted development (Claude, Gemini CLI and Codex CLI) on small, well-scoped tasks; every change is reviewed with typecheck and tests
 
 ## Commands
 
@@ -77,5 +84,5 @@ MIT, see [LICENSE](LICENSE).
 
 ## Author
 
-Tomás Gervasoni.
+Tomás Gervasoni · [GitHub](https://github.com/TomasGervasoni)
 

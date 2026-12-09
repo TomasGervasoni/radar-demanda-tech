@@ -6,14 +6,22 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 
 - `admin.ts` Esquema para ImportRun · `ImportRunSchema, ImportRun, PendingCompetencySchema, PendingCompetency, ApproveCompetencySchema, ApproveCompetency, MergeCompetencySchema, MergeCompetency, …`
 - `analytics.ts` Umbrales de las reglas de negocio (configurables). · `THRESHOLDS, StatsFilterSchema, StatsFilter, CompetencyRefSchema, ShareItemSchema, ShareItem, CertificationSuggestionSchema, CertificationSuggestion, …`
+- `applications.test.ts` 
+- `applications.ts` Postulaciones con cualquier IA, sin APIs ni credenciales: la app arma un prompt con las ofertas, el usuario lo · `ApplyStatusSchema, ApplyStatus, ApplyResultSchema, ApplyResult, ApplyResultsSchema, ApplyResults, ApplyOutcomeSchema, ApplyOutcome, …`
+- `ask.ts` RAG sobre las ofertas guardadas: una pregunta en lenguaje natural y una respuesta con las ofertas que la sustentan. · `AskInputSchema, AskInput, AskSourceSchema, AskSource, AskResultSchema, AskResult`
 - `classification.ts` Contrato entre el clasificador (Python) y la API (Node). · `PROFILES, ProfileSchema, Profile, CompetencyTypeSchema, CompetencyType, RequirementKindSchema, RequirementKind, RequirementSchema, …`
 - `cv.test.ts` 
 - `cv.ts` Importación del perfil desde el CV SIN darle nada sensible a la app: el usuario copia un prompt, lo pega · `CvImportInputSchema, CvImportInput, CvImportResultSchema, CvImportResult, CvJsonSchema, CvJson, buildCvPrompt, parseCvJson, …`
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
 - `job.test.ts` Borrador generado con Ollama (qwen2.5-coder:7b) y corregido a mano:
 - `job.ts` Esquemas de una oferta de trabajo, compartidos por la API, la web y la app. · `SOURCE_SLUGS, SourceSlugSchema, SourceSlug, SenioritySchema, Seniority, WorkModeSchema, WorkMode, JobTypeSchema, …`
-- `roles.ts` Un rol (perfil) del mercado: qué conocimientos lo definen y qué certificaciones sirven para entrar. · `MarketRoleSchema, MarketRole, RolesReportSchema, RolesReport, RoleFitSchema, RoleFit, RoleFitReportSchema, RoleFitReport`
+- `plan-text.test.ts` 
+- `plan-text.ts` Frase del plan de aprendizaje según el tipo de competencia: la experiencia no se "aprende" ni el portfolio se · `planPhrase`
+- `roles.test.ts` 
+- `roles.ts` Un rol (perfil) del mercado: qué conocimientos lo definen y qué certificaciones sirven para entrar. · `MarketRoleSchema, MarketRole, RolesReportSchema, RolesReport, RoleFitSchema, RoleFit, RoleFitReportSchema, RoleFitReport, …`
 - `status.ts` Estado del entorno de desarrollo y consumo de las IAs, para el panel de supervisión. · `StatusCheckSchema, StatusCheck, AiUsageSchema, AiUsage, StatusSchema, Status, DataAuditSchema, DataAudit`
+- `uncompared.test.ts` 
+- `uncompared.ts` El % de coincidencia solo compara palabras clave (tecnologías, habilidades, etc. indispensables). · `TITLE_ACCEPTS_STUDENTS, TITLE_OR_EQUIVALENT, TITLE_REQUIRED, detectTitle, detectUncompared, yearsRequired, userYears`
 - `user.ts` Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. · `CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, Me, UserCompetencyInputSchema, …`
 
 ## apps/api/src
@@ -42,7 +50,10 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/classification/enrich.test.ts` 
 - `modules/classification/enrich.ts` Enriquecimiento determinista de la clasificación. La IA local (7B) a veces copia frases enteras · `TechMatcher, buildMatcher, findMentions, loadMatchers, enrichJob`
 - `modules/classification/export-dataset.ts` `npm run ml:export`: vuelca las ofertas ya clasificadas a data/ml/dataset.jsonl (una por línea) para entrenar
-- `modules/classification/repository.ts` Módulo de Clasificación: escribe requirement, requirement_option y los campos de IA de job. · `PendingJob, pendingJobs, countPending, saveClassification, markNeedsReview`
+- `modules/classification/light.test.ts` 
+- `modules/classification/light.ts` Clasificación liviana, sin LLM: el rol lo decide el modelo de ML propio y las tecnologías salen de buscar en el · `Kind, kindForMention, LightResult, techKinds, saveLight`
+- `modules/classification/repository.ts` Módulo de Clasificación: escribe requirement, requirement_option y los campos de IA de job. · `PendingJob, pendingJobs, countPending, saveClassification, markNeedsReview, applyTitleRoleRules`
+- `modules/classification/run-classify-light.ts` `npm run classify:light`: clasifica TODAS las ofertas pendientes sin LLM (modelo de ML + catálogo por texto).
 - `modules/classification/run-classify.ts` `npm run classify [-- cantidad]`: clasifica ofertas pendientes con el servicio en Python.
 - `modules/classification/run-enrich.ts` `npm run enrich`: aplica el enriquecimiento a todas las ofertas ya clasificadas (se puede repetir sin duplicar).
 - `modules/identity/make-admin.ts` Uso: npm run make-admin -- email@ejemplo.com. Da rol de admin a una cuenta existente.
@@ -53,6 +64,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/ingestion/exchange-rates.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/ingestion/exchange-rates.ts` Cotizaciones de ExchangeRate-API (gratis, requiere atribución, no se redistribuyen). · `EXCHANGE_RATE_API, RatesResponseSchema, fetchUsdRates, HOURS_PER_MONTH, toMonthlyUsd`
 - `modules/ingestion/html.ts` Convierte HTML simple de una oferta a texto plano legible (sin etiquetas). · `htmlToText`
+- `modules/ingestion/import-source.test.ts` 
 - `modules/ingestion/import-source.ts` Importa una fuente y registra la ejecución (RF-01, RF-02). · `importSource`
 - `modules/ingestion/non-it-filter.test.ts` 
 - `modules/ingestion/non-it-filter.ts` Descarta por título las ofertas que claramente no son de IT (ventas, marketing, RR. HH., · `looksNonIt`
@@ -67,12 +79,17 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/ingestion/sources/hn.ts` Importador de Hacker News (https://hacker-news.firebaseio.com/v0). · `HN_API, parseRawJob, toJobInput, hnAdapter`
 - `modules/ingestion/sources/remotive.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados y corregidos por Claude.
 - `modules/ingestion/sources/remotive.ts` Importador de Remotive (https://remotive.com/api/remote-jobs). · `REMOTIVE_API, RemotiveResponseSchema, parseRawJob, toJobInput, remotiveAdapter`
+- `modules/rag/answer.test.ts` 
+- `modules/rag/answer.ts` Prepara las ofertas y la pregunta para el asistente de búsqueda laboral. · `buildPrompt, extractiveAnswer, FetchLike, answerQuestion`
+- `modules/rag/routes.ts` RAG sobre las ofertas guardadas: busca las más relevantes (texto completo de Postgres) y, si hay clave de Gemini, · `registerRagRoutes`
+- `modules/rag/search.test.ts` 
+- `modules/rag/search.ts` Busca ofertas activas por relevancia y, si hace falta, relaja la consulta con OR. · `JobHit, searchJobs`
 - `modules/recommendation/progress.test.ts` Borrador de Ollama corregido: faltaban campos de los tipos y las expectativas no seguían la regla.
 - `modules/recommendation/progress.ts` RN-20 / RN-21: compara el Perfil comodín con lo que el usuario ya tiene. · `buildProgress`
-- `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, approvedNames, addUserCompetenciesByName, searchCompetencies, feed, unlocks, setTracking`
+- `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, approvedNames, addUserCompetenciesByName, searchCompetencies, compatibleJobsByRole, feed, unlocks, …`
 - `modules/recommendation/role-fit.test.ts` 
 - `modules/recommendation/role-fit.ts` Encaje de una persona con un rol: de lo que define al rol (sus tecnologías y habilidades más · `scoreRoleFit, rankRoleFits`
-- `modules/recommendation/routes.ts` `registerRecommendationRoutes`
+- `modules/recommendation/routes.ts` Ofertas reales de cada rol que el usuario ya cumple al 100%: si hay alguna, está listo para postularse a ese rol. · `registerRecommendationRoutes`
 - `modules/status/cli.ts` 
 - `modules/status/collect.test.ts` 
 - `modules/status/collect.ts` Lee el uso de IAs desde el archivo de logs de JSONL. · `readUsage, collectStatus`
@@ -87,20 +104,24 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/ofertas/page.tsx` `metadata`
 - `app/page.tsx` Portada: el Perfil comodín (CU-12, HU-11 sin cuenta).
 - `app/perfil/page.tsx` `metadata`
+- `app/preguntar/page.tsx` `metadata`
 - `app/ranking/page.tsx` Panel público: ranking por perfil, tipo, país y modalidad (CU-04, HU-04). · `metadata`
 - `app/roles/page.tsx` Un rol es el tipo de puesto (DevOps, Datos, QA...). Cada oferta se clasifica en uno. · `metadata`
 - `components/AdminGate.tsx` Evita mostrar una página de administración si la sesión no tiene rol admin. · `AdminGate`
 - `components/AdminPanel.tsx` El rol se verifica en la API en cada pedido; acá solo evitamos mostrar un panel que va a fallar. · `AdminPanel`
 - `components/AdminTables.tsx` Borrador de Ollama corregido: usaba OkSchema como función, redefinía el esquema de auditoría · `ImportRuns, AuditLog`
+- `components/ApplyTools.tsx` Dos acciones para trabajar con cualquier IA (sin APIs ni credenciales): copiar las ofertas con un prompt y pegar · `ApplyTools`
+- `components/AskJobs.tsx` `AskJobs`
 - `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
 - `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
 - `components/CvImport.tsx` Importar el perfil desde el CV sin dar claves ni mandar el CV a nuestro servidor: el usuario copia el prompt, · `CvImport`
 - `components/DataAuditPanel.tsx` Barra horizontal proporcional a `max`, con el número absoluto al lado. · `DataAuditPanel`
 - `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
+- `components/DonateFooter.tsx` Bloque discreto al final de cada página. Solo aparece si NEXT_PUBLIC_DONATE_URL está configurada. · `DonateFooter`
 - `components/EducationPanel.tsx` Formación que piden las ofertas, combinaciones ganadoras (con filtro) y claves del éxito. · `EducationPanel`
 - `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
 - `components/Expectations.tsx` Interpretación (no es un dato medido): qué suele evaluarse de verdad en la entrevista técnica. · `Expectations`
-- `components/Feed.tsx` Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
+- `components/Feed.tsx` (Vercel instala con package-lock.json sincronizado.) Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
 - `components/FilterForm.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `FilterForm`
 - `components/MyProfile.tsx` Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se · `MyProfile`
 - `components/Owned.tsx` Ids de las competencias que la persona ya cargó. Vacío si no hay sesión (la página sigue siendo pública). · `OwnedProvider, useOwned`
@@ -111,11 +132,12 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
 - `components/StatusPanel.tsx` `StatusPanel`
 - `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
-- `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. · `TypeSection, specializeHint`
+- `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. · `TypeSection`
 - `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation, getRoles`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
 - `lib/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `lib/filters.ts` Nombres en español para mostrar (heurística 2: el lenguaje del usuario). · `PROFILE_LABELS, PROFILE_OPTIONS, parseFilters`
+- `lib/hints.ts` Frase corta con las tecnologías para empezar. · `specializeHint`
 
 ## apps/mobile/src
 
@@ -123,9 +145,11 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/cuenta.tsx` Borrador de Ollama corregido: tragaba todos los errores (catch vacío con any), los textos del
 - `app/index.tsx` Inicio: el Perfil comodín (público) y, con sesión, el avance del usuario hacia él.
 - `app/ofertas.tsx` Feed: primero lo compatible al 100%, después lo de 60% a 99% con lo que falta.
+- `components/ApplyTools.tsx` Copiar las ofertas para tu IA y pegar el JSON de resultados (sin APIs ni credenciales). Con vista previa y confirmación. · `ApplyTools`
 - `components/CompetencyEditor.tsx` Agregar y quitar competencias del perfil a mano. Cada cambio se guarda al instante (con estado visible). · `CompetencyEditor`
 - `components/ConnectionBanner.tsx` Siempre a la vista: si hay conexión, si hay cambios esperando y cuándo se sincronizó. · `ConnectionBanner`
 - `components/CvImport.tsx` Importar el perfil desde el CV sin claves ni mandar el CV a nuestro servidor: se copia el prompt, se usa con el CV · `CvImport`
+- `components/DonateFooter.tsx` Bloque discreto al final de cada pantalla. Solo aparece si EXPO_PUBLIC_DONATE_URL está configurada. · `DonateFooter`
 - `components/ErrorBox.tsx` Error para el usuario: siempre un mensaje claro en español. En desarrollo (__DEV__) se suma un · `ErrorBox, describeError`
 - `components/RoleViews.tsx` Qué define a cada rol (sus conocimientos más incluidos) y las certificaciones que sirven para entrar. · `RolesCard, RoleFit`
 - `components/theme.ts` `colors, common`
@@ -163,14 +187,19 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0011_filtro_gestion.sql` Filtro de roles de gestión / no ingeniería. Una oferta con título de gestión (manager, lead, director,
 - `0012_revierte_filtro_gestion.sql` Revierte el filtro de gestión (0011): las ofertas de manager/director/product SÍ cuentan, porque piden conocimiento
 - `0013_conceptos_tecnicos.sql` Conceptos técnicos que piden también los puestos de gestión (manager, director, product): estructuras de
+- `0014_nota_seguimiento.sql` Nota opcional del seguimiento de una oferta (por qué se descartó, cómo se postuló...). La completa la IA del
+- `0015_clasificacion_por_reglas.sql` Clasificación liviana (sin LLM) para la importación automática en la nube: el catálogo por texto + el modelo de ML
+- `0016_rol_fde_y_llms.sql` Rol "Forward Deployed Engineer" (FDE) y conceptos de IA generativa en el catálogo.
 
 ## scripts
 
+- `audit-recall.mjs` Auditoría de recall: compara las tecnologías que extrajo la IA contra una búsqueda de texto de todas las
 - `codex-task.sh` !/usr/bin/env bash
 - `gemini-task.sh` !/usr/bin/env bash
 - `import-diario.ps1` Importación diaria (la dispara el Programador de tareas de Windows a las 6:00).
 - `index-codigo.mjs` Genera docs/INDEX.md: cada archivo de código con la primera línea de su comentario principal.
 - `log-ia.mjs` Registra una llamada a una IA de programación en data/logs/ia-usage.jsonl (no se versiona).
+- `merge-aliases.sql` 
 - `ml-train.mjs` `npm run ml:train`: entrena el modelo propio con el Python del entorno virtual del clasificador.
 - `movil-usb.ps1` >
 - `ollama-gen.sh` !/usr/bin/env bash

@@ -2,7 +2,7 @@
 
 Las etapas van **en orden y sin fechas**: se avanza de corrido hasta que todo
 funcione. Cada etapa termina con un **entregable demostrable** y se cierra
-recién cuando Tomás la aprueba, después de verificar que cumple los
+recién cuando el autor la aprueba, después de verificar que cumple los
 [estándares de calidad](estandares-de-calidad.md).
 
 Orden general (del documento de requerimientos): ingesta e IA → API → web →

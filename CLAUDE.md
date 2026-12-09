@@ -111,23 +111,14 @@ Detalle en `docs/estandares-de-calidad.md`. Resumen obligatorio:
   estado de conexión y sincronización en el móvil, y fuente y fecha de
   actualización en cada dato del panel.
 - Cada paso se explica en `docs/bitacora.md` (qué se tocó, dónde y el
-  concepto), porque Tomás está aprendiendo TypeScript, React y Power BI.
+  concepto), porque el proyecto también es una forma de aprender TypeScript, React y Power BI.
 
-## Ahorro de tokens
+## Flujo de trabajo con asistentes de IA
 
 - **Antes de abrir archivos, leer `docs/INDEX.md`** (mapa de cada archivo con su propósito y exports). Regenerarlo con `node scripts/index-codigo.mjs` al agregar archivos.
-
-- **Gemini CLI y Codex CLI programan, Claude revisa.** Las tareas de código se escriben chicas y
-  precisas (un archivo o una función, con rutas y firmas) en un archivo de texto y se ejecutan
-  con `bash scripts/gemini-task.sh tarea.txt` o `bash scripts/codex-task.sh tarea.txt` (siguen
-  `GEMINI.md` y `AGENTS.md`). Repartir según límites: si uno agota su cupo o falla, usar el otro.
-  Claude revisa con
-  `git diff`, typecheck y tests, y corrige solo lo necesario.
-- **Ollama** (`qwen2.5-coder:7b`) queda para clasificar ofertas; programando resultó flojo.
-- **Modelos:** Sonnet para el trabajo mecánico; Opus solo para revisar o decidir.
-- Una sesión nueva (o `/compact`) por etapa, para no arrastrar todo el historial.
-- Validar los cambios con `npm run typecheck` y los tests en vez de releer
-  archivos enteros para comprobarlos.
+- Las tareas de código se escriben chicas y precisas (un archivo o una función, con rutas y firmas) y se delegan a Gemini CLI o Codex CLI (`scripts/gemini-task.sh`, `scripts/codex-task.sh`; reglas en `GEMINI.md` y `AGENTS.md`). Claude revisa con `git diff`, typecheck y tests, y corrige solo lo necesario.
+- Ollama (`qwen2.5-coder:7b`) se usa para clasificar ofertas, no para programar.
+- Validar los cambios con `npm run typecheck` y los tests en vez de releer archivos enteros.
 
 ## Comandos
 
