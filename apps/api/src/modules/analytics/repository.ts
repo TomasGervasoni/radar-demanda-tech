@@ -2,7 +2,7 @@ import type pg from "pg";
 import { THRESHOLDS } from "@radar/shared";
 import type { CompetencyType, DataStatus, Ranking, SourceSlug, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
 import { recommendCertifications } from "./certifications.ts";
-import { CONCEPTS, TEXT_CONCEPTS, conceptOf, textConcepts } from "./concepts.ts";
+import { CONCEPTS, CONCEPT_COVERED_BY, TEXT_CONCEPTS, conceptOf, coveredByForConcept, textConcepts } from "./concepts.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
 
 /** Módulo de Analítica: solo lee las vistas materializadas. */
@@ -43,25 +43,26 @@ interface JobTextRow { job_id: number; text: string }
 interface TextRequirementRow { job_id: number; name: string }
 
 /** Une competencias del catálogo y conceptos del texto contando cada oferta una sola vez. */
-export function mergeTextConceptCounts(rows: RequirementRow[], textRows: TextRequirementRow[]): { id: number; name: string; group: "technology" | "concept"; jobs: number }[] {
-  const counts = new Map<string, { id: number; group: "technology" | "concept"; jobs: Set<number> }>();
+export function mergeTextConceptCounts(rows: RequirementRow[], textRows: TextRequirementRow[]): { id: number; name: string; group: "technology" | "concept"; jobs: Set<number>; variants: Set<string> }[] {
+  const counts = new Map<string, { id: number; group: "technology" | "concept"; jobs: Set<number>; variants: Set<string> }>();
   for (const row of rows) {
     if (row.competency_type !== "technology") continue;
     const concept = row.competency_name === "LLMs" ? "LLMs / IA generativa" : conceptOf(row.competency_name);
     const name = concept ?? row.competency_name;
     const group = concept === null ? "technology" : "concept";
-    const entry = counts.get(name) ?? { id: row.competency_id ?? 0, group, jobs: new Set<number>() };
+    const entry = counts.get(name) ?? { id: row.competency_id ?? 0, group, jobs: new Set<number>(), variants: new Set<string>() };
     entry.jobs.add(row.job_id);
+    if (group === "concept") entry.variants.add(row.competency_name);
     counts.set(name, entry);
   }
   for (const row of textRows) {
     const conceptIndex = TEXT_CONCEPTS.findIndex((concept) => concept.name === row.name);
     if (conceptIndex < 0) continue;
-    const entry = counts.get(row.name) ?? { id: -(100 + conceptIndex), group: "concept", jobs: new Set<number>() };
+    const entry = counts.get(row.name) ?? { id: -(100 + conceptIndex), group: "concept", jobs: new Set<number>(), variants: new Set<string>() };
     entry.jobs.add(row.job_id);
     counts.set(row.name, entry);
   }
-  return [...counts].map(([name, entry]) => ({ id: entry.id, name, group: entry.group, jobs: entry.jobs.size }));
+  return [...counts].map(([name, entry]) => ({ id: entry.id, name, group: entry.group, jobs: entry.jobs, variants: entry.variants }));
 }
 
 async function requirementCounts(db: pg.Pool, where: string, params: unknown[]): Promise<RequirementRow[]> {
@@ -97,9 +98,10 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
       const textConceptIndex = TEXT_CONCEPTS.findIndex((concept) => concept.name === item.name);
       return {
         competency: { id: item.group === "concept" ? (textConceptIndex >= 0 ? -(100 + textConceptIndex) : -(CONCEPTS.findIndex((c) => c.name === item.name) + 1)) : item.id, name: item.name, type: "technology" as const },
-        jobs: item.jobs,
-        share: total === 0 ? 0 : item.jobs / total,
+        jobs: item.jobs.size,
+        share: total === 0 ? 0 : item.jobs.size / total,
         group: item.group,
+        coveredBy: item.group === "technology" ? [item.name] : [...new Set([...(CONCEPT_COVERED_BY[item.name] ?? []), ...item.variants, ...coveredByForConcept(item.name, [])])],
       };
     })
     .sort((a, b) => b.share - a.share || a.competency.name.localeCompare(b.competency.name))

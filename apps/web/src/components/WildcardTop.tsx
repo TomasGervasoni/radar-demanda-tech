@@ -1,7 +1,7 @@
 "use client";
 
 import type { CompetencyType, ShareItem, WildcardProfile } from "@radar/shared";
-import { useOwned } from "./Owned";
+import { useOwned, useOwnedNames } from "./Owned";
 import { ShareBar } from "./ShareBar";
 
 const TITLES: Record<CompetencyType, string> = {
@@ -55,18 +55,27 @@ export function TypeSection({ profile, type, hint }: { profile: WildcardProfile;
 
 /** Top conjunto de tecnologías y conceptos de ingeniería, con porcentaje sobre el filtro. */
 export function TopRequirements({ profile }: { profile: WildcardProfile }) {
-  const owned = useOwned();
+  const ownedNames = useOwnedNames();
   const items = profile.topRequirements;
   if (items.length === 0) return null;
+  const missing = items.filter((item) => !item.coveredBy.some((name) => ownedNames.has(name.toLowerCase())));
+  const loggedIn = ownedNames.size > 0;
   return (
     <section aria-labelledby="top20" className="space-y-3 rounded-md border border-gray-200 p-4">
       <h2 id="top20" className="text-lg font-semibold">Lo más pedido: top 20 de tecnologías y conceptos</h2>
       <p className="text-sm text-gray-700">Porcentaje de las {profile.sampleSize} ofertas de IT que lo piden (100% = todas las ofertas del filtro). Se muestran tecnologías y conceptos de ingeniería agrupados por tema. Los conceptos se detectan también en el texto de la oferta.</p>
+      {loggedIn && (
+        <p role="status" className="rounded bg-emerald-50 p-2 text-sm text-emerald-900">
+          Ya tenés {items.length - missing.length} de {items.length}.{" "}
+          {missing.length === 0 ? "Cubrís todas." : <>Te faltan: <strong>{missing.slice(0, 6).map((item) => item.competency.name).join(", ")}</strong>.</>}
+        </p>
+      )}
       <ol className="grid gap-3 md:grid-cols-2">
         {items.map((item, index) => {
-          const have = item.group === "technology" && item.competency.id >= 0 && owned.has(item.competency.id);
-          return <li key={item.group + item.competency.name} className="p-2">
-            <ShareBar label={(index + 1) + ". " + item.competency.name + (have ? " ✓ ya la tenés" : "")} share={item.share} detail={item.jobs + " ofertas" + (item.group === "concept" ? " · concepto" : "")} />
+          const coveringName = item.coveredBy.find((name) => ownedNames.has(name.toLowerCase()));
+          const have = coveringName !== undefined;
+          return <li key={item.group + item.competency.name} className={loggedIn && !have ? "rounded border border-amber-300 bg-amber-50 p-2" : "p-2"}>
+            <ShareBar label={(index + 1) + ". " + item.competency.name + (have ? " ✓ ya la tenés" : "")} share={item.share} detail={item.jobs + " ofertas" + (item.group === "concept" ? " · concepto" + (have ? " · cuenta por: " + coveringName : "") : "")} />
           </li>;
         })}
       </ol>

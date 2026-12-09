@@ -24,6 +24,33 @@ export const TEXT_CONCEPTS: { name: string; pattern: RegExp }[] = [
   { name: "Enriquecimiento de datos", pattern: /enrichment|enriquecimiento de datos|\benrich\b/i },
 ];
 
+/** Competencias del catálogo que permiten contar cada concepto como cubierto. */
+export const CONCEPT_COVERED_BY: Record<string, string[]> = {
+  "Cloud": ["AWS", "Azure", "Google Cloud", "Cloud"],
+  "Despliegue": ["Docker", "Kubernetes", "CI/CD", "Terraform", "GitHub Actions", "Vercel", "Render"],
+  "Observabilidad y monitoreo": ["Grafana", "Prometheus", "Datadog", "Sentry", "Observabilidad"],
+  "Planificación": ["Scrum", "Kanban", "Agile", "Metodologías ágiles"],
+  "LLMs / IA generativa": ["LLMs", "RAG", "AI Agents", "Prompt Engineering", "LangChain", "OpenAI API", "MCP", "Bases de datos vectoriales"],
+  "Implementación de soluciones": ["Proyectos demostrables", "Portfolio", "GitHub"],
+  "Modularidad": ["Clean Architecture", "SOLID", "Arquitectura hexagonal", "Microservicios"],
+  "Mantenibilidad": ["Clean Code", "SOLID", "Clean Architecture", "Tests automatizados", "Testing"],
+  "Levantamiento de requerimientos": ["Análisis de requerimientos", "Comunicación", "Scrum"],
+  "Bases de datos relacionales (administración y mantenimiento)": ["PostgreSQL", "MySQL", "SQL", "SQL Server", "Oracle", "SQLite"],
+  "Enriquecimiento de datos": ["Python", "ETL", "Pandas"],
+  "Arquitectura de software": [],
+  "Diseño de sistemas": [],
+  "POO / orientación a objetos": [],
+  "SOLID y patrones de diseño": [],
+  "Arquitectura orientada a eventos": [],
+  "Microservicios": ["Microservicios"],
+};
+
+/** Completa las variantes del catálogo que se agruparon en un concepto técnico. */
+export function coveredByForConcept(name: string, variants: string[]): string[] {
+  const names = CONCEPT_COVERED_BY[name] ?? [];
+  return [...new Set([...names, ...variants, name])];
+}
+
 export function textConcepts(text: string): string[] {
   return TEXT_CONCEPTS.filter((concept) => concept.pattern.test(text)).map((concept) => concept.name);
 }
