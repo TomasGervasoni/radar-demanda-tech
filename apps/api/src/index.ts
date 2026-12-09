@@ -10,6 +10,14 @@ import { dataStatus, ranking, trend, wildcardProfile } from "./modules/analytics
 import { listJobs } from "./modules/ingestion/repository.ts";
 
 const pool = createPool();
+const corsOrigins = (process.env["CORS_ORIGINS"] ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter((origin) => origin.length > 0);
+if (corsOrigins.includes("*")) {
+  throw new Error("CORS_ORIGINS no puede incluir el comodín '*'");
+}
+
 const app = buildApp({
   listJobs: (params) => listJobs(pool, params),
   wildcardProfile: (filter) => wildcardProfile(pool, filter),
@@ -17,7 +25,7 @@ const app = buildApp({
   ranking: (filter, limit) => ranking(pool, filter, limit),
   trend: (id, filter) => trend(pool, id, filter),
   dataStatus: () => dataStatus(pool),
-});
+}, { corsOrigins });
 // Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
 await app.register(cookie);
 await app.register(rateLimit, { global: true, max: 300, timeWindow: "1 minute" }); // tope general por IP; login/registro tienen uno más estricto

@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import cors from "@fastify/cors";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { StatsFilterSchema } from "@radar/shared";
@@ -18,6 +19,7 @@ export interface AppDeps {
 
 export interface BuildAppOptions {
   cacheTtlMs?: number;
+  corsOrigins?: string[];
 }
 
 const RankingQuerySchema = StatsFilterSchema.extend({
@@ -36,6 +38,13 @@ const ListJobsQuerySchema = z.object({
 
 export function buildApp(deps: AppDeps, options: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: false, trustProxy: true }); // detrás del proxy de Render/Vercel la IP real viene en X-Forwarded-For
+  if (options.corsOrigins !== undefined && options.corsOrigins.length > 0) {
+    app.register(cors, {
+      origin: options.corsOrigins,
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+    });
+  }
   const publicCache = createTtlCache<unknown>(options.cacheTtlMs ?? 12 * 60 * 60 * 1000);
   const cacheResponse = (key: string, loader: () => Promise<unknown>) => cached(publicCache, key, loader);
   const cacheHeader = "public, s-maxage=43200, stale-while-revalidate=86400"; // los datos públicos se refrescan cada 12 horas

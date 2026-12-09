@@ -35,7 +35,33 @@ function appWithJobs(jobs: JobListItem[]) {
   return { app, calls };
 }
 
+function appWithCors(corsOrigins?: string[]) {
+  return buildApp({
+    listJobs: async () => ({ total: 0, items: [] }),
+    wildcardProfile: async (filter) => ({ sampleSize: 0, insufficientData: true, days: filter.days, threshold: 0.5, items: [], topItems: [], topRequirements: [], topRoles: [], topByType: { technology: [], soft_skill: [], certification: [], evidence: [] }, expectations: { avgRequired: 0, avgNice: 0, core: [], nice: [], certifications: [] } }),
+    ranking: async (filter) => ({ sampleSize: 0, insufficientData: true, days: filter.days, items: [] }),
+    trend: async () => null,
+    dataStatus: async () => ({ classifiedJobs: 0, pendingJobs: 0, sources: [] }),
+  }, corsOrigins === undefined ? {} : { corsOrigins });
+}
+
 describe("API", () => {
+  it("permite únicamente los orígenes CORS configurados", async () => {
+    const app = appWithCors(["http://localhost:8081"]);
+    const allowed = await app.inject({ method: "GET", url: "/health", headers: { origin: "http://localhost:8081" } });
+    const rejected = await app.inject({ method: "GET", url: "/health", headers: { origin: "http://evil.com" } });
+    expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:8081");
+    expect(rejected.headers["access-control-allow-origin"]).toBeUndefined();
+    await app.close();
+  });
+
+  it("no envía cabeceras CORS si no hay orígenes configurados", async () => {
+    const app = appWithCors();
+    const response = await app.inject({ method: "GET", url: "/health", headers: { origin: "http://localhost:8081" } });
+    expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+    await app.close();
+  });
+
   it("GET /health responde ok", async () => {
     const { app } = appWithJobs([]);
     const response = await app.inject({ method: "GET", url: "/health" });
