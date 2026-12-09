@@ -103,13 +103,13 @@ export function Feed() {
     );
   }
 
-  const total = feed.compatible + feed.almost;
+  const total = feed.compatible;
   return (
     <div className="space-y-5">
       <ApplyTools onImported={() => void load(0)} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-gray-700">
-          <strong>{feed.compatible}</strong> recomendadas · <strong>{feed.almost}</strong> no recomendadas (te falta algo indispensable)
+          <strong>{feed.compatible}</strong> ofertas donde cumplís todo lo indispensable
         </p>
         <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-1">
           <button type="button" aria-pressed={hideEnglishReq} onClick={() => setHideEnglishReq((v) => !v)}
@@ -136,15 +136,14 @@ export function Feed() {
             </h2>
             <span className="flex gap-1">
             {item.requiresEnglish && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-900">Pide inglés</span>}
-            <span className={`rounded px-2 py-0.5 text-xs font-medium ${item.coverage === 100 ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>
-              {item.coverage === 100 ? "✓ Cumplís lo indispensable" : "No recomendada: te falta algo indispensable"}
+            <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900">
+              ✓ Cumplís lo indispensable
             </span>
             </span>
           </div>
           <p className="mt-1 text-xs text-gray-600">
             {item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name} · {dateFormat.format(new Date(item.job.publishedAt))}
           </p>
-          {item.coverage !== 100 && item.missing.length > 0 && <p className="mt-2 text-sm text-red-800">Te falta (indispensable): {item.missing.join(", ")}</p>}
           <p className="mt-1 text-xs text-gray-700">
             {item.notCompared.length > 0
               ? <><strong>Revisá en la oferta:</strong> {item.notCompared.join(", ")}.</>

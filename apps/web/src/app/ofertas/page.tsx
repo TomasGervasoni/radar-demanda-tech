@@ -8,7 +8,7 @@ export default function OffersPage() {
     <section>
       <h1 className="text-2xl font-semibold">Ofertas para vos</h1>
       <p className="mb-8 mt-1 text-sm text-gray-600">
-        Primero las recomendadas; también se listan las no recomendadas para que veas qué requisito indispensable te falta.
+        Solo se listan las ofertas donde cumplís todo lo indispensable: si falta algo, el filtro ATS suele descartar la postulación. Mirá en tu plan qué aprender para desbloquear más.
       </p>
       <Feed />
     </section>

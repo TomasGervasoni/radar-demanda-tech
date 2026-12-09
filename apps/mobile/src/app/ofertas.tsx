@@ -23,7 +23,7 @@ const FILTERS: { value: TrackingStatus | null; label: string }[] = [
   { value: "discarded", label: "Descartadas" },
 ];
 
-/** Feed: primero las ofertas recomendadas; las demás muestran qué requisito indispensable falta. */
+/** Feed: muestra ofertas donde se cumplen todos los requisitos indispensables. */
 export default function OffersScreen() {
   const { user } = useSession();
   const { track } = useConnection();
@@ -82,7 +82,7 @@ export default function OffersScreen() {
             </Pressable>
           </View>
           <Text style={common.title} accessibilityRole="header">Ofertas para vos</Text>
-          {data !== null && <Text style={common.muted}>{data.compatible} recomendadas · {data.almost} no recomendadas{feed.savedAt !== null ? ` · ${formatDate(feed.savedAt)}` : ""}</Text>}
+          {data !== null && <Text style={common.muted}>{data.compatible} ofertas donde cumplís todo lo indispensable{feed.savedAt !== null ? ` · ${formatDate(feed.savedAt)}` : ""}</Text>}
           {data === null && feed.loading && <><View style={common.skeleton} /><View style={common.skeleton} /></>}
           {feed.error !== null && <ErrorBox message={feed.error} detail={feed.errorDetail} />}
           {notice !== null && <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text>}
@@ -92,8 +92,8 @@ export default function OffersScreen() {
       renderItem={({ item }) => (
         <View style={common.card}>
           <View style={styles.row}>
-            <Text style={[styles.badge, item.coverage === 100 ? styles.badgeOk : styles.badgeAlmost]}>
-              {item.coverage === 100 ? "✓ Cumplís lo indispensable" : "No recomendada"}
+            <Text style={[styles.badge, styles.badgeOk]}>
+              ✓ Cumplís lo indispensable
             </Text>
             {item.requiresEnglish && <Text style={[styles.badge, styles.badgeEnglish]}>Pide inglés</Text>}
           </View>
@@ -101,7 +101,6 @@ export default function OffersScreen() {
             <Text style={styles.jobTitle}>{item.job.title}</Text>
           </Pressable>
           <Text style={common.muted}>{item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name}</Text>
-          {item.coverage !== 100 && item.missing.length > 0 && <Text style={styles.missing}>Te falta (indispensable): {item.missing.join(", ")}</Text>}
           <Text style={common.muted}>
             {item.notCompared.length > 0
               ? `Se compara solo por palabras clave. Revisá en la oferta: ${item.notCompared.join(", ")}.`

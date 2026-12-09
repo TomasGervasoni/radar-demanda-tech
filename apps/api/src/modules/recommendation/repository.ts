@@ -134,7 +134,7 @@ interface FeedRow {
   missing: string[] | null; bonus: string[] | null; tracking: TrackingStatus | null; tracking_note: string | null; compatible_count: string; total_count: string;
 }
 
-/** RN-10 / RN-11: ofertas al 100% primero, después las de 60% a 99% con lo que falta. */
+/** RN-10 / RN-11: solo incluye ofertas donde se cumplen todos los requisitos indispensables. */
 export async function feed(db: pg.Pool, user: Me, limit: number, offset: number, status: TrackingStatus | null = null) {
   const result = await db.query<FeedRow>(
     `${GROUPS_SQL},
@@ -158,7 +158,7 @@ export async function feed(db: pg.Pool, user: Me, limit: number, offset: number,
        JOIN job j ON j.id = sc.job_id
        JOIN source s ON s.id = j.source_id
        LEFT JOIN job_tracking t ON t.job_id = j.id AND t.user_id = $1
-      WHERE sc.total > 0 AND sc.met * 100 >= sc.total * 60
+      WHERE sc.total > 0 AND sc.met = sc.total
         AND (CASE WHEN $7::text IS NULL THEN t.status IS DISTINCT FROM 'discarded' ELSE t.status = $7 END)
         AND ${PREFERENCES_SQL}
       ORDER BY (sc.met = sc.total) DESC, j.published_at DESC
