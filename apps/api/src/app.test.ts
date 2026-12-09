@@ -27,7 +27,7 @@ function appWithJobs(jobs: JobListItem[]) {
       calls.push(params);
       return { total: jobs.length, items: jobs };
     },
-    wildcardProfile: async (filter) => ({ sampleSize: 40, insufficientData: false, days: filter.days, threshold: 0.5, items: [], topItems: [], topByType: { technology: [], soft_skill: [], certification: [], evidence: [] }, expectations: { avgRequired: 0, avgNice: 0, core: [], nice: [], certifications: [] } }),
+    wildcardProfile: async (filter) => ({ sampleSize: 40, insufficientData: false, days: filter.days, threshold: 0.5, items: [], topItems: [], topRequirements: [], topByType: { technology: [], soft_skill: [], certification: [], evidence: [] }, expectations: { avgRequired: 0, avgNice: 0, core: [], nice: [], certifications: [] } }),
     ranking: async (filter) => ({ sampleSize: 10, insufficientData: true, days: filter.days, items: [] }),
     trend: async () => null,
     dataStatus: async () => ({ classifiedJobs: 0, pendingJobs: 0, sources: [] }),
@@ -79,3 +79,4 @@ describe("API", () => {
     expect(response.statusCode).toBe(404);
   });
 });
+

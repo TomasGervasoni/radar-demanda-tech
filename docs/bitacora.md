@@ -477,3 +477,9 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - Con menos de 30 ofertas un rol muestra "datos insuficientes" (regla del proyecto); FDE tiene ~19 vigentes y crece con la importación diaria.
 - Curso gratis "Jornadas Cloud" (Commit Academy: 3 clases, apuntes y certificado del curso, por mail) en el catálogo de recomendaciones para AWS. Es un certificado del curso, no la certificación oficial de AWS.
 
+
+## Perfil comodín: top 20 de tecnologías y conceptos
+
+- **Qué se tocó:** `apps/api/src/modules/analytics/concepts.ts` (agrupa variantes del catálogo en conceptos: arquitectura, diseño de sistemas, POO, SOLID y patrones, eventos, microservicios), `repository.ts` (`topRequirements`), `packages/shared/src/analytics.ts`, `WildcardTop.tsx` y `page.tsx`.
+- **Concepto:** el 100% es el total de ofertas de IT del filtro; cada requisito muestra qué % de esas ofertas lo pide, contando cada oferta una sola vez aunque nombre varias variantes del mismo concepto.
+- **Verificación:** Python = 271 de 759 ofertas (36%); en el texto aparece en 295 de 978 y todas están extraídas como requisito, así que no está subestimado. Los conceptos agrupados quedan entre 2% y 12%, por eso no entran al top 20.

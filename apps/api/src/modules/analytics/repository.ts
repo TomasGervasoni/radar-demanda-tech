@@ -2,6 +2,7 @@ import type pg from "pg";
 import { THRESHOLDS } from "@radar/shared";
 import type { CompetencyType, DataStatus, Ranking, SourceSlug, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
 import { recommendCertifications } from "./certifications.ts";
+import { CONCEPTS, conceptOf } from "./concepts.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
 
 /** Módulo de Analítica: solo lee las vistas materializadas. */
@@ -37,12 +38,51 @@ export async function competencyCounts(db: pg.Pool, where: string, params: unkno
 
 const ref = (r: CountRow) => ({ id: r.competency_id, name: r.competency_name, type: r.competency_type });
 
+interface RequirementRow { job_id: number; competency_id?: number; competency_name: string; competency_type: CompetencyType }
+interface RequirementCount { id: number; name: string; group: "technology" | "concept"; jobs: number }
+
+/** Cuenta ofertas distintas para cada nombre, aunque una oferta tenga variantes repetidas. */
+export function countDistinct(rows: RequirementRow[]): RequirementCount[] {
+  const counts = new Map<string, { id: number; group: "technology" | "concept"; jobs: Set<number> }>();
+  for (const row of rows) {
+    if (row.competency_type !== "technology") continue;
+    const concept = conceptOf(row.competency_name);
+    const name = concept ?? row.competency_name;
+    const group = concept === null ? "technology" : "concept";
+    const entry = counts.get(name) ?? { id: row.competency_id ?? 0, group, jobs: new Set<number>() };
+    entry.jobs.add(row.job_id);
+    counts.set(name, entry);
+  }
+  return [...counts].map(([name, entry]) => ({ id: entry.id, name, group: entry.group, jobs: entry.jobs.size }));
+}
+
+async function requirementCounts(db: pg.Pool, where: string, params: unknown[]): Promise<RequirementCount[]> {
+  const result = await db.query<RequirementRow>(
+    `SELECT job_id, competency_id, competency_name, competency_type FROM mv_job_competency WHERE ${where}`,
+    params,
+  );
+  return countDistinct(result.rows);
+}
+
 /** RN-19: competencias indispensables en más del 50% de las ofertas del período. */
 export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise<WildcardProfile> {
   const { where, params } = buildFilters(filter);
   const total = await sampleSize(db, where, params);
   const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
   const rows = insufficientData ? [] : await competencyCounts(db, where, params);
+  const requirementRows = insufficientData ? [] : await requirementCounts(db, where, params);
+  const topRequirements = requirementRows
+    .map((item) => {
+      const conceptIndex = CONCEPTS.findIndex((concept) => concept.name === item.name);
+      return {
+        competency: { id: item.group === "concept" ? -(conceptIndex + 1) : item.id, name: item.name, type: "technology" as const },
+        jobs: item.jobs,
+        share: total === 0 ? 0 : item.jobs / total,
+        group: item.group,
+      };
+    })
+    .sort((a, b) => b.share - a.share || a.competency.name.localeCompare(b.competency.name))
+    .slice(0, 20);
   const all = rows
     .map((r) => ({ competency: ref(r), jobs: Number(r.jobs), share: Number(r.jobs) / total, requiredJobs: Number(r.required_jobs) }))
     .sort((a, b) => b.share - a.share);
@@ -69,7 +109,7 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
   const certifications = recommendCertifications(techShares);
   const core = allRequired.filter((i) => i.competency.type === "technology").slice(0, 5);
   return {
-    sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12),
+    sampleSize: total, insufficientData, days: filter.days, threshold: THRESHOLDS.wildcard, items, topItems: all.slice(0, 12), topRequirements,
     topByType: {
       technology: all.filter((i) => i.competency.type === "technology").slice(0, 15),
       soft_skill: all.filter((i) => i.competency.type === "soft_skill").slice(0, 8),

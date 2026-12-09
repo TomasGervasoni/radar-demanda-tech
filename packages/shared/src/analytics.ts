@@ -67,6 +67,7 @@ export const WildcardProfileSchema = z.object({
   items: z.array(ShareItemSchema),
   /** Las más pedidas aunque no lleguen al umbral, para tener siempre algo que mirar. */
   topItems: z.array(ShareItemSchema),
+  topRequirements: z.array(ShareItemSchema.extend({ group: z.enum(["technology", "concept"]) })).default([]),
   /** Top propio de cada tipo (tecnologías, habilidades, certificaciones, evidencia): cada sección tiene sus lugares. */
   topByType: z.object({
     technology: z.array(ShareItemSchema),
