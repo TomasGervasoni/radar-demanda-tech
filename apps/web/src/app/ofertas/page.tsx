@@ -8,7 +8,7 @@ export default function OffersPage() {
     <section>
       <h1 className="text-2xl font-semibold">Ofertas para vos</h1>
       <p className="mb-8 mt-1 text-sm text-gray-600">
-        Primero las que cumplís al 100%; después las que cumplís en un 60% o más, con lo que te falta.
+        Primero las recomendadas; también se listan las no recomendadas para que veas qué requisito indispensable te falta.
       </p>
       <Feed />
     </section>

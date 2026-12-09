@@ -109,7 +109,7 @@ export function Feed() {
       <ApplyTools onImported={() => void load(0)} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-gray-700">
-          <strong>{feed.compatible}</strong> compatibles · <strong>{feed.almost}</strong> casi compatibles
+          <strong>{feed.compatible}</strong> recomendadas · <strong>{feed.almost}</strong> no recomendadas (te falta algo indispensable)
         </p>
         <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-1">
           <button type="button" aria-pressed={hideEnglishReq} onClick={() => setHideEnglishReq((v) => !v)}
@@ -123,7 +123,7 @@ export function Feed() {
       {error !== null && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {feed.items.length === 0 && (
         <p className="text-sm text-gray-600">
-          Todavía no hay ofertas que cumplas al 60% o más. Mirá en <Link href="/perfil" className="underline">tu plan</Link> qué conviene aprender.
+          Todavía no hay ofertas donde cumplas lo indispensable. Mirá en <Link href="/perfil" className="underline">tu plan</Link> qué conviene aprender.
         </p>
       )}
       {feed.items.filter((i) => !(hideEnglishReq && i.requiresEnglish)).map((item) => (
@@ -136,19 +136,19 @@ export function Feed() {
             </h2>
             <span className="flex gap-1">
             {item.requiresEnglish && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-900">Pide inglés</span>}
-            <span className={`rounded px-2 py-0.5 text-xs font-medium ${item.coverage === 100 ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"}`}>
-              {item.coverage === 100 ? "Compatible 100%" : `Casi compatible ${item.coverage}%`}
+            <span className={`rounded px-2 py-0.5 text-xs font-medium ${item.coverage === 100 ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>
+              {item.coverage === 100 ? "✓ Cumplís lo indispensable" : "No recomendada: te falta algo indispensable"}
             </span>
             </span>
           </div>
           <p className="mt-1 text-xs text-gray-600">
             {item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name} · {dateFormat.format(new Date(item.job.publishedAt))}
           </p>
-          {item.missing.length > 0 && <p className="mt-2 text-sm text-amber-900">Te falta: {item.missing.join(", ")}</p>}
+          {item.coverage !== 100 && item.missing.length > 0 && <p className="mt-2 text-sm text-red-800">Te falta (indispensable): {item.missing.join(", ")}</p>}
           <p className="mt-1 text-xs text-gray-700">
             {item.notCompared.length > 0
-              ? <>El % solo compara palabras clave. <strong>Revisá en la oferta:</strong> {item.notCompared.join(", ")}.</>
-              : "El % solo compara palabras clave: leé la oferta antes de postularte."}
+              ? <><strong>Revisá en la oferta:</strong> {item.notCompared.join(", ")}.</>
+              : "Se compara solo por palabras clave."}
           </p>
           {item.bonus.length > 0 && <p className="mt-1 text-xs text-gray-600">Además sumás: {item.bonus.join(", ")}</p>}
           {item.trackingNote !== null && <p className="mt-2 text-xs text-gray-600">Nota: {item.trackingNote}</p>}

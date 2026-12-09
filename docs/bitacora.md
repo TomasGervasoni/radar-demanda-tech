@@ -488,3 +488,8 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 
 - **Qué se tocó:** `topRoles` en `repository.ts` y `packages/shared/src/analytics.ts`; `TopRoles` en `WildcardTop.tsx`; `ShareBar` acepta `count` y `total`; rankings, roles, expectativas y la pantalla de inicio del móvil muestran cantidades.
 - **Concepto:** el porcentaje se sigue calculando por dentro (decide qué entra al top, el orden y el largo de la barra), pero en pantalla se muestra la cantidad de ofertas ("Python: 271 ofertas"). Quedan como porcentaje la compatibilidad de cada oferta con el perfil y la cobertura por rol.
+
+## Solo se recomienda lo que cumple el 100% de lo indispensable
+
+- **Qué se tocó:** `Feed.tsx`, `ofertas/page.tsx`, `RoleFitPanel.tsx`, `ofertas.tsx` y `RoleViews.tsx` del móvil, y `packages/shared/src/roles.ts`.
+- **Concepto:** un filtro ATS descarta la postulación si falta un requisito indispensable, así que "casi compatible" ya no es una recomendación. Las ofertas de 60–99% se siguen listando, pero como "no recomendadas" y con "Te falta (indispensable): …", sin porcentaje.

@@ -59,8 +59,8 @@ export function RoleFit({ refreshKey = 0 }: { refreshKey?: number }) {
             <View key={f.slug} style={styles.role}>
               <Text style={styles.roleName}>{f.name} · {pct(f.coverage)}</Text>
               <View style={styles.track}><View style={[styles.fill, { width: pct(f.coverage) as `${number}%` }]} /></View>
-              <Text style={[styles.readiness, roleReadiness(f) === "ready" && styles.readinessReady]}>{roleReadinessText(f)}</Text>
-              <Text style={common.muted}>Te falta: {f.missing.length === 0 ? "nada" : f.missing.slice(0, 5).join(", ")}</Text>
+              <Text style={[styles.readiness, roleReadiness(f) === "ready" ? styles.readinessReady : styles.readinessMissing]}>{roleReadinessText(f)}</Text>
+              {roleReadiness(f) !== "ready" && <Text style={styles.readinessMissing}>Te falta: {f.missing.length === 0 ? "nada" : f.missing.slice(0, 5).join(", ")}</Text>}
               {f.certifications.length > 0 && (
                 <Text style={common.muted}>Certificaciones: {f.certifications.map((c) => c.name + (c.cost === "free" ? " (gratis)" : "")).join(" · ")}</Text>
               )}
@@ -79,6 +79,7 @@ const styles = StyleSheet.create({
   item: { color: colors.text },
   readiness: { fontWeight: "600", color: colors.text },
   readinessReady: { color: "#166534" },
+  readinessMissing: { color: "#991b1b" },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" },
   fill: { height: 8, backgroundColor: colors.primary },
 });

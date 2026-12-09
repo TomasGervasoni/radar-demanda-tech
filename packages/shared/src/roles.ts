@@ -38,7 +38,7 @@ export type RoleFit = z.infer<typeof RoleFitSchema>;
 export const RoleFitReportSchema = z.object({ hasCompetencies: z.boolean(), fits: z.array(RoleFitSchema) });
 export type RoleFitReport = z.infer<typeof RoleFitReportSchema>;
 
-/** Qué tan listo está el usuario para postularse a un rol: núcleo completo = listo; si no, según la cobertura (60%). */
+/** Qué tan listo está el usuario para postularse a un rol; conserva tres estados por compatibilidad. */
 export type RoleReadiness = "ready" | "almost" | "not-yet";
 
 export function roleReadiness(fit: { coreMet: boolean; coverage: number; compatibleJobs?: number }): RoleReadiness {
@@ -56,6 +56,6 @@ export function roleReadinessText(fit: { coreMet: boolean; coverage: number; com
 
 export const ROLE_READINESS_TEXT: Record<RoleReadiness, string> = {
   ready: "✓ Listo para postularte ",
-  almost: "Casi listo",
-  "not-yet": "Todavía te falta base",
+  almost: "Todavía no: te faltan requisitos indispensables",
+  "not-yet": "Todavía no: te faltan requisitos indispensables",
 };
