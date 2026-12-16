@@ -505,3 +505,9 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **`0017_aprobar_competencias_frecuentes.sql`:** aprueba tecnologías y certificaciones que piden al menos 3 ofertas y tienen nombre limpio. No borra ni fusiona nada; guarda los ids en `competency_aprobadas_0017` para poder revertir.
 - **`refine.ts` y `run-refine.ts` (`npm run refine`):** refinado determinista, idempotente y sin LLM. Detecta el inglés como requisito (incluidos sus niveles, que se cuentan todos como la competencia "Inglés"), entiende "A o B" / "A/B" / "al menos una de" como UN requisito con alternativas, agrega herramientas del catálogo que la IA no extrajo y corrige indispensable/deseable según la sección del aviso. Se agregó al final de `sync:cloud`.
 - **Concepto:** un requisito con alternativas se cumple con cualquiera; por eso unir "Katalon o Selenium" en un solo requisito evita pedirle a la persona algo que no hace falta para pasar el filtro ATS.
+
+## Sincronización diaria sin migraciones automáticas
+
+- **Qué se tocó:** `package.json`, los comentarios de `.github/workflows/sync-diario.yml` y la nueva prueba `apps/api/src/sync-cloud.test.ts`.
+- **Concepto:** `db:migrate:prod` queda como comando independiente; `sync:cloud` conserva el orden importación, exportación, entrenamiento, clasificación liviana y refinado, sin aplicar migraciones.
+- **Verificación:** typecheck correcto en los cuatro workspaces; 134 tests TypeScript y 8 tests Python pasados. La prueba de regresión comprueba el pipeline y que el workflow no agregue migraciones.

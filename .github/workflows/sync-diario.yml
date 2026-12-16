@@ -1,7 +1,8 @@
 # Actualización diaria de ofertas, 100% en GitHub (sin la PC de nadie, sin GPU):
-#   1. aplica migraciones pendientes en la base de la nube (Neon)
-#   2. importa las 4 fuentes y cierra las ofertas que ya no existen
-#   3. reentrena el modelo de ML con lo ya clasificado y clasifica lo nuevo sin LLM (catálogo por texto + modelo)
+#   1. importa las 4 fuentes y cierra las ofertas que ya no existen
+#   2. exporta el dataset y reentrena el modelo de ML con lo ya clasificado
+#   3. clasifica lo nuevo sin LLM (catálogo por texto + modelo) y refina los requisitos
+# Las migraciones de producción se ejecutan aparte, de forma deliberada.
 # Necesita el secreto DATABASE_URL (Settings > Secrets and variables > Actions). Ver docs/despliegue-gratis.md.
 name: Sync diario
 

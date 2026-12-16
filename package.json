@@ -28,7 +28,7 @@
     "estado": "npm run estado -w @radar/api --silent",
     "ml:train": "node scripts/ml-train.mjs",
     "classify:light": "npm run classify:light -w @radar/api",
-    "sync:cloud": "npm run db:migrate:prod -w @radar/api && npm run import:prod -w @radar/api && npm run ml:export && npm run ml:train && npm run classify:light && npm run refine"
+    "sync:cloud": "npm run import:prod -w @radar/api && npm run ml:export && npm run ml:train && npm run classify:light && npm run refine"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

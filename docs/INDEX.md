@@ -97,6 +97,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/status/cli.ts` 
 - `modules/status/collect.test.ts` 
 - `modules/status/collect.ts` Lee el uso de IAs desde el archivo de logs de JSONL. · `readUsage, collectStatus`
+- `sync-cloud.test.ts` La sincronización diaria no debe aplicar migraciones ni cambiar el orden del pipeline.
 
 ## apps/web/src
 
