@@ -27,4 +27,4 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run db:migrate:prod
+      - run: npm run db:migrate:prod -w @radar/api

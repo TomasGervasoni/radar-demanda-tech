@@ -12,7 +12,7 @@ import { FilterForm } from "@/components/FilterForm";
 import { SkeletonList } from "@/components/SkeletonList";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { getDataStatus, getEducation, getWildcardProfile } from "@/lib/api";
-import { PROFILE_LABELS, PROFILE_OPTIONS, parseFilters } from "@/lib/filters";
+import { PROFILE_OPTIONS, parseFilters, profileLabel } from "@/lib/filters";
 
 /** Portada: el Perfil comodín (CU-12, HU-11 sin cuenta). */
 export default function HomePage(props: PageProps<"/">) {
@@ -83,7 +83,7 @@ async function WildcardSection({ searchParams, part }: Pick<PageProps<"/">, "sea
   const filter = parseFilters(await searchParams);
   try {
     const profile = await getWildcardProfile(filter);
-    const scope = [filter.profile ? PROFILE_LABELS[filter.profile] : "Todos los perfiles", filter.country ?? "todos los países"].join(" · ");
+    const scope = [filter.profile ? profileLabel(filter.profile) : "Todos los perfiles", filter.country ?? "todos los países"].join(" · ");
     if (profile.insufficientData) {
       return (
         <p role="status" className="rounded-card border border-warning/30 bg-warning/10 p-4 text-warning">

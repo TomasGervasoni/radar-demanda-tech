@@ -1,5 +1,5 @@
 import { ADMIN_PROFILES, ADMIN_ROLE_NAMES, PROFILES, StatsFilterSchema } from "@radar/shared";
-import type { Profile, StatsFilter } from "@radar/shared";
+import type { Profile, SectorProfile, StatsFilter } from "@radar/shared";
 
 /** Nombres en español para mostrar (heurística 2: el lenguaje del usuario). */
 export const PROFILE_LABELS: Readonly<Record<Profile, string>> = {
@@ -17,6 +17,15 @@ export const PROFILE_LABELS: Readonly<Record<Profile, string>> = {
 };
 
 export const PROFILE_OPTIONS = PROFILES.map((value) => ({ value, label: PROFILE_LABELS[value] }));
+
+function isItProfile(profile: SectorProfile): profile is Profile {
+  return (PROFILES as readonly string[]).includes(profile);
+}
+
+/** Nombre legible de un perfil de cualquier sector (IT o Administración). */
+export function profileLabel(profile: SectorProfile): string {
+  return isItProfile(profile) ? PROFILE_LABELS[profile] : (ADMIN_ROLE_NAMES[profile] ?? profile);
+}
 
 /** Perfiles del sector Administración, con los nombres del catálogo compartido. */
 export const ADMIN_PROFILE_OPTIONS = ADMIN_PROFILES.map((value) => ({
