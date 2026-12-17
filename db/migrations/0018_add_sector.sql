@@ -1,16 +1,37 @@
 -- Sectores aislados: IT y Administración.
 -- Las actualizaciones ordinarias no modifican sector; el cambio explícito queda auditado.
+-- Idempotente: se puede volver a ejecutar si las columnas ya existen (p. ej. en producción donde 0018 ya corrió).
 BEGIN;
 
-ALTER TABLE app_user
-  ADD COLUMN sector TEXT NOT NULL DEFAULT 'it' CHECK (sector IN ('it', 'admin'));
+-- 1) Columna sector en app_user (si no existe)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'app_user' AND column_name = 'sector'
+  ) THEN
+    ALTER TABLE app_user
+      ADD COLUMN sector TEXT NOT NULL DEFAULT 'it' CHECK (sector IN ('it', 'admin'));
+  END IF;
+END $$;
 
-ALTER TABLE job
-  ADD COLUMN sector TEXT NOT NULL DEFAULT 'it' CHECK (sector IN ('it', 'admin'));
+-- 2) Columna sector en job (si no existe)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'job' AND column_name = 'sector'
+  ) THEN
+    ALTER TABLE job
+      ADD COLUMN sector TEXT NOT NULL DEFAULT 'it' CHECK (sector IN ('it', 'admin'));
+  END IF;
+END $$;
 
-CREATE INDEX job_sector_idx ON job (sector);
+-- 3) Índice en job.sector (IF NOT EXISTS)
+CREATE INDEX IF NOT EXISTS job_sector_idx ON job (sector);
 
-CREATE TABLE sector_change_log (
+-- 4) Tabla de auditoría de cambios de sector (CREATE TABLE IF NOT EXISTS)
+CREATE TABLE IF NOT EXISTS sector_change_log (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES app_user (id) ON DELETE CASCADE,
   from_sector TEXT NOT NULL CHECK (from_sector IN ('it', 'admin')),
@@ -20,9 +41,10 @@ CREATE TABLE sector_change_log (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX sector_change_log_user_idx ON sector_change_log (user_id, created_at DESC);
-CREATE INDEX sector_change_log_admin_idx ON sector_change_log (admin_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS sector_change_log_user_idx ON sector_change_log (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS sector_change_log_admin_idx ON sector_change_log (admin_id, created_at DESC);
 
+-- 5) Función para cambiar sector (CREATE OR REPLACE es idempotente)
 CREATE OR REPLACE FUNCTION change_user_sector(
   p_target_user_id INTEGER,
   p_new_sector TEXT,
@@ -57,6 +79,7 @@ BEGIN
 END;
 $$;
 
+-- 6) Revocar UPDATE directo (idempotente: si ya está revocado no falla)
 REVOKE UPDATE (sector) ON app_user FROM PUBLIC;
 REVOKE UPDATE (sector) ON job FROM PUBLIC;
 
