@@ -21,7 +21,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `status.ts` Estado del entorno de desarrollo y consumo de las IAs, para el panel de supervisión. · `StatusCheckSchema, StatusCheck, AiUsageSchema, AiUsage, StatusSchema, Status, DataAuditSchema, DataAudit`
 - `uncompared.test.ts` 
 - `uncompared.ts` El % de coincidencia solo compara palabras clave (tecnologías, habilidades, etc. indispensables). · `TITLE_ACCEPTS_STUDENTS, TITLE_OR_EQUIVALENT, TITLE_REQUIRED, detectTitle, detectUncompared, yearsRequired, userYears`
-- `user.ts` Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. · `CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, Me, UserCompetencyInputSchema, …`
+- `user.ts` Sectores aislados de la plataforma. · `SectorSchema, Sector, CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, …`
 
 ## apps/api/src
 
@@ -67,6 +67,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/classification/run-refine.ts` Las competencias que aprobó la migración 0017 por frecuencia incluyen nombres genéricos ("Cloud", "Security", "Web"):
 - `modules/identity/make-admin.ts` Uso: npm run make-admin -- email@ejemplo.com. Da rol de admin a una cuenta existente.
 - `modules/identity/repository.ts` Módulo de Identidad: dueño de app_user, session y login_attempt. · `createUser, findUserByEmail, findUserById, updatePreferences, recentFailures, recordFailure, clearFailures, createSession, …`
+- `modules/identity/routes.test.ts`
 - `modules/identity/routes.ts` Lee el token de la cookie (web) o del encabezado Authorization (móvil). · `requireUser, registerIdentityRoutes`
 - `modules/identity/seed-profile.ts` Uso: npm run seed-profile -- email@ejemplo.com
 - `modules/identity/tokens.ts` Tokens de sesión (RNF-01): · `ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, AccessClaims, signAccessToken, verifyAccessToken, newRefreshToken, hashToken`
@@ -116,26 +117,30 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/AdminTables.tsx` Borrador de Ollama corregido: usaba OkSchema como función, redefinía el esquema de auditoría · `ImportRuns, AuditLog`
 - `components/ApplyTools.tsx` Dos acciones para trabajar con cualquier IA (sin APIs ni credenciales): copiar las ofertas con un prompt y pegar · `ApplyTools`
 - `components/AuthForm.tsx` Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores · `AuthForm`
+- `components/Button.tsx` Botón nativo con las variantes visuales compartidas. · `Button`
+- `components/Card.tsx` Superficie semántica para agrupar contenido relacionado. · `Card`
 - `components/CompetencyGroups.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `CompetencyGroups`
 - `components/CvImport.tsx` Importar el perfil desde el CV sin dar claves ni mandar el CV a nuestro servidor: el usuario copia el prompt, · `CvImport`
 - `components/DataAuditPanel.tsx` Barra horizontal proporcional a `max`, con el número absoluto al lado. · `DataAuditPanel`
-- `components/DataStatusBanner.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `DataStatusBanner`
+- `components/DataStatusBanner.tsx` Procedencia y actualización de los datos visibles en el panel. · `DataStatusBanner`
 - `components/DonateFooter.tsx` Bloque discreto al final de cada página. Solo aparece si NEXT_PUBLIC_DONATE_URL está configurada. · `DonateFooter`
 - `components/EducationPanel.tsx` Formación que piden las ofertas, combinaciones ganadoras (con filtro) y claves del éxito. · `EducationPanel`
 - `components/ErrorMessage.tsx` Heurística 9: el error en lenguaje claro, con qué hacer. · `ErrorMessage`
 - `components/Expectations.tsx` Interpretación (no es un dato medido): qué suele evaluarse de verdad en la entrevista técnica. · `Expectations`
 - `components/Feed.tsx` (Vercel instala con package-lock.json sincronizado.) Borrador de Ollama corregido: "Ver más" reemplazaba la lista en vez de agregar, usaba · `Feed`
-- `components/FilterForm.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `FilterForm`
+- `components/Field.tsx` Etiqueta visible y contenedor común para controles de formulario. · `Field`
+- `components/FilterForm.tsx` `FilterForm`
 - `components/MyProfile.tsx` Borrador de Ollama corregido: usaba alert() en vez de estado visible, el debounce no se · `MyProfile`
 - `components/Owned.tsx` Ids de las competencias que la persona ya cargó. Vacío si no hay sesión (la página sigue siendo pública). · `OwnedProvider, useOwned, useOwnedNames`
 - `components/PendingCompetencies.tsx` Borrador de Ollama corregido: redefinía los esquemas compartidos, usaba esquemas como tipos · `PendingCompetencies`
 - `components/RankingList.tsx` Lista del ranking con el avance personal cuando hay una sesión iniciada. · `RankingList`
 - `components/ReviewJobs.tsx` HU-03: el admin corrige los requisitos que la IA extrajo de una oferta. · `ReviewJobs`
 - `components/RoleFitPanel.tsx` "Recomendado para vos": en qué roles encajan mejor las competencias cargadas. · `RoleFitPanel`
-- `components/ShareBar.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `ShareBar`
-- `components/SkeletonList.tsx` Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude. · `SkeletonList`
+- `components/SectionHeader.tsx` Encabezado común para secciones de contenido analítico. · `SectionHeader`
+- `components/ShareBar.tsx` Barra proporcional para una cantidad o participación real de ofertas. · `ShareBar`
+- `components/SkeletonList.tsx` `SkeletonList`
 - `components/StatusPanel.tsx` `StatusPanel`
-- `components/UserNav.tsx` Parte de la navegación que depende de la sesión: se resuelve en el navegador. · `UserNav`
+- `components/UserNav.tsx` Navegación pública y privada; la sesión se vuelve a consultar al cambiar de página. · `UserNav`
 - `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. · `TypeSection, TopRequirements, TopRoles`
 - `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation, getRoles`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
@@ -195,6 +200,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0015_clasificacion_por_reglas.sql` Clasificación liviana (sin LLM) para la importación automática en la nube: el catálogo por texto + el modelo de ML
 - `0016_rol_fde_y_llms.sql` Crea el rol FDE y las competencias aprobadas de IA generativa.
 - `0017_aprobar_competencias_frecuentes.sql` Aprueba competencias frecuentes y de nombre limpio para que mv_job_competency las incluya; hoy se pierde el 89% de los requisitos (13.623 de 15.245) porque apuntan a competencias sin aprobar.
+- `0018_add_sector.sql` Sectores aislados: IT y Administración.
 
 ## scripts
 

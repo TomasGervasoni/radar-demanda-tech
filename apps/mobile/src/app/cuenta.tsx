@@ -1,5 +1,6 @@
 import { DonateFooter } from "@/components/DonateFooter";
 import { useState } from "react";
+import type { Sector } from "@radar/shared";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { colors, common } from "@/components/theme";
 import { CompetencyEditor } from "@/components/CompetencyEditor";
@@ -25,7 +26,7 @@ export default function AccountScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={common.screen}>
       <ScrollView contentContainerStyle={common.content} keyboardShouldPersistTaps="handled">
-        {user === null ? <AuthForm /> : <SessionPanel email={user.email} />}
+        {user === null ? <AuthForm /> : <SessionPanel email={user.email} sector={user.sector} />}
         <DonateFooter />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -37,10 +38,15 @@ function AuthForm() {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [sector, setSector] = useState<Sector | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
+    if (sector === null) {
+      setError("Seleccioná IT o Administración para continuar.");
+      return;
+    }
     if (password.length < 8) {
       setError("La contraseña tiene que tener al menos 8 caracteres.");
       return;
@@ -48,7 +54,7 @@ function AuthForm() {
     setPending(true);
     setError(null);
     try {
-      await (mode === "login" ? login : register)(email.trim(), password);
+      await (mode === "login" ? login : register)(email.trim(), password, sector);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Algo salió mal. Probá de nuevo.");
       setPending(false);
@@ -63,6 +69,21 @@ function AuthForm() {
           <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}
             onPress={() => { setMode(m); setError(null); }} style={[styles.tab, mode === m && styles.tabActive]}>
             <Text style={[styles.tabText, mode === m && styles.tabTextActive]}>{LABELS[m].tab}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.label} nativeID="sector-label">Sector</Text>
+      <Text style={common.muted}>Elegí el espacio donde querés ingresar.</Text>
+      <View style={styles.tabs} accessibilityLabelledBy="sector-label">
+        {([{ value: "it", label: "IT" }, { value: "admin", label: "Administración" }] as const).map((option) => (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: sector === option.value }}
+            onPress={() => { setSector(option.value); setError(null); }}
+            style={[styles.tab, sector === option.value && styles.tabActive]}
+          >
+            <Text style={[styles.tabText, sector === option.value && styles.tabTextActive]}>{option.label}</Text>
           </Pressable>
         ))}
       </View>
@@ -83,7 +104,7 @@ function AuthForm() {
   );
 }
 
-function SessionPanel({ email }: { email: string }) {
+function SessionPanel({ email, sector }: { email: string; sector: Sector }) {
   const { logout } = useSession();
   const alerts = useAlerts();
   const [leaving, setLeaving] = useState(false);
@@ -93,6 +114,7 @@ function SessionPanel({ email }: { email: string }) {
     <>
       <Text style={common.title} accessibilityRole="header">Tu cuenta</Text>
       <Text style={styles.label}>Sesión iniciada como {email}</Text>
+      <Text style={common.muted}>Sector: {sector === "it" ? "IT" : "Administración"}</Text>
       <View style={common.card}>
         <Text style={common.muted}>Te avisamos cuando aparece una oferta que cumplís al 100%. El teléfono revisa cada tanto, aunque la app esté cerrada.</Text>
         <View style={styles.switchRow}>

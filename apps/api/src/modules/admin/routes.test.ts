@@ -39,7 +39,7 @@ describe("rutas de admin", () => {
   });
 
   it("con token de rol 'user' GET /admin/imports responde 403", async () => {
-    const token = await signAccessToken({ userId: 1, role: "user" });
+    const token = await signAccessToken({ userId: 1, role: "user", sector: "it" });
     const response = await app.inject({
       method: "GET",
       url: "/admin/imports",
@@ -58,7 +58,7 @@ describe("rutas de admin", () => {
   });
 
   it("con token de admin, POST /admin/competencies/abc/approve con body {} responde 400 (id inválido, no llega a la base)", async () => {
-    const token = await signAccessToken({ userId: 1, role: "admin" });
+    const token = await signAccessToken({ userId: 1, role: "admin", sector: "it" });
     const response = await app.inject({
       method: "POST",
       url: "/admin/competencies/abc/approve",

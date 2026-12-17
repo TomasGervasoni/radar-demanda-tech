@@ -511,3 +511,15 @@ seguimiento, cuenta y avisos. Funciona sin conexión y siempre muestra el estado
 - **Qué se tocó:** `package.json`, los comentarios de `.github/workflows/sync-diario.yml` y la nueva prueba `apps/api/src/sync-cloud.test.ts`.
 - **Concepto:** `db:migrate:prod` queda como comando independiente; `sync:cloud` conserva el orden importación, exportación, entrenamiento, clasificación liviana y refinado, sin aplicar migraciones.
 - **Verificación:** typecheck correcto en los cuatro workspaces; 134 tests TypeScript y 8 tests Python pasados. La prueba de regresión comprueba el pipeline y que el workflow no agregue migraciones.
+
+## BUILD 01: fundaciones dark y dashboard IT
+
+- **Qué se tocó:** tokens semánticos en `globals.css`, layout y navegación responsive, y la presentación del dashboard IT. Se agregaron `Card`, `SectionHeader`, `Button` y `Field` como primitives compartidos.
+- **Concepto:** una base dark con superficies, bordes, textos y estados semánticos permite renovar las pantallas por etapas sin cambiar datos ni contratos. El menú móvil conserva la consulta de sesión y todas las rutas existentes.
+- **Verificación:** typecheck correcto en los cuatro workspaces, 5 tests web pasados y build de producción completado. Chrome a 1440 px y emulación a 390 px verificaron layout, carga/errores, menú móvil, ausencia de overflow horizontal y de errores de hidratación. La API externa respondió “despertando” durante el prerender y el preview; el manejo de errores existente lo mostró correctamente.
+
+## Autenticación obligatoria por sector
+
+- **Qué se tocó:** contratos de usuario, repositorio y rutas de identidad, JWT, formularios web y móvil, navegación y pruebas de autenticación. Se agregó la migración `0018_add_sector.sql` sin aplicarla.
+- **Concepto:** elegir un sector en la interfaz no basta; el backend lo valida, lo persiste, comprueba que coincida al ingresar y lo incorpora a los claims firmados de la sesión.
+- **Verificación:** typecheck correcto en los cuatro workspaces, 104 tests TypeScript fuente y 8 tests Python aprobados, y build web completado. La migración y el despliegue quedan pendientes.

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import type { Sector } from "@radar/shared";
 import { apiFetch, ApiError, AuthResponseSchema } from "@/lib/client";
 
 // Borrador de Ollama corregido: el try/catch quedaba afuera de la transición (los errores
@@ -21,6 +22,7 @@ export function AuthForm() {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [sector, setSector] = useState<Sector | "">("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -29,10 +31,14 @@ export function AuthForm() {
     setError(null);
     startTransition(async () => {
       try {
+        if (sector === "") {
+          setError("Seleccioná IT o Administración para continuar.");
+          return;
+        }
         await apiFetch(`/api/auth/${mode}`, AuthResponseSchema, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ email, password, sector }),
         });
         router.push("/perfil");
         router.refresh();
@@ -60,6 +66,35 @@ export function AuthForm() {
         ))}
       </div>
       <form onSubmit={submit} className="space-y-4">
+        <fieldset>
+          <legend className="text-sm font-medium text-gray-700">Sector</legend>
+          <p id="sector-help" className="mt-1 text-xs text-gray-500">
+            Elegí el espacio donde querés ingresar. No se comparten datos entre sectores.
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-2" aria-describedby="sector-help">
+            {([{ value: "it", label: "IT" }, { value: "admin", label: "Administración" }] as const).map((option) => (
+              <label
+                key={option.value}
+                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                  sector === option.value
+                    ? "border-accent bg-accent/10 text-accent"
+                    : "border-gray-300 text-gray-700 hover:border-accent"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="sector"
+                  value={option.value}
+                  required
+                  checked={sector === option.value}
+                  onChange={() => { setSector(option.value); setError(null); }}
+                  className="sr-only"
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label className="block text-sm font-medium text-gray-700">
           Email
           <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />

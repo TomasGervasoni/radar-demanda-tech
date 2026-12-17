@@ -1,4 +1,3 @@
-// Borrador generado por Ollama (qwen2.5-coder:7b), corregido por Claude.
 interface SkeletonListProps {
   rows?: number;
   label?: string;
@@ -6,20 +5,19 @@ interface SkeletonListProps {
 
 export function SkeletonList({ rows = 6, label = "Cargando datos…" }: SkeletonListProps) {
   return (
-    <div aria-busy="true" role="status" className="p-4 border border-gray-300 rounded-lg shadow-sm">
-      <div className="flex items-center mb-2">
-        <div aria-hidden="true" className="animate-spin rounded-full border-2 border-gray-300 border-t-emerald-600 h-5 w-5 mr-2" />
-        <p className="text-gray-600 text-sm">{label}</p>
+    <div aria-busy="true" role="status" className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
+      <div className="mb-4 flex items-center gap-2">
+        <div aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
+        <p className="text-sm text-secondary">{label}</p>
       </div>
-      <div className="flex flex-col space-y-2">
+      <div className="grid gap-4 md:grid-cols-2">
         {Array.from({ length: rows }).map((_, index) => (
-          <div key={index} aria-hidden="true" className="space-y-2 animate-pulse">
-            <div className="bg-gray-200 rounded h-4 w-1/3" />
-            <div className="bg-gray-200 rounded-full h-2 w-full" />
+          <div key={index} aria-hidden="true" className="animate-pulse space-y-3 rounded-control bg-elevated/60 p-3">
+            <div className="h-3 w-2/3 rounded bg-line-strong" />
+            <div className="h-1.5 w-full rounded-full bg-line" />
           </div>
         ))}
       </div>
     </div>
   );
 }
-

@@ -9,6 +9,7 @@ interface UserRow {
   email: string;
   password_hash: string;
   role: Me["role"];
+  sector: Me["sector"];
   seniority: Me["seniority"];
   work_modes: Me["workModes"];
   countries: string[];
@@ -18,16 +19,17 @@ const toMe = (r: UserRow): Me => ({
   id: r.id,
   email: r.email,
   role: r.role,
+  sector: r.sector,
   seniority: r.seniority,
   workModes: r.work_modes,
   countries: r.countries,
 });
 
-export async function createUser(db: pg.Pool, email: string, passwordHash: string): Promise<Me | null> {
+export async function createUser(db: pg.Pool, email: string, passwordHash: string, sector: Me["sector"]): Promise<Me | null> {
   const result = await db.query<UserRow>(
-    `INSERT INTO app_user (email, password_hash) VALUES ($1, $2)
+    `INSERT INTO app_user (email, password_hash, sector) VALUES ($1, $2, $3)
      ON CONFLICT ((lower(email))) DO NOTHING RETURNING *`,
-    [email, passwordHash],
+    [email, passwordHash, sector],
   );
   const row = result.rows[0];
   return row === undefined ? null : toMe(row);

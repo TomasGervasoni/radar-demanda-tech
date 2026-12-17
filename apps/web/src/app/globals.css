@@ -1,11 +1,141 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: dark;
+  --background: #090b10;
+  --surface: #10141b;
+  --surface-elevated: #171c25;
+  --line: #252c38;
+  --line-strong: #3a4555;
+  --foreground: #f3f6fa;
+  --secondary: #b3bdcc;
+  --muted: #8490a2;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --on-accent: #052e21;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #fb7185;
+  --focus: #6ee7b7;
+  --radius-card-size: 0.75rem;
+  --radius-control-size: 0.5rem;
+  --shadow-card-value: 0 12px 32px rgb(0 0 0 / 0.18);
+  --shadow-elevated-value: 0 20px 50px rgb(0 0 0 / 0.28);
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-elevated: var(--surface-elevated);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-focus: var(--focus);
+  --radius-card: var(--radius-card-size);
+  --radius-control: var(--radius-control-size);
+  --shadow-card: var(--shadow-card-value);
+  --shadow-elevated: var(--shadow-elevated-value);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--background);
+  color: var(--foreground);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(52 211 153 / 0.25);
+  color: var(--foreground);
+}
+
+a,
+button,
+input,
+select,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+summary,
+select {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Compatibilidad temporal: las rutas aún no migradas conservan legibilidad sobre el fondo dark. */
+.bg-white {
+  background-color: var(--surface);
+}
+
+.bg-gray-50,
+.bg-gray-100 {
+  background-color: var(--surface-elevated);
+}
+
+.border-gray-200,
+.border-gray-300 {
+  border-color: var(--line);
+}
+
+.text-gray-900,
+.text-gray-800 {
+  color: var(--foreground);
+}
+
+.text-gray-700,
+.text-gray-600 {
+  color: var(--secondary);
+}
+
+.text-gray-500 {
+  color: var(--muted);
+}
+
+.hover\:text-gray-900:hover {
+  color: var(--foreground);
+}
+
+.hover\:bg-gray-50:hover,
+.hover\:bg-gray-100:hover {
+  background-color: var(--surface-elevated);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

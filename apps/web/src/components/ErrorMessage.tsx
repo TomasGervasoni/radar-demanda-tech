@@ -4,8 +4,9 @@ import { ApiError } from "@/lib/api";
 export function ErrorMessage({ error }: { error: unknown }) {
   const message = error instanceof ApiError ? error.message : "Algo salió mal al cargar los datos.";
   return (
-    <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-red-900">
-      {message} Recargá la página en unos segundos.
-    </p>
+    <div role="alert" className="rounded-card border border-error/30 bg-error/10 p-4 text-sm text-error">
+      <p className="font-medium">No pudimos cargar esta sección.</p>
+      <p className="mt-1 text-secondary">{message} Recargá la página en unos segundos.</p>
+    </div>
   );
 }

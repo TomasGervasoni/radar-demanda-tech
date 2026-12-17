@@ -2,10 +2,15 @@ import { z } from "zod";
 import { CompetencyRefSchema } from "./analytics.ts";
 import { JobListItemSchema, SenioritySchema, WorkModeSchema } from "./job.ts";
 
+/** Sectores aislados de la plataforma. */
+export const SectorSchema = z.enum(["it", "admin"]);
+export type Sector = z.infer<typeof SectorSchema>;
+
 /** Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. */
 export const CredentialsSchema = z.object({
   email: z.email("Ingresá un email válido").trim().toLowerCase().max(254),
   password: z.string().min(8, "La contraseña necesita al menos 8 caracteres").max(72),
+  sector: SectorSchema,
 });
 export type Credentials = z.infer<typeof CredentialsSchema>;
 
@@ -23,6 +28,7 @@ export const MeSchema = PreferencesSchema.extend({
   id: z.number().int(),
   email: z.string(),
   role: RoleSchema,
+  sector: SectorSchema,
 });
 export type Me = z.infer<typeof MeSchema>;
 

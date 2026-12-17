@@ -1,13 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { MeSchema, type Me } from "@radar/shared";
+import { MeSchema, type Me, type Sector } from "@radar/shared";
 import { apiFetch, ApiError, AuthResponseSchema, clearTokens, hasSession, OkSchema, saveTokens } from "./api.ts";
 
 /** Estado de la sesión compartido por todas las pantallas (patrón Context de React). */
 interface Session {
   user: Me | null;
   loading: boolean;
-  login(email: string, password: string): Promise<void>;
-  register(email: string, password: string): Promise<void>;
+  login(email: string, password: string, sector: Sector): Promise<void>;
+  register(email: string, password: string, sector: Sector): Promise<void>;
   logout(): Promise<void>;
 }
 
@@ -30,9 +30,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  const authenticate = useCallback(async (mode: "login" | "register", email: string, password: string) => {
+  const authenticate = useCallback(async (mode: "login" | "register", email: string, password: string, sector: Sector) => {
     try {
-      const body = await apiFetch(`/auth/${mode}`, AuthResponseSchema, { method: "POST", body: JSON.stringify({ email, password }) });
+      const body = await apiFetch(`/auth/${mode}`, AuthResponseSchema, { method: "POST", body: JSON.stringify({ email, password, sector }) });
       await saveTokens(body.accessToken, body.refreshToken);
       setUser(body.user);
     } catch (error) {
@@ -50,8 +50,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Session>(() => ({
     user,
     loading,
-    login: (email, password) => authenticate("login", email, password),
-    register: (email, password) => authenticate("register", email, password),
+    login: (email, password, sector) => authenticate("login", email, password, sector),
+    register: (email, password, sector) => authenticate("register", email, password, sector),
     logout,
   }), [user, loading, authenticate, logout]);
 

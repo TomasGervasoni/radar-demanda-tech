@@ -40,7 +40,7 @@ export function requireUser(role: "user" | "admin" = "user") {
 }
 
 async function issueSession(db: pg.Pool, reply: FastifyReply, user: Me) {
-  const accessToken = await signAccessToken({ userId: user.id, role: user.role });
+  const accessToken = await signAccessToken({ userId: user.id, role: user.role, sector: user.sector });
   const refreshToken = newRefreshToken();
   await createSession(db, user.id, refreshToken);
   // Cookies httpOnly: el JavaScript de la página no las puede leer (protege contra XSS).
@@ -68,7 +68,12 @@ export function registerIdentityRoutes(app: FastifyInstance, db: pg.Pool): void 
   app.post("/auth/register", authLimit, async (request, reply) => {
     const body = CredentialsSchema.safeParse(request.body);
     if (!body.success) return reply.status(400).send(invalid(body.error.issues.map((i) => i.message)));
-    const user = await createUser(db, body.data.email, await bcrypt.hash(body.data.password, BCRYPT_ROUNDS));
+    const user = await createUser(
+      db,
+      body.data.email,
+      await bcrypt.hash(body.data.password, BCRYPT_ROUNDS),
+      body.data.sector,
+    );
     if (user === null) return reply.status(409).send({ error: "Ya existe una cuenta con ese email" });
     return reply.status(201).send(await issueSession(db, reply, user));
   });
@@ -76,16 +81,16 @@ export function registerIdentityRoutes(app: FastifyInstance, db: pg.Pool): void 
   app.post("/auth/login", authLimit, async (request, reply) => {
     const body = CredentialsSchema.safeParse(request.body);
     if (!body.success) return reply.status(400).send(invalid(body.error.issues.map((i) => i.message)));
-    const { email, password } = body.data;
+    const { email, password, sector } = body.data;
     if ((await recentFailures(db, email)) >= MAX_FAILURES) {
       return reply.status(429).send({ error: "Demasiados intentos fallidos. Esperá 15 minutos y probá de nuevo." });
     }
     const found = await findUserByEmail(db, email);
     // Se compara igual aunque el usuario no exista, para no revelar qué emails están registrados.
     const ok = await bcrypt.compare(password, found?.passwordHash ?? "$2b$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvali");
-    if (found === null || !ok) {
+    if (found === null || !ok || found.sector !== sector) {
       await recordFailure(db, email);
-      return reply.status(401).send({ error: "Email o contraseña incorrectos" });
+      return reply.status(401).send({ error: "Email, contraseña o sector incorrectos" });
     }
     await clearFailures(db, email);
     const { passwordHash: _hash, ...user } = found;
@@ -110,7 +115,9 @@ export function registerIdentityRoutes(app: FastifyInstance, db: pg.Pool): void 
 
   app.get("/me", { preHandler: requireUser() }, async (request, reply) => {
     const user = request.auth === null ? null : await findUserById(db, request.auth.userId);
-    if (user === null) return reply.status(401).send({ error: "Iniciá sesión para continuar" });
+    if (user === null || user.sector !== request.auth?.sector) {
+      return reply.status(401).send({ error: "La sesión no coincide con el sector de la cuenta" });
+    }
     return user;
   });
 
