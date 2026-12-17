@@ -123,19 +123,19 @@ function CompetencyEditor({ onSaved }: { onSaved: () => void }) {
   return (
     <section aria-labelledby="mis-competencias">
       <h2 id="mis-competencias" className="mb-3 text-lg font-semibold">Mis competencias</h2>
-      {items === null && error === null && <div aria-busy="true" className="h-16 animate-pulse rounded bg-gray-200" />}
+      {items === null && error === null && <div aria-busy="true" className="h-16 animate-pulse rounded bg-gray-800" />}
       {items !== null && (
         <ul className="mb-3 flex flex-wrap gap-2">
-          {items.length === 0 && <li className="text-sm text-gray-600">Todavía no cargaste ninguna.</li>}
+          {items.length === 0 && <li className="text-sm text-gray-400">Todavía no cargaste ninguna.</li>}
           {items.map(({ competency }) => (
-            <li key={competency.id} className="flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm text-emerald-900">
+            <li key={competency.id} className="flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-sm text-emerald-400">
               {competency.name}
-              <button type="button" aria-label={`Quitar ${competency.name}`} onClick={() => remove(competency.id)} className="px-1 text-emerald-700 hover:text-red-700">×</button>
+              <button type="button" aria-label={`Quitar ${competency.name}`} onClick={() => remove(competency.id)} className="px-1 text-emerald-400 hover:text-red-400">×</button>
             </li>
           ))}
         </ul>
       )}
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-medium text-gray-300">
         Agregar del catálogo
         <input
           role="combobox"
@@ -145,29 +145,29 @@ function CompetencyEditor({ onSaved }: { onSaved: () => void }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ej.: TypeScript, inglés, trabajo en equipo"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 block w-full rounded-md border border-gray-600 px-3 py-2 text-sm bg-gray-900 text-white placeholder-gray-500"
         />
       </label>
       {searching && <p className="mt-1 text-xs text-gray-500">Buscando…</p>}
       {!searching && results !== null && (
-        <ul id={listId} role="listbox" className="mt-1 max-h-56 overflow-auto rounded-md border border-gray-200 bg-white">
-          {results.length === 0 && <li className="px-3 py-2 text-sm text-gray-600">No está en el catálogo.</li>}
+        <ul id={listId} role="listbox" className="mt-1 max-h-56 overflow-auto rounded-md border border-gray-700 bg-gray-900">
+          {results.length === 0 && <li className="px-3 py-2 text-sm text-gray-400">No está en el catálogo.</li>}
           {results.map((r) => (
-            <li key={r.id} role="option" aria-selected={false} onClick={() => add(r)} className="cursor-pointer px-3 py-2 text-sm hover:bg-emerald-50">
+            <li key={r.id} role="option" aria-selected={false} onClick={() => add(r)} className="cursor-pointer px-3 py-2 text-sm hover:bg-gray-800">
               {r.name} <span className="text-xs text-gray-500">· {TYPE_LABEL[r.type]}</span>
             </li>
           ))}
         </ul>
       )}
       <div className="mt-4 flex items-center gap-3">
-        <button type="button" onClick={() => void save()} disabled={!dirty || status === "saving"} className="rounded-md bg-emerald-700 px-4 py-2 text-sm text-white disabled:opacity-50">
+        <button type="button" onClick={() => void save()} disabled={!dirty || status === "saving"} className="rounded-md bg-emerald-500 px-4 py-2 text-sm text-white disabled:opacity-50">
           {status === "saving" ? "Guardando…" : "Guardar cambios"}
         </button>
-        {dirty && status !== "saving" && <span className="text-xs text-amber-800">Cambios sin guardar</span>}
-        {status === "saved" && <span role="status" className="text-xs text-emerald-800">Guardado ✓</span>}
+        {dirty && status !== "saving" && <span className="text-xs text-amber-400">Cambios sin guardar</span>}
+        {status === "saved" && <span role="status" className="text-xs text-emerald-400">Guardado ✓</span>}
       </div>
       {error !== null && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-red-400">
           {error} <button type="button" onClick={() => void load()} className="underline">Reintentar</button>
         </p>
       )}

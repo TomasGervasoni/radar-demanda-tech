@@ -38,7 +38,9 @@ const ADMIN_ITEMS: NavItem[] = [
 ];
 
 function isActive(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/") return pathname === "/";
+  if (href === "/administracion") return pathname === "/administracion";
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function NavLinks({ items, pathname, mobile = false }: { items: NavItem[]; pathname: string; mobile?: boolean }) {

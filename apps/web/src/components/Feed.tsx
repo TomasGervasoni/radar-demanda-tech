@@ -79,7 +79,7 @@ export function Feed({ profileHref = "/perfil" }: { profileHref?: string | undef
 
   if (error !== null && feed === null) {
     return (
-      <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+      <div role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
         <p>{error}</p>
         <button type="button" onClick={() => void load(0)} className="mt-2 underline">Reintentar</button>
       </div>
@@ -108,21 +108,21 @@ export function Feed({ profileHref = "/perfil" }: { profileHref?: string | undef
     <div className="space-y-5">
       <ApplyTools onImported={() => void load(0)} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-sm text-gray-700">
+        <p role="status" className="text-sm text-gray-300">
           <strong>{feed.compatible}</strong> ofertas donde cumplís todo lo indispensable
         </p>
         <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-1">
           <button type="button" aria-pressed={hideEnglishReq} onClick={() => setHideEnglishReq((v) => !v)}
-            className={`rounded-full px-3 py-1 text-xs ${hideEnglishReq ? "bg-orange-600 text-white" : "border border-orange-400 text-orange-800"}`}>Ocultar las que piden inglés</button>
+            className={`rounded-full px-3 py-1 text-xs ${hideEnglishReq ? "bg-orange-500 text-white" : "border border-orange-500 text-orange-400"}`}>Ocultar las que piden inglés</button>
           {FILTERS.map((f) => (
             <button key={f.label} type="button" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}
-              className={`rounded-full px-3 py-1 text-xs ${filter === f.value ? "bg-gray-800 text-white" : "border border-gray-300 text-gray-700"}`}>{f.label}</button>
+              className={`rounded-full px-3 py-1 text-xs ${filter === f.value ? "bg-gray-700 text-white" : "border border-gray-600 text-gray-300"}`}>{f.label}</button>
           ))}
         </div>
       </div>
-      {error !== null && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error !== null && <p role="alert" className="text-sm text-red-400">{error}</p>}
       {feed.items.length === 0 && (
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-400">
           Todavía no hay ofertas donde cumplas lo indispensable. Mirá en <Link href={profileHref} className="underline">tu plan</Link> qué conviene aprender.
         </p>
       )}
@@ -130,27 +130,27 @@ export function Feed({ profileHref = "/perfil" }: { profileHref?: string | undef
         <article key={item.job.id} className="rounded-lg border border-gray-200 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h2 className="font-medium">
-              <a href={item.job.originalUrl} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:underline">
+              <a href={item.job.originalUrl} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">
                 {item.job.title}
               </a>
             </h2>
             <span className="flex gap-1">
-            {item.requiresEnglish && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-900">Pide inglés</span>}
-            <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900">
+            {item.requiresEnglish && <span className="rounded bg-orange-500/20 px-2 py-0.5 text-xs font-medium text-orange-400">Pide inglés</span>}
+            <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400">
               ✓ Cumplís lo indispensable
             </span>
             </span>
           </div>
-          <p className="mt-1 text-xs text-gray-600">
+          <p className="mt-1 text-xs text-gray-400">
             {item.job.company ?? "Empresa sin nombre"} · vía {item.job.source.name} · {dateFormat.format(new Date(item.job.publishedAt))}
           </p>
-          <p className="mt-1 text-xs text-gray-700">
+          <p className="mt-1 text-xs text-gray-400">
             {item.notCompared.length > 0
               ? <><strong>Revisá en la oferta:</strong> {item.notCompared.join(", ")}.</>
               : "Se compara solo por palabras clave."}
           </p>
-          {item.bonus.length > 0 && <p className="mt-1 text-xs text-gray-600">Además sumás: {item.bonus.join(", ")}</p>}
-          {item.trackingNote !== null && <p className="mt-2 text-xs text-gray-600">Nota: {item.trackingNote}</p>}
+          {item.bonus.length > 0 && <p className="mt-1 text-xs text-gray-400">Además sumás: {item.bonus.join(", ")}</p>}
+          {item.trackingNote !== null && <p className="mt-2 text-xs text-gray-400">Nota: {item.trackingNote}</p>}
           <div className="mt-4 flex gap-2">
             {ACTIONS.map(({ status, label }) => {
               const busy = saving === `${item.job.id}:${status}`;
@@ -161,7 +161,7 @@ export function Feed({ profileHref = "/perfil" }: { profileHref?: string | undef
                   aria-pressed={item.tracking === status}
                   disabled={saving !== null}
                   onClick={() => void track(item, status)}
-                  className={`rounded border px-3 py-1 text-xs disabled:opacity-60 ${item.tracking === status ? "border-emerald-700 bg-emerald-700 text-white" : "border-gray-300 text-gray-700"}`}
+                  className={`rounded border px-3 py-1 text-xs disabled:opacity-60 ${item.tracking === status ? "border-emerald-500 bg-emerald-500 text-white" : "border-gray-600 text-gray-300"}`}
                 >
                   {busy ? "Guardando…" : label}
                 </button>
@@ -171,7 +171,7 @@ export function Feed({ profileHref = "/perfil" }: { profileHref?: string | undef
         </article>
       ))}
       {feed.items.length < total && (
-        <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="w-full rounded-md border border-gray-300 py-2 text-sm disabled:opacity-60">
+        <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="w-full rounded-md border border-gray-600 py-2 text-sm text-gray-300 disabled:opacity-60">
           {loadingMore ? "Cargando…" : `Ver más (${total - feed.items.length} restantes)`}
         </button>
       )}

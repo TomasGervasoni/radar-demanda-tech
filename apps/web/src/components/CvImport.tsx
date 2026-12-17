@@ -84,37 +84,37 @@ export function CvImport({ onImported }: { onImported: () => void }) {
   }
 
   return (
-    <section aria-labelledby="cv-titulo" className="space-y-3 rounded-md border border-gray-200 p-4 md:col-span-2">
+    <section aria-labelledby="cv-titulo" className="space-y-3 rounded-md border border-gray-700 p-4 md:col-span-2">
       <h2 id="cv-titulo" className="text-lg font-semibold">Cargar tu perfil desde tu CV</h2>
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-gray-400">
         <strong>Sin subir tu CV acá:</strong> lo procesás vos con tu IA y nosotros solo recibimos el resultado.
       </p>
 
-      <ol className="space-y-4 text-sm text-gray-800">
+      <ol className="space-y-4 text-sm text-gray-300">
         <li>
           <p className="font-medium">1. Copiá el prompt</p>
           <button type="button" onClick={() => void copyPrompt()} disabled={busy === "prompt"}
-            className="mt-1 inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium">
+            className="mt-1 inline-flex items-center gap-2 rounded-md border border-gray-600 px-3 py-2 text-sm font-medium">
             <span aria-hidden="true">{copied ? "✓" : "⧉"}</span>
             {copied ? "¡Prompt copiado!" : busy === "prompt" ? "Preparando…" : "Copiar prompt"}
           </button>
           {prompt !== null && (
-            <details className="mt-2 text-xs text-gray-600">
+            <details className="mt-2 text-xs text-gray-500">
               <summary className="cursor-pointer">Ver el prompt</summary>
-              <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2">{prompt}</pre>
+              <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-800 p-2">{prompt}</pre>
             </details>
           )}
         </li>
         <li>
           <p className="font-medium">2. Subí tu CV y el prompt a tu IA</p>
-          <p className="text-gray-600">ChatGPT, Gemini, Claude o la que prefieras. Te va a devolver un JSON.</p>
+          <p className="text-gray-500">ChatGPT, Gemini, Claude o la que prefieras. Te va a devolver un JSON.</p>
         </li>
         <li>
           <p className="font-medium">3. Pegá o subí el JSON</p>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} spellCheck={false}
             aria-label="JSON que devolvió la IA" placeholder="Pegá acá lo que te devolvió la IA"
-            className="mt-1 block w-full rounded-md border border-gray-300 p-2 font-mono text-xs" />
-          <label className="mt-2 block text-gray-600">
+            className="mt-1 block w-full rounded-md border border-gray-600 p-2 font-mono text-xs bg-gray-900 text-white placeholder-gray-500" />
+          <label className="mt-2 block text-gray-500">
             …o subí el archivo .json{" "}
             <input type="file" accept="application/json,.json,.txt" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" />
           </label>
@@ -122,21 +122,21 @@ export function CvImport({ onImported }: { onImported: () => void }) {
         <li>
           <p className="font-medium">4. Revisá y confirmá</p>
           <button type="button" onClick={() => void review()} disabled={busy !== null || text.trim() === ""}
-            className="mt-1 rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+            className="mt-1 rounded-md bg-emerald-500 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
             {busy === "preview" ? "Revisando…" : "Revisar antes de cargar"}
           </button>
         </li>
       </ol>
       <p className="text-xs text-gray-500">No se carga tu nivel de seniority: lo decide quien contrata.</p>
 
-      {error !== null && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {done !== null && <p role="status" className="text-sm text-emerald-800">{done}</p>}
+      {error !== null && <p role="alert" className="text-sm text-red-400">{error}</p>}
+      {done !== null && <p role="status" className="text-sm text-emerald-400">{done}</p>}
 
       {preview !== null && cv !== null && (
-        <div className="space-y-2 rounded border border-emerald-200 bg-emerald-50 p-3 text-sm">
+        <div className="space-y-2 rounded border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">
           <p><strong>Se van a cargar ({preview.added.length}):</strong> {preview.added.map((a) => a.name).join(", ") || "nada"}.</p>
           {preview.unknown.length > 0 && (
-            <p className="text-amber-900"><strong>No están en nuestro catálogo (se omiten):</strong> {preview.unknown.join(", ")}.</p>
+            <p className="text-amber-400"><strong>No están en nuestro catálogo (se omiten):</strong> {preview.unknown.join(", ")}.</p>
           )}
           {cv.languages.length > 0 && (
             <p>Idiomas detectados: {cv.languages.map((l) => `${l.name}${l.level ? ` (${l.level})` : ""}`).join(", ")}. Hoy se guarda el idioma, no el nivel.</p>
@@ -145,7 +145,7 @@ export function CvImport({ onImported }: { onImported: () => void }) {
             <p>Formación detectada (solo informativa, no se guarda): {cv.education.map((e) => `${e.title}${e.status ? ` (${e.status})` : ""}`).join("; ")}.</p>
           )}
           <button type="button" onClick={() => void confirm()} disabled={busy !== null || preview.added.length === 0}
-            className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+            className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
             {busy === "save" ? "Cargando…" : "Confirmar y cargar a mi perfil"}
           </button>
         </div>
