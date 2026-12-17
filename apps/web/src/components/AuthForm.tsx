@@ -40,7 +40,7 @@ export function AuthForm() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ email, password, sector }),
         });
-        router.push("/perfil");
+        router.push(sector === "admin" ? "/administracion" : "/perfil");
         router.refresh();
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) setError("Ese email ya tiene cuenta. Probá ingresar.");

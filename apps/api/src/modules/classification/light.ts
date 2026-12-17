@@ -1,4 +1,5 @@
 import type pg from "pg";
+import type { AdminProfile } from "@radar/shared";
 import { profileIdBySlug } from "../catalog/repository.ts";
 import type { TechMatcher } from "./enrich.ts";
 
@@ -23,6 +24,24 @@ export function kindForMention(text: string, index: number, title: string, match
 }
 
 export interface LightResult { kind: Kind; competencyId: number }
+
+/** Regla simple por título: decide el rol administrativo sin usar IA. */
+const ADMIN_PROFILE_RULES: readonly { pattern: RegExp; profile: AdminProfile }[] = [
+  { pattern: /\b(recruiter|people|talent|rrhh|rr\.?\s*hh\.?|recursos humanos)\b/i, profile: "rrhh" },
+  { pattern: /\b(contable|contabilidad|accounting|accountant|contador)\b/i, profile: "contabilidad" },
+  { pattern: /\b(analista financiero|finance|finanzas|tesorer(?:o|a|ia)?)\b/i, profile: "finanzas" },
+  { pattern: /\b(ventas|sales|comercial|account executive|ejecutivo de cuentas)\b/i, profile: "ventas" },
+  { pattern: /\b(operaciones|operations|supply|logistica|logística)\b/i, profile: "operaciones" },
+  { pattern: /\b(administrativ\w*|assistant|asistente)\b/i, profile: "administracion" },
+];
+
+/** Asigna un rol administrativo por palabras del título; si no reconoce el puesto, devuelve `other`. */
+export function adminProfileFor(title: string): AdminProfile | "other" {
+  for (const rule of ADMIN_PROFILE_RULES) {
+    if (rule.pattern.test(title)) return rule.profile;
+  }
+  return "other";
+}
 
 export function techKinds(title: string, description: string, matchers: readonly TechMatcher[]): LightResult[] {
   const text = title + "\n" + description.slice(0, 20000);

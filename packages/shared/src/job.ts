@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SectorSchema } from "./sector.ts";
 
 /**
  * Esquemas de una oferta de trabajo, compartidos por la API, la web y la app.
@@ -54,6 +55,8 @@ export const JobInputSchema = z
     currency: z.string().length(3).nullable(),
     salaryPeriod: SalaryPeriodSchema.nullable(),
     publishedAt: z.date(),
+    /** Sector laboral de la oferta: por defecto IT (las cuentas y ofertas viejas siguen siendo de IT). */
+    sector: SectorSchema.default("it"),
   })
   .refine(
     (job) =>

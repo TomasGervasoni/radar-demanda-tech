@@ -22,6 +22,7 @@ function validJob(overrides: Partial<JobInput> = {}): JobInput {
     currency: "USD",
     salaryPeriod: "month",
     publishedAt: new Date("2026-12-01T00:00:00Z"),
+    sector: "it",
     ...overrides,
   };
 }

@@ -70,12 +70,14 @@ export function toJobInput(raw: RawJob): JobInput | null {
     currency: null,
     salaryPeriod: null,
     publishedAt: new Date(`${raw.publication_date}Z`),
+    sector: "it",
   };
 }
 
 /** Adaptador de Remotive para el importador genérico. */
 export const remotiveAdapter: SourceAdapter = {
   slug: "remotive",
+  sector: "it",
   async *fetchPages(log) {
     const body = RemotiveResponseSchema.parse(await fetchJson(REMOTIVE_API));
     log(`  remotive: ${body.jobs.length} ofertas en un solo pedido`);

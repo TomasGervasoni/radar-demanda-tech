@@ -26,9 +26,10 @@ export async function importSource(
       page++;
       for (const raw of rawJobs) {
         const mapped = adapter.toJobInput(raw);
-        if (mapped === null) continue; // no es tech o no aplica
-        if (adapter.slug !== "hn" && looksNonIt(mapped.title)) continue; // no es de IT
-        const job = JobInputSchema.safeParse(mapped);
+        if (mapped === null) continue; // no es válida o no aplica
+        // En Administración los roles de ventas, marketing o RR. HH. son justamente los que se analizan.
+        if (adapter.sector === "it" && adapter.slug !== "hn" && looksNonIt(mapped.title)) continue;
+        const job = JobInputSchema.safeParse({ ...mapped, sector: adapter.sector });
         if (!job.success) {
           counts.errorCount++;
           continue;
@@ -45,7 +46,7 @@ export async function importSource(
     if (seen.size === 0) {
       throw new Error("la fuente no devolvió ninguna oferta; no se cierra nada por seguridad");
     }
-    const closed = await closeUnseenJobs(db, sourceId, run.startedAt);
+    const closed = await closeUnseenJobs(db, sourceId, run.startedAt, adapter.sector);
     await finishImportRun(db, run.id, "succeeded", counts, null);
     log(`${adapter.slug}: listo. ${seen.size} ofertas vigentes, ${closed} cerradas.`);
     return counts;

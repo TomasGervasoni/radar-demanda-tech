@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { CompetencyRefSchema } from "./analytics.ts";
 import { JobListItemSchema, SenioritySchema, WorkModeSchema } from "./job.ts";
-
-/** Sectores aislados de la plataforma. */
-export const SectorSchema = z.enum(["it", "admin"]);
-export type Sector = z.infer<typeof SectorSchema>;
+import { SectorSchema } from "./sector.ts";
 
 /** Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. */
 export const CredentialsSchema = z.object({

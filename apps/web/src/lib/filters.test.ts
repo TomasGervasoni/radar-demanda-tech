@@ -1,6 +1,16 @@
 // Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 import { describe, expect, it } from "vitest";
-import { parseFilters } from "./filters.ts";
+import { ADMIN_PROFILES, ADMIN_ROLE_NAMES } from "@radar/shared";
+import { ADMIN_PROFILE_OPTIONS, parseFilters } from "./filters.ts";
+
+describe("perfiles de Administración", () => {
+  it("usa exactamente el catálogo compartido de perfiles y nombres", () => {
+    expect(ADMIN_PROFILE_OPTIONS.map((option) => option.value)).toEqual([...ADMIN_PROFILES]);
+    for (const option of ADMIN_PROFILE_OPTIONS) {
+      expect(option.label).toBe(ADMIN_ROLE_NAMES[option.value]);
+    }
+  });
+});
 
 describe("parseFilters", () => {
   it("sin parámetros devuelve { days: 90 } sin profile", () => {

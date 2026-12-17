@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CompetencyTypeSchema, ProfileSchema } from "./classification.ts";
+import { CompetencyTypeSchema, SectorProfileSchema } from "./classification.ts";
 import { JobTypeSchema, SourceSlugSchema, WorkModeSchema } from "./job.ts";
 
 /** Umbrales de las reglas de negocio (configurables). */
@@ -14,9 +14,9 @@ export const THRESHOLDS = {
   wildcardDays: 90,
 } as const;
 
-/** Filtros comunes del panel público. */
+/** Filtros comunes del panel público. El perfil puede ser de IT o de Administración: el sector lo decide la sesión. */
 export const StatsFilterSchema = z.object({
-  profile: ProfileSchema.optional(),
+  profile: SectorProfileSchema.optional(),
   country: z.string().trim().min(2).max(60).optional(),
   jobType: JobTypeSchema.optional(),
   workMode: WorkModeSchema.optional(),

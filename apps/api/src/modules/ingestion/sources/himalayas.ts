@@ -112,6 +112,7 @@ export function toJobInput(raw: RawJob): JobInput | null {
     currency: hasSalary ? (raw.currency?.toUpperCase() ?? null) : null,
     salaryPeriod: hasSalary ? (SALARY_PERIOD_MAP[(raw.salaryPeriod ?? "").toLowerCase()] ?? null) : null,
     publishedAt: new Date(raw.pubDate * 1000),
+    sector: "it",
   };
 }
 
@@ -126,6 +127,7 @@ export function pageUrl(cursor: string | null): string {
 /** Adaptador de Himalayas para el importador genérico. */
 export const himalayasAdapter: SourceAdapter = {
   slug: "himalayas",
+  sector: "it",
   async *fetchPages(log) {
     let cursor: string | null = null;
     for (let page = 1; page <= MAX_PAGES; page++) {

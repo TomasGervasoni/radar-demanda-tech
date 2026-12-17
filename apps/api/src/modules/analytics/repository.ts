@@ -1,11 +1,12 @@
 import type pg from "pg";
-import { THRESHOLDS } from "@radar/shared";
-import type { CompetencyType, DataStatus, Ranking, SourceSlug, StatsFilter, Trend, WildcardProfile } from "@radar/shared";
+import { ADMIN_ROLE_NAMES, PROFILES, THRESHOLDS } from "@radar/shared";
+import type {
+  CompetencyType, DataStatus, Profile, Ranking, Sector, SectorProfile, SourceSlug, StatsFilter, Trend, WildcardProfile,
+} from "@radar/shared";
 import { recommendCertifications } from "./certifications.ts";
 import { CONCEPTS, CONCEPT_COVERED_BY, TEXT_CONCEPTS, conceptOf, coveredByForConcept, textConcepts } from "./concepts.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
 import { ROLE_NAMES } from "./role-names.ts";
-import type { Profile } from "@radar/shared";
 
 /** Módulo de Analítica: solo lee las vistas materializadas. */
 
@@ -19,14 +20,23 @@ interface CountRow {
   salary_sample: string;
 }
 
-interface RoleCountRow { profile: Profile; jobs: string }
+interface RoleCountRow { profile: SectorProfile; jobs: string }
 
-/** Convierte conteos por perfil en participaciones sobre todas las ofertas IT. */
-export function buildTopRoles(rows: RoleCountRow[], total: number): WildcardProfile["topRoles"] {
+function isItProfile(profile: SectorProfile): profile is Profile {
+  return (PROFILES as readonly string[]).includes(profile);
+}
+
+function roleName(profile: SectorProfile, sector: Sector): string {
+  if (sector === "it") return isItProfile(profile) ? ROLE_NAMES[profile] : profile;
+  return ADMIN_ROLE_NAMES[profile] ?? profile;
+}
+
+/** Convierte conteos por perfil en participaciones sobre las ofertas del sector. */
+export function buildTopRoles(rows: RoleCountRow[], total: number, sector: Sector): WildcardProfile["topRoles"] {
   if (total === 0) return [];
   return rows
     .filter((row) => row.profile !== "other")
-    .map((row) => ({ slug: row.profile, name: ROLE_NAMES[row.profile], jobs: Number(row.jobs), share: Number(row.jobs) / total }))
+    .map((row) => ({ slug: row.profile, name: roleName(row.profile, sector), jobs: Number(row.jobs), share: Number(row.jobs) / total }))
     .sort((a, b) => b.share - a.share)
     .slice(0, 10);
 }
@@ -98,14 +108,14 @@ async function textRequirementRows(db: pg.Pool, where: string, params: unknown[]
 }
 
 /** RN-19: competencias indispensables en más del 50% de las ofertas del período. */
-export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise<WildcardProfile> {
-  const { where, params } = buildFilters(filter);
+export async function wildcardProfile(db: pg.Pool, filter: StatsFilter, sector: Sector): Promise<WildcardProfile> {
+  const { where, params } = buildFilters(filter, sector);
   const total = await sampleSize(db, where, params);
   const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
   const roleRows = insufficientData ? [] : (await db.query<RoleCountRow>(
     `SELECT profile, count(*) AS jobs FROM mv_classified_job WHERE ${where} GROUP BY profile`, params,
   )).rows;
-  const topRoles = insufficientData ? [] : buildTopRoles(roleRows, total);
+  const topRoles = insufficientData ? [] : buildTopRoles(roleRows, total, sector);
   const rows = insufficientData ? [] : await competencyCounts(db, where, params);
   const [requirementRows, textRows] = insufficientData
     ? [[], []]
@@ -162,8 +172,8 @@ export async function wildcardProfile(db: pg.Pool, filter: StatsFilter): Promise
 }
 
 /** RF-07 y RF-09: las competencias más pedidas, con su sueldo promedio en USD. */
-export async function ranking(db: pg.Pool, filter: StatsFilter, limit: number): Promise<Ranking> {
-  const { where, params } = buildFilters(filter);
+export async function ranking(db: pg.Pool, filter: StatsFilter, limit: number, sector: Sector): Promise<Ranking> {
+  const { where, params } = buildFilters(filter, sector);
   const total = await sampleSize(db, where, params);
   const insufficientData = isInsufficient(total, THRESHOLDS.minSample);
   const rows = insufficientData ? [] : await competencyCounts(db, where, params);
@@ -182,14 +192,14 @@ export async function ranking(db: pg.Pool, filter: StatsFilter, limit: number): 
 }
 
 /** RF-09: cuántas ofertas por mes piden la competencia, sobre el total del mes. */
-export async function trend(db: pg.Pool, competencyId: number, filter: StatsFilter): Promise<Trend | null> {
+export async function trend(db: pg.Pool, competencyId: number, filter: StatsFilter, sector: Sector): Promise<Trend | null> {
   const competency = await db.query<{ id: number; name: string; type: CompetencyType }>(
     "SELECT id, name, type FROM competency WHERE id = $1 AND is_approved",
     [competencyId],
   );
   const c = competency.rows[0];
   if (c === undefined) return null;
-  const { where, params } = buildFilters(filter, 2);
+  const { where, params } = buildFilters(filter, sector, 2);
   const result = await db.query<{ month: string; jobs: string; total_jobs: string }>(
     `SELECT to_char(date_trunc('month', published_at), 'YYYY-MM') AS month,
             count(*) FILTER (WHERE EXISTS (
@@ -210,12 +220,13 @@ export async function trend(db: pg.Pool, competencyId: number, filter: StatsFilt
   };
 }
 
-export async function dataStatus(db: pg.Pool): Promise<DataStatus> {
+export async function dataStatus(db: pg.Pool, sector: Sector): Promise<DataStatus> {
   const [counts, sources] = await Promise.all([
     db.query<{ classified: string; pending: string }>(
       `SELECT count(*) FILTER (WHERE classification_status = 'classified') AS classified,
               count(*) FILTER (WHERE classification_status = 'pending') AS pending
-         FROM job WHERE is_active`,
+         FROM job WHERE is_active AND sector = $1`,
+      [sector],
     ),
     db.query<{ slug: SourceSlug; name: string; last: Date | null }>(
       `SELECT s.slug, s.name, max(r.finished_at) FILTER (WHERE r.status = 'succeeded') AS last
@@ -232,6 +243,7 @@ export async function dataStatus(db: pg.Pool): Promise<DataStatus> {
 
 /** Recalcula las vistas sin bloquear las lecturas del panel. */
 export async function refreshAnalytics(db: pg.Pool): Promise<void> {
-  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_job_competency");
+  // La segunda vista hace join con la primera: se refresca después para no mezclar fotos.
   await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_classified_job");
+  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_job_competency");
 }

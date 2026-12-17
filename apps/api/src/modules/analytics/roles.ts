@@ -1,6 +1,6 @@
 import type pg from "pg";
-import { PROFILES, THRESHOLDS } from "@radar/shared";
-import type { MarketRole, RolesReport } from "@radar/shared";
+import { ADMIN_PROFILES, ADMIN_ROLE_NAMES, PROFILES, SECTOR_PROFILES, THRESHOLDS } from "@radar/shared";
+import type { MarketRole, Profile, RolesReport, Sector, SectorProfile } from "@radar/shared";
 import { recommendCertifications } from "./certifications.ts";
 import { buildFilters } from "./filters.ts";
 import { competencyCounts, sampleSize } from "./repository.ts";
@@ -9,12 +9,26 @@ import { competencyCounts, sampleSize } from "./repository.ts";
 export { ROLE_NAMES } from "./role-names.ts";
 import { ROLE_NAMES } from "./role-names.ts";
 
+function isSectorProfile(slug: string): slug is SectorProfile {
+  return (PROFILES as readonly string[]).includes(slug) || (ADMIN_PROFILES as readonly string[]).includes(slug);
+}
+
+function isItProfile(profile: SectorProfile): profile is Profile {
+  return (PROFILES as readonly string[]).includes(profile);
+}
+
+function roleName(profile: SectorProfile, sector: Sector): string {
+  if (sector === "it") return isItProfile(profile) ? ROLE_NAMES[profile] : profile;
+  return ADMIN_ROLE_NAMES[profile] ?? profile;
+}
+
 /** Qué define a cada rol: sus tecnologías y habilidades más incluidas y las certificaciones que cubren esas tecnologías. */
-export async function rolesReport(db: pg.Pool, days: number = THRESHOLDS.wildcardDays): Promise<RolesReport> {
+export async function rolesReport(db: pg.Pool, days: number | undefined, sector: Sector): Promise<RolesReport> {
+  const reportDays = days ?? THRESHOLDS.wildcardDays;
   const roles: MarketRole[] = [];
-  for (const slug of PROFILES) {
-    if (slug === "other") continue;
-    const { where, params } = buildFilters({ profile: slug, days });
+  for (const slug of SECTOR_PROFILES[sector]) {
+    if (slug === "other" || !isSectorProfile(slug)) continue;
+    const { where, params } = buildFilters({ profile: slug, days: reportDays }, sector);
     const total = await sampleSize(db, where, params);
     const insufficientData = total === 0;
     const rows = total === 0 ? [] : await competencyCounts(db, where, params);
@@ -32,12 +46,12 @@ export async function rolesReport(db: pg.Pool, days: number = THRESHOLDS.wildcar
       }] as const),
     );
     roles.push({
-      slug, name: ROLE_NAMES[slug], sampleSize: total, insufficientData,
+      slug, name: roleName(slug, sector), sampleSize: total, insufficientData,
       technologies: shares.filter((s) => s.competency.type === "technology").slice(0, 10),
       skills: shares.filter((s) => s.competency.type === "soft_skill").slice(0, 4),
       certifications: recommendCertifications(techShares, undefined, 6),
     });
   }
   roles.sort((a, b) => b.sampleSize - a.sampleSize || a.name.localeCompare(b.name));
-  return { days, roles };
+  return { days: reportDays, roles };
 }

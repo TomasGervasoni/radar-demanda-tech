@@ -57,6 +57,7 @@ export const toJobInput = (raw: RawJob): JobInput | null => {
     currency: null,
     salaryPeriod: null,
     publishedAt: new Date(raw.time * 1000),
+    sector: "it",
   };
 };
 
@@ -72,6 +73,7 @@ async function findLatestThread(): Promise<number[]> {
 
 export const hnAdapter: SourceAdapter = {
   slug: "hn",
+  sector: "it",
   async *fetchPages(log) {
     const kids = await findLatestThread();
     for (let i = 0; i < kids.length; i += BATCH_SIZE) {

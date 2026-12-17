@@ -1,6 +1,6 @@
 import type pg from "pg";
 import { THRESHOLDS } from "@radar/shared";
-import type { EducationReport, StatsFilter } from "@radar/shared";
+import type { EducationReport, Sector, StatsFilter } from "@radar/shared";
 import { CERTIFICATION_CATALOG } from "./certifications.ts";
 import { buildFilters, isInsufficient } from "./filters.ts";
 
@@ -57,8 +57,8 @@ const COMBOS: readonly ComboDef[] = [
   { id: "curso-tf", type: "curso", title: "Curso certificado en Terraform / CI-CD", eduRe: "(certified|certificaci[oó]n|certification|m[aá]ster)", eduLabel: "curso certificado", cert: "HashiCorp Terraform Associate", rationale: "Infraestructura como código es un diferencial claro para pasar de junior a roles de DevOps." },
 ];
 
-export async function educationReport(db: pg.Pool, filter: StatsFilter): Promise<EducationReport> {
-  const { where, params } = buildFilters(filter);
+export async function educationReport(db: pg.Pool, filter: StatsFilter, sector: Sector): Promise<EducationReport> {
+  const { where, params } = buildFilters(filter, sector);
   const base = `(SELECT m.*, j.description FROM mv_classified_job m JOIN job j ON j.id = m.job_id) x`;
   const totalRes = await db.query<{ n: string }>(`SELECT count(*) AS n FROM ${base} WHERE ${where}`, params);
   const total = Number(totalRes.rows[0]?.n ?? 0);
@@ -117,14 +117,14 @@ export async function educationReport(db: pg.Pool, filter: StatsFilter): Promise
     tree,
     noMention: { jobs: none, share: share(none) },
     combos: combos.sort((a, b) => b.bothJobs - a.bothJobs),
-    keys: await careerKeys(db, filter),
+    keys: await careerKeys(db, filter, sector),
   };
 }
 
 /** Bases que aparecen como indispensables tanto en ofertas junior como senior: las que "avalan" tareas de más seniority. */
-async function careerKeys(db: pg.Pool, filter: StatsFilter): Promise<EducationReport["keys"]> {
+async function careerKeys(db: pg.Pool, filter: StatsFilter, sector: Sector): Promise<EducationReport["keys"]> {
   const shares = async (level: "junior" | "senior") => {
-    const { where, params } = buildFilters({ ...filter, seniority: level });
+    const { where, params } = buildFilters({ ...filter, seniority: level }, sector);
     const tot = Number((await db.query<{ n: string }>(`SELECT count(*) AS n FROM mv_classified_job WHERE ${where}`, params)).rows[0]?.n ?? 0);
     const rows = await db.query<{ id: number; name: string; type: "technology"; n: string }>(
       `SELECT competency_id AS id, competency_name AS name, competency_type AS type, count(*) FILTER (WHERE is_required) AS n

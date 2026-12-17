@@ -9,8 +9,9 @@ import {
   clearFailures, consumeSession, createSession, createUser, findUserByEmail, findUserById,
   recentFailures, recordFailure, revokeSession, updatePreferences,
 } from "./repository.ts";
-import { ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, newRefreshToken, signAccessToken, verifyAccessToken } from "./tokens.ts";
+import { ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, newRefreshToken, signAccessToken } from "./tokens.ts";
 import type { AccessClaims } from "./tokens.ts";
+import { readSession } from "./session.ts";
 
 const MAX_FAILURES = 5;
 const BCRYPT_ROUNDS = 12;
@@ -20,13 +21,6 @@ declare module "fastify" {
   interface FastifyRequest {
     auth: AccessClaims | null;
   }
-}
-
-/** Lee el token de la cookie (web) o del encabezado Authorization (móvil). */
-async function readAuth(request: FastifyRequest): Promise<AccessClaims | null> {
-  const header = request.headers.authorization;
-  const token = header?.startsWith("Bearer ") === true ? header.slice(7) : request.cookies["access_token"];
-  return token === undefined ? null : verifyAccessToken(token);
 }
 
 /** RNF-02: el servidor verifica la sesión y el rol en cada endpoint protegido. */
@@ -60,7 +54,7 @@ function invalid(details: string[]) {
 export function registerIdentityRoutes(app: FastifyInstance, db: pg.Pool): void {
   app.decorateRequest("auth", null);
   app.addHook("onRequest", async (request) => {
-    request.auth = await readAuth(request);
+    request.auth = readSession(request);
   });
 
   const authLimit = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };

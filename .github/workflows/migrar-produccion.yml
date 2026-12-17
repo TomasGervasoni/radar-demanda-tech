@@ -1,0 +1,30 @@
+# Migraciones de producción: se aplican a mano (o desde la Actions), nunca en cada push.
+#   - Crea el workflow y elegí "Run workflow", o
+#   - gh workflow run migrar-produccion.yml
+# Usa el secreto DATABASE_URL (Settings > Secrets and variables > Actions).
+# El pipeline diario NO aplica migraciones: este workflow es el paso deliberado.
+name: Migrar producción
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: migrar-produccion
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run db:migrate:prod

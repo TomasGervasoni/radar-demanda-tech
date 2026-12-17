@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { JobInputSchema } from "@radar/shared";
-import { parseRawJob, toJobInput } from "./getonboard.ts";
+import {
+  GETONBOARD_ADMIN_CATEGORIES,
+  getOnBoardAdapter,
+  getOnBoardAdminAdapter,
+  parseRawJob,
+  toJobInput,
+} from "./getonboard.ts";
 
 // Oferta inventada con la misma forma que devuelve la API (no se copian avisos reales).
 function rawJob(overrides: Record<string, unknown> = {}): unknown {
@@ -72,5 +78,26 @@ describe("Get on Board: toJobInput", () => {
 
   it("rechaza una oferta sin enlace público", () => {
     expect(parseRawJob({ id: "x", attributes: {}, links: {} })).toBeNull();
+  });
+});
+
+describe("adaptadores de Get on Board", () => {
+  it("mantiene Get on Board como fuente de IT", () => {
+    expect(getOnBoardAdapter.sector).toBe("it");
+    expect(getOnBoardAdapter.toJobInput(rawJob())).toEqual(expect.objectContaining({ sector: "it" }));
+  });
+
+  it("agrega un adaptador de Administración con las categorías administrativas", () => {
+    expect(getOnBoardAdminAdapter.sector).toBe("admin");
+    expect(GETONBOARD_ADMIN_CATEGORIES).toEqual([
+      "operations-management",
+      "hr",
+      "sales",
+      "digital-marketing",
+      "advertising-media",
+      "customer-support",
+      "education-coaching",
+    ]);
+    expect(getOnBoardAdminAdapter.toJobInput(rawJob())).toEqual(expect.objectContaining({ sector: "admin" }));
   });
 });

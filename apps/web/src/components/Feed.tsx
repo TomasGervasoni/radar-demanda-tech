@@ -23,7 +23,7 @@ const FILTERS: { value: TrackingStatus | null; label: string }[] = [
   { value: "discarded", label: "Descartadas" },
 ];
 
-export function Feed() {
+export function Feed({ profileHref = "/perfil" }: { profileHref?: string | undefined }) {
   const [filter, setFilter] = useState<TrackingStatus | null>(null);
   const [hideEnglishReq, setHideEnglishReq] = useState(false);
   const [feed, setFeed] = useState<FeedData | null>(null);
@@ -98,7 +98,7 @@ export function Feed() {
     return (
       <p className="rounded-md border border-gray-200 bg-white p-4 text-sm">
         Cargá tus competencias para ver ofertas compatibles.{" "}
-        <Link href="/perfil" className="font-medium text-emerald-800 underline">Ir a mi perfil</Link>
+        <Link href={profileHref} className="font-medium text-emerald-800 underline">Ir a mi perfil</Link>
       </p>
     );
   }
@@ -123,7 +123,7 @@ export function Feed() {
       {error !== null && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {feed.items.length === 0 && (
         <p className="text-sm text-gray-600">
-          Todavía no hay ofertas donde cumplas lo indispensable. Mirá en <Link href="/perfil" className="underline">tu plan</Link> qué conviene aprender.
+          Todavía no hay ofertas donde cumplas lo indispensable. Mirá en <Link href={profileHref} className="underline">tu plan</Link> qué conviene aprender.
         </p>
       )}
       {feed.items.filter((i) => !(hideEnglishReq && i.requiresEnglish)).map((item) => (

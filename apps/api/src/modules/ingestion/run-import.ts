@@ -4,12 +4,18 @@ import { importSource } from "./import-source.ts";
 import { fetchUsdRates, toMonthlyUsd } from "./exchange-rates.ts";
 import { countRecentRuns, jobsPendingUsd, saveExchangeRates, setSalaryUsd } from "./repository.ts";
 import type { SourceAdapter } from "./source-adapter.ts";
-import { getOnBoardAdapter } from "./sources/getonboard.ts";
+import { getOnBoardAdapter, getOnBoardAdminAdapter } from "./sources/getonboard.ts";
 import { himalayasAdapter } from "./sources/himalayas.ts";
 import { hnAdapter } from "./sources/hn.ts";
 import { remotiveAdapter } from "./sources/remotive.ts";
 
-const ADAPTERS: SourceAdapter[] = [getOnBoardAdapter, himalayasAdapter, remotiveAdapter, hnAdapter];
+const ADAPTERS: SourceAdapter[] = [
+  getOnBoardAdapter,
+  getOnBoardAdminAdapter,
+  himalayasAdapter,
+  remotiveAdapter,
+  hnAdapter,
+];
 
 // `npm run import` corre todas las fuentes, o solo las pedidas: `npm run import -- hn remotive`.
 // Cada fuente corre aparte: si una falla, las demás siguen (HU-01).

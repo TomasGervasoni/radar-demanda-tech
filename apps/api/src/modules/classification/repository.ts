@@ -1,5 +1,5 @@
 import type pg from "pg";
-import type { ClassifyResponse } from "@radar/shared";
+import type { ClassifyResponse, Sector } from "@radar/shared";
 import { profileIdBySlug, resolveCompetency } from "../catalog/repository.ts";
 
 /** Módulo de Clasificación: escribe requirement, requirement_option y los campos de IA de job. */
@@ -8,13 +8,14 @@ export interface PendingJob {
   id: number;
   title: string;
   description: string;
+  sector: Sector;
 }
 
 export async function pendingJobs(db: pg.Pool, limit: number): Promise<PendingJob[]> {
   const result = await db.query<PendingJob>(
     // Se intercalan las fuentes (la más nueva de cada una primero) para que la muestra no quede
     // dominada por una sola (y primero las de los últimos 90 días, que son las que cuentan): antes Himalayas, la que más publica, se llevaba el 80%.
-    `SELECT id, title, description FROM job
+    `SELECT id, title, description, sector FROM job
       WHERE classification_status = 'pending' AND is_active
       ORDER BY (published_at < now() - interval '90 days'), row_number() OVER (PARTITION BY source_id ORDER BY published_at DESC), published_at DESC
       LIMIT $1`,

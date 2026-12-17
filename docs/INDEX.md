@@ -8,7 +8,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `analytics.ts` Umbrales de las reglas de negocio (configurables). · `THRESHOLDS, StatsFilterSchema, StatsFilter, CompetencyRefSchema, ShareItemSchema, ShareItem, CertificationSuggestionSchema, CertificationSuggestion, …`
 - `applications.test.ts` 
 - `applications.ts` Postulaciones con cualquier IA, sin APIs ni credenciales: la app arma un prompt con las ofertas, el usuario lo · `ApplyStatusSchema, ApplyStatus, ApplyResultSchema, ApplyResult, ApplyResultsSchema, ApplyResults, ApplyOutcomeSchema, ApplyOutcome, …`
-- `classification.ts` Contrato entre el clasificador (Python) y la API (Node). · `PROFILES, ProfileSchema, Profile, CompetencyTypeSchema, CompetencyType, RequirementKindSchema, RequirementKind, RequirementSchema, …`
+- `classification.ts` Contrato entre el clasificador (Python) y la API (Node). · `PROFILES, ProfileSchema, Profile, ADMIN_PROFILES, AdminProfileSchema, AdminProfile, SectorProfileSchema, SectorProfile, …`
 - `cv.test.ts` 
 - `cv.ts` Importación del perfil desde el CV SIN darle nada sensible a la app: el usuario copia un prompt, lo pega · `CvImportInputSchema, CvImportInput, CvImportResultSchema, CvImportResult, CvJsonSchema, CvJson, buildCvPrompt, parseCvJson, …`
 - `index.ts` Punto de entrada del paquete compartido: todo lo que se exporta acá se puede
@@ -18,10 +18,12 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `plan-text.ts` Frase del plan de aprendizaje según el tipo de competencia: la experiencia no se "aprende" ni el portfolio se · `planPhrase`
 - `roles.test.ts` 
 - `roles.ts` Un rol (perfil) del mercado: qué conocimientos lo definen y qué certificaciones sirven para entrar. · `MarketRoleSchema, MarketRole, RolesReportSchema, RolesReport, RoleFitSchema, RoleFit, RoleFitReportSchema, RoleFitReport, …`
+- `sector.ts` Sectores aislados de la plataforma: IT y Administración. · `SectorSchema, Sector`
+- `sectors.ts` Roles que se analizan en cada sector. El panel público (IT) no cambia; el panel de · `SECTOR_PROFILES, ADMIN_ROLE_NAMES`
 - `status.ts` Estado del entorno de desarrollo y consumo de las IAs, para el panel de supervisión. · `StatusCheckSchema, StatusCheck, AiUsageSchema, AiUsage, StatusSchema, Status, DataAuditSchema, DataAudit`
 - `uncompared.test.ts` 
 - `uncompared.ts` El % de coincidencia solo compara palabras clave (tecnologías, habilidades, etc. indispensables). · `TITLE_ACCEPTS_STUDENTS, TITLE_OR_EQUIVALENT, TITLE_REQUIRED, detectTitle, detectUncompared, yearsRequired, userYears`
-- `user.ts` Sectores aislados de la plataforma. · `SectorSchema, Sector, CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, …`
+- `user.ts` Registro e inicio de sesión (HU-06). bcrypt usa como máximo 72 bytes. · `CredentialsSchema, Credentials, RoleSchema, PreferencesSchema, Preferences, MeSchema, Me, UserCompetencyInputSchema, …`
 
 ## apps/api/src
 
@@ -55,22 +57,25 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/classification/client.ts` Cliente HTTP del clasificador en Python. La respuesta se vuelve a validar con el · `classifyJob`
 - `modules/classification/enrich.test.ts` 
 - `modules/classification/enrich.ts` Enriquecimiento determinista de la clasificación. La IA local (7B) a veces copia frases enteras · `TechMatcher, buildMatcher, findMentions, loadMatchers, enrichJob`
-- `modules/classification/export-dataset.ts` `npm run ml:export`: vuelca las ofertas ya clasificadas a data/ml/dataset.jsonl (una por línea) para entrenar
+- `modules/classification/export-dataset.ts` `npm run ml:export`: vuelca las ofertas de IT ya clasificadas a data/ml/dataset.jsonl (una por línea) para
 - `modules/classification/light.test.ts` 
-- `modules/classification/light.ts` Clasificación liviana, sin LLM: el rol lo decide el modelo de ML propio y las tecnologías salen de buscar en el · `REQUIRED_HEADER, NICE_HEADER, Kind, kindForMention, LightResult, techKinds, saveLight`
+- `modules/classification/light.ts` Clasificación liviana, sin LLM: el rol lo decide el modelo de ML propio y las tecnologías salen de buscar en el · `REQUIRED_HEADER, NICE_HEADER, Kind, kindForMention, LightResult, adminProfileFor, techKinds, saveLight`
 - `modules/classification/refine.test.ts` 
 - `modules/classification/refine.ts` Detecta menciones de inglés que expresan nivel o capacidad requerida. · `RequirementKind, detectEnglish, findAlternatives, refineKind`
+- `modules/classification/repository.test.ts` 
 - `modules/classification/repository.ts` Módulo de Clasificación: escribe requirement, requirement_option y los campos de IA de job. · `PendingJob, pendingJobs, countPending, saveClassification, markNeedsReview, applyTitleRoleRules`
-- `modules/classification/run-classify-light.ts` `npm run classify:light`: clasifica TODAS las ofertas pendientes sin LLM (modelo de ML + catálogo por texto).
+- `modules/classification/run-classify-light.ts` `npm run classify:light`: clasifica TODAS las ofertas pendientes sin LLM.
 - `modules/classification/run-classify.ts` `npm run classify [-- cantidad]`: clasifica ofertas pendientes con el servicio en Python.
 - `modules/classification/run-enrich.ts` `npm run enrich`: aplica el enriquecimiento a todas las ofertas ya clasificadas (se puede repetir sin duplicar).
 - `modules/classification/run-refine.ts` Las competencias que aprobó la migración 0017 por frecuencia incluyen nombres genéricos ("Cloud", "Security", "Web"):
 - `modules/identity/make-admin.ts` Uso: npm run make-admin -- email@ejemplo.com. Da rol de admin a una cuenta existente.
 - `modules/identity/repository.ts` Módulo de Identidad: dueño de app_user, session y login_attempt. · `createUser, findUserByEmail, findUserById, updatePreferences, recentFailures, recordFailure, clearFailures, createSession, …`
-- `modules/identity/routes.test.ts`
-- `modules/identity/routes.ts` Lee el token de la cookie (web) o del encabezado Authorization (móvil). · `requireUser, registerIdentityRoutes`
+- `modules/identity/routes.test.ts` 
+- `modules/identity/routes.ts` RNF-02: el servidor verifica la sesión y el rol en cada endpoint protegido. · `requireUser, registerIdentityRoutes`
 - `modules/identity/seed-profile.ts` Uso: npm run seed-profile -- email@ejemplo.com
-- `modules/identity/tokens.ts` Tokens de sesión (RNF-01): · `ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, AccessClaims, signAccessToken, verifyAccessToken, newRefreshToken, hashToken`
+- `modules/identity/session.ts` Sesión validada de un pedido: sale del token de la cookie (web) o del encabezado · `readSession, requestSector`
+- `modules/identity/tokens.test.ts` Firma a mano un JWT HS256 para probar algoritmo y vencimiento con una firma válida.
+- `modules/identity/tokens.ts` Tokens de sesión (RNF-01): · `ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, AccessClaims, signAccessToken, verifyAccessToken, verifyAccessTokenSync, newRefreshToken, hashToken`
 - `modules/ingestion/exchange-rates.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
 - `modules/ingestion/exchange-rates.ts` Cotizaciones de ExchangeRate-API (gratis, requiere atribución, no se redistribuyen). · `EXCHANGE_RATE_API, RatesResponseSchema, fetchUsdRates, HOURS_PER_MONTH, toMonthlyUsd`
 - `modules/ingestion/html.ts` Convierte HTML simple de una oferta a texto plano legible (sin etiquetas). · `htmlToText`
@@ -78,11 +83,12 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/ingestion/import-source.ts` Importa una fuente y registra la ejecución (RF-01, RF-02). · `importSource`
 - `modules/ingestion/non-it-filter.test.ts` 
 - `modules/ingestion/non-it-filter.ts` Descarta por título las ofertas que claramente no son de IT (ventas, marketing, RR. HH., · `looksNonIt`
+- `modules/ingestion/repository.test.ts` 
 - `modules/ingestion/repository.ts` Acceso a las tablas del módulo de Ingesta: source, import_run y job. · `getSourceId, startImportRun, RunCounts, finishImportRun, upsertJob, closeUnseenJobs, ListJobsParams, listJobs, …`
 - `modules/ingestion/run-import.ts` `npm run import` corre todas las fuentes, o solo las pedidas: `npm run import -- hn remotive`.
 - `modules/ingestion/source-adapter.ts` Contrato que cumple cada fuente. El importador genérico no conoce ninguna API: · `USER_AGENT, sleep, fetchJson, SourceAdapter`
 - `modules/ingestion/sources/getonboard.test.ts` Oferta inventada con la misma forma que devuelve la API (no se copian avisos reales).
-- `modules/ingestion/sources/getonboard.ts` Importador de Get on Board (https://www.getonbrd.com/api/v0). · `GETONBOARD_API, GETONBOARD_CATEGORIES, GetOnBoardRawJob, GetOnBoardPageSchema, parseRawJob, toJobInput, pageUrl, getOnBoardAdapter`
+- `modules/ingestion/sources/getonboard.ts` Importador de Get on Board (https://www.getonbrd.com/api/v0). · `GETONBOARD_API, GETONBOARD_CATEGORIES, GETONBOARD_ADMIN_CATEGORIES, GetOnBoardRawJob, GetOnBoardPageSchema, parseRawJob, toJobInput, pageUrl, …`
 - `modules/ingestion/sources/himalayas.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados y corregidos por Claude.
 - `modules/ingestion/sources/himalayas.ts` Importador de Himalayas (https://himalayas.app/jobs/api). · `HIMALAYAS_API, HimalayasPageSchema, parseRawJob, toJobInput, pageUrl, himalayasAdapter`
 - `modules/ingestion/sources/hn.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados y corregidos por Claude.
@@ -91,9 +97,11 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `modules/ingestion/sources/remotive.ts` Importador de Remotive (https://remotive.com/api/remote-jobs). · `REMOTIVE_API, RemotiveResponseSchema, parseRawJob, toJobInput, remotiveAdapter`
 - `modules/recommendation/progress.test.ts` Borrador de Ollama corregido: faltaban campos de los tipos y las expectativas no seguían la regla.
 - `modules/recommendation/progress.ts` RN-20 / RN-21: compara el Perfil comodín con lo que el usuario ya tiene. · `buildProgress`
+- `modules/recommendation/repository.test.ts` 
 - `modules/recommendation/repository.ts` Módulo de Recomendación: dueño de user_competency. Lee requisitos y catálogo por SQL de solo lectura. · `listUserCompetencies, replaceUserCompetencies, approvedNames, addUserCompetenciesByName, searchCompetencies, compatibleJobsByRole, feed, unlocks, …`
 - `modules/recommendation/role-fit.test.ts` 
 - `modules/recommendation/role-fit.ts` Encaje de una persona con un rol: de lo que define al rol (sus tecnologías y habilidades más · `scoreRoleFit, rankRoleFits`
+- `modules/recommendation/routes.test.ts` 
 - `modules/recommendation/routes.ts` Ofertas reales de cada rol que el usuario ya cumple al 100%: si hay alguna, está listo para postularse a ese rol. · `registerRecommendationRoutes`
 - `modules/status/cli.ts` 
 - `modules/status/collect.test.ts` 
@@ -105,6 +113,11 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `app/admin/datos/page.tsx` `metadata`
 - `app/admin/estado/page.tsx` `metadata`
 - `app/admin/page.tsx` `metadata`
+- `app/administracion/ofertas/page.tsx` Feed privado del sector Administración. · `metadata`
+- `app/administracion/page.tsx` Dashboard privado del sector Administración. · `metadata`
+- `app/administracion/perfil/page.tsx` Perfil privado del sector Administración. · `metadata`
+- `app/administracion/ranking/page.tsx` Ranking privado con los perfiles del sector Administración. · `metadata`
+- `app/administracion/roles/page.tsx` Roles privados del sector Administración. · `metadata`
 - `app/cuenta/page.tsx` `metadata`
 - `app/layout.tsx` SEO (RNF-10): título y descripción en cada página, renderizada en el servidor. · `metadata`
 - `app/ofertas/page.tsx` `metadata`
@@ -137,15 +150,16 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `components/ReviewJobs.tsx` HU-03: el admin corrige los requisitos que la IA extrajo de una oferta. · `ReviewJobs`
 - `components/RoleFitPanel.tsx` "Recomendado para vos": en qué roles encajan mejor las competencias cargadas. · `RoleFitPanel`
 - `components/SectionHeader.tsx` Encabezado común para secciones de contenido analítico. · `SectionHeader`
+- `components/SectorSessionNotice.tsx` Aviso para una visita sin sesión válida al panel de Administración. · `MissingSectorSessionNotice, ItSectorSessionNotice`
 - `components/ShareBar.tsx` Barra proporcional para una cantidad o participación real de ofertas. · `ShareBar`
 - `components/SkeletonList.tsx` `SkeletonList`
 - `components/StatusPanel.tsx` `StatusPanel`
 - `components/UserNav.tsx` Navegación pública y privada; la sesión se vuelve a consultar al cambiar de página. · `UserNav`
 - `components/WildcardTop.tsx` Una sección del Perfil comodín con su propio top. Con sesión marca lo que ya tenés y resalta lo que falta. · `TypeSection, TopRequirements, TopRoles`
-- `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation, getRoles`
+- `lib/api.ts` Acceso a la API desde el servidor de Next. Cada respuesta se valida con el esquema · `ApiError, getWildcardProfile, getRanking, getDataStatus, getEducation, getRoles, getSessionUser, getSectorWildcardProfile, …`
 - `lib/client.ts` Llamadas a la API desde el navegador. Van a /api/*, que Next reescribe hacia la API · `ApiError, AuthResponseSchema, OkSchema, apiFetch`
 - `lib/filters.test.ts` Tests generados por Ollama (qwen2.5-coder:7b), revisados por Claude.
-- `lib/filters.ts` Nombres en español para mostrar (heurística 2: el lenguaje del usuario). · `PROFILE_LABELS, PROFILE_OPTIONS, parseFilters`
+- `lib/filters.ts` Nombres en español para mostrar (heurística 2: el lenguaje del usuario). · `PROFILE_LABELS, PROFILE_OPTIONS, ADMIN_PROFILE_OPTIONS, parseFilters`
 - `lib/hints.ts` Frase corta con las tecnologías para empezar. · `specializeHint`
 
 ## apps/mobile/src
@@ -201,6 +215,7 @@ Generado con `node scripts/index-codigo.mjs`. Leé esto antes de abrir archivos.
 - `0016_rol_fde_y_llms.sql` Crea el rol FDE y las competencias aprobadas de IA generativa.
 - `0017_aprobar_competencias_frecuentes.sql` Aprueba competencias frecuentes y de nombre limpio para que mv_job_competency las incluya; hoy se pierde el 89% de los requisitos (13.623 de 15.245) porque apuntan a competencias sin aprobar.
 - `0018_add_sector.sql` Sectores aislados: IT y Administración.
+- `0019_sectores_admin.sql` Aislamiento por sector (IT / Administración) del catálogo y de las vistas de analítica.
 
 ## scripts
 

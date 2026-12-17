@@ -1,4 +1,5 @@
 import type pg from "pg";
+import type { Sector } from "@radar/shared";
 
 /**
  * Enriquecimiento determinista de la clasificación. La IA local (7B) a veces copia frases enteras
@@ -26,11 +27,13 @@ export function findMentions(text: string, matchers: readonly TechMatcher[]): Te
   return matchers.filter((m) => m.re.test(text));
 }
 
-export async function loadMatchers(db: pg.Pool): Promise<TechMatcher[]> {
+export async function loadMatchers(db: pg.Pool, sector: Sector = "it"): Promise<TechMatcher[]> {
   const rows = await db.query<{ id: number; name: string; aliases: string[] }>(
     `SELECT c.id, c.name, coalesce(array_agg(a.alias) FILTER (WHERE a.alias IS NOT NULL), '{}') AS aliases
        FROM competency c LEFT JOIN competency_alias a ON a.competency_id = c.id
-      WHERE c.is_approved AND c.type = 'technology' GROUP BY c.id`,
+      WHERE c.is_approved AND c.type = 'technology' AND c.sector IN ($1, 'both')
+      GROUP BY c.id`,
+    [sector],
   );
   return rows.rows.flatMap((r) => {
     const m = buildMatcher(r.id, r.name, r.aliases);

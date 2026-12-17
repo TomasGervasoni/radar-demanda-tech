@@ -1,5 +1,5 @@
 import type pg from "pg";
-import type { JobInput, JobListItem, SourceSlug } from "@radar/shared";
+import type { JobInput, JobListItem, Sector, SourceSlug } from "@radar/shared";
 
 /** Acceso a las tablas del módulo de Ingesta: source, import_run y job. */
 
@@ -50,8 +50,8 @@ export async function upsertJob(db: pg.Pool, sourceId: number, job: JobInput): P
   const result = await db.query<{ inserted: boolean }>(
     `INSERT INTO job (source_id, external_id, title, description, original_url, company, countries,
                       work_mode, job_type, seniority, salary_min, salary_max, currency, salary_period,
-                      published_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+                      published_at, sector)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
      ON CONFLICT (source_id, external_id) DO UPDATE SET
        title = EXCLUDED.title, description = EXCLUDED.description,
        original_url = EXCLUDED.original_url, company = EXCLUDED.company,
@@ -69,17 +69,22 @@ export async function upsertJob(db: pg.Pool, sourceId: number, job: JobInput): P
     [
       sourceId, job.externalId, job.title, job.description, job.originalUrl, job.company,
       job.countries, job.workMode, job.jobType, job.seniority, job.salaryMin, job.salaryMax,
-      job.currency, job.salaryPeriod, job.publishedAt,
+      job.currency, job.salaryPeriod, job.publishedAt, job.sector,
     ],
   );
   return result.rows[0]?.inserted === true ? "new" : "updated";
 }
 
-/** RN-16: las ofertas que no aparecieron en una corrida completa quedan cerradas. */
-export async function closeUnseenJobs(db: pg.Pool, sourceId: number, runStartedAt: Date): Promise<number> {
+/** RN-16: las ofertas que no aparecieron en una corrida completa del mismo sector quedan cerradas. */
+export async function closeUnseenJobs(
+  db: pg.Pool,
+  sourceId: number,
+  runStartedAt: Date,
+  sector: Sector,
+): Promise<number> {
   const result = await db.query(
-    "UPDATE job SET is_active = FALSE, updated_at = now() WHERE source_id = $1 AND is_active AND last_seen_at < $2",
-    [sourceId, runStartedAt],
+    "UPDATE job SET is_active = FALSE, updated_at = now() WHERE source_id = $1 AND is_active AND last_seen_at < $2 AND sector = $3",
+    [sourceId, runStartedAt, sector],
   );
   return result.rowCount ?? 0;
 }
@@ -89,20 +94,27 @@ export interface ListJobsParams {
   offset: number;
 }
 
-/** Ofertas vigentes, de la más nueva a la más vieja, con su fuente (RN-18). */
-export async function listJobs(db: pg.Pool, params: ListJobsParams): Promise<{ total: number; items: JobListItem[] }> {
+/** Ofertas vigentes de un sector, de la más nueva a la más vieja, con su fuente (RN-18). */
+export async function listJobs(
+  db: pg.Pool,
+  params: ListJobsParams,
+  sector: Sector,
+): Promise<{ total: number; items: JobListItem[] }> {
   const [rows, total] = await Promise.all([
     db.query<JobRow>(
       `SELECT j.id, j.title, j.company, s.slug AS source_slug, s.name AS source_name, j.original_url,
               j.countries, j.work_mode, j.job_type, j.seniority, j.salary_min, j.salary_max,
               j.currency, j.salary_period, j.published_at
          FROM job j JOIN source s ON s.id = j.source_id
-        WHERE j.is_active
+        WHERE j.is_active AND j.sector = $3
         ORDER BY j.published_at DESC, j.id DESC
         LIMIT $1 OFFSET $2`,
-      [params.limit, params.offset],
+      [params.limit, params.offset, sector],
     ),
-    db.query<{ total: string }>("SELECT count(*) AS total FROM job WHERE is_active"),
+    db.query<{ total: string }>(
+      "SELECT count(*) AS total FROM job j WHERE j.is_active AND j.sector = $1",
+      [sector],
+    ),
   ]);
   return { total: Number(total.rows[0]?.total ?? 0), items: rows.rows.map(toListItem) };
 }

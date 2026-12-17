@@ -1,10 +1,10 @@
-import type { StatsFilter } from "@radar/shared";
+import type { Sector, StatsFilter } from "@radar/shared";
 
 /**
  * Arma el WHERE parametrizado para las vistas de analítica. Función pura: se testea sin base.
  * Los valores nunca se pegan al SQL: van en `params` ($1, $2...).
  */
-export function buildFilters(filter: StatsFilter, firstParam = 1): { where: string; params: unknown[] } {
+export function buildFilters(filter: StatsFilter, sector: Sector, firstParam = 1): { where: string; params: unknown[] } {
   const clauses: string[] = [];
   const params: unknown[] = [];
   const next = (value: unknown): string => {
@@ -12,6 +12,8 @@ export function buildFilters(filter: StatsFilter, firstParam = 1): { where: stri
     return `$${firstParam + params.length - 1}`;
   };
 
+  // El sector siempre lo decide la sesión validada en el servidor, nunca el cliente.
+  clauses.push(`sector = ${next(sector)}`);
   clauses.push(`published_at >= now() - make_interval(days => ${next(filter.days)})`);
   if (filter.profile !== undefined) clauses.push(`profile = ${next(filter.profile)}`);
   if (filter.jobType !== undefined) clauses.push(`job_type = ${next(filter.jobType)}`);

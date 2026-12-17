@@ -23,6 +23,14 @@ const PRIVATE_ITEMS: NavItem[] = [
   { href: "/perfil", label: "Mi perfil" },
 ];
 
+const ADMIN_SECTOR_ITEMS: NavItem[] = [
+  { href: "/administracion", label: "Panel Administración" },
+  { href: "/administracion/ranking", label: "Ranking Administración" },
+  { href: "/administracion/roles", label: "Roles Administración" },
+  { href: "/administracion/ofertas", label: "Mis ofertas" },
+  { href: "/administracion/perfil", label: "Mi perfil" },
+];
+
 const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin", label: "Admin" },
   { href: "/admin/estado", label: "Estado" },
@@ -74,15 +82,25 @@ export function UserNav() {
       router.refresh();
     });
 
-  const privateItems = user === null || user === undefined
-    ? []
-    : [...PRIVATE_ITEMS, ...(user.role === "admin" ? ADMIN_ITEMS : [])];
+  const signedIn = user !== null && user !== undefined;
 
   return (
     <>
       <nav aria-label="Principal" className="ml-auto hidden items-center gap-1 md:flex">
         <NavLinks items={PUBLIC_ITEMS} pathname={pathname} />
-        {user !== null && <NavLinks items={privateItems} pathname={pathname} />}
+        {signedIn && user.sector === "it" && <NavLinks items={PRIVATE_ITEMS} pathname={pathname} />}
+        {signedIn && user.sector === "admin" && (
+          <>
+            <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
+            <NavLinks items={ADMIN_SECTOR_ITEMS} pathname={pathname} />
+          </>
+        )}
+        {signedIn && user.role === "admin" && (
+          <>
+            <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
+            <NavLinks items={ADMIN_ITEMS} pathname={pathname} />
+          </>
+        )}
         <span className="mx-2 h-5 w-px bg-line" aria-hidden="true" />
         {user === undefined ? (
           <span aria-hidden className="h-8 w-24 animate-pulse rounded-control bg-elevated" />
@@ -122,7 +140,19 @@ export function UserNav() {
         <nav id="mobile-navigation" aria-label="Navegación móvil" className="mt-3 basis-full rounded-card border border-line bg-surface p-3 shadow-elevated md:hidden">
           <div className="space-y-1">
             <NavLinks items={PUBLIC_ITEMS} pathname={pathname} mobile />
-            {user !== null && <NavLinks items={privateItems} pathname={pathname} mobile />}
+            {signedIn && user.sector === "it" && <NavLinks items={PRIVATE_ITEMS} pathname={pathname} mobile />}
+            {signedIn && user.sector === "admin" && (
+              <>
+                <span className="my-2 block h-px bg-line" aria-hidden="true" />
+                <NavLinks items={ADMIN_SECTOR_ITEMS} pathname={pathname} mobile />
+              </>
+            )}
+            {signedIn && user.role === "admin" && (
+              <>
+                <span className="my-2 block h-px bg-line" aria-hidden="true" />
+                <NavLinks items={ADMIN_ITEMS} pathname={pathname} mobile />
+              </>
+            )}
           </div>
           <div className="mt-3 border-t border-line pt-3">
             {user === undefined ? (

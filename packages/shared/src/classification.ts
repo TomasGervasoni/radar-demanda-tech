@@ -13,6 +13,20 @@ export const PROFILES = [
 export const ProfileSchema = z.enum(PROFILES);
 export type Profile = z.infer<typeof ProfileSchema>;
 
+/**
+ * Perfiles del sector Administración: los puestos administrativos y de negocio.
+ * Son un catálogo aparte del de IT: cada sector tiene sus propios roles.
+ */
+export const ADMIN_PROFILES = [
+  "administracion", "contabilidad", "finanzas", "rrhh", "operaciones", "ventas",
+] as const;
+export const AdminProfileSchema = z.enum(ADMIN_PROFILES);
+export type AdminProfile = z.infer<typeof AdminProfileSchema>;
+
+/** Perfil de cualquier sector (IT o Administración). */
+export const SectorProfileSchema = z.union([ProfileSchema, AdminProfileSchema]);
+export type SectorProfile = z.infer<typeof SectorProfileSchema>;
+
 /** Los cuatro tipos de competencia (RN-23). */
 export const CompetencyTypeSchema = z.enum(["technology", "soft_skill", "certification", "evidence"]);
 export type CompetencyType = z.infer<typeof CompetencyTypeSchema>;

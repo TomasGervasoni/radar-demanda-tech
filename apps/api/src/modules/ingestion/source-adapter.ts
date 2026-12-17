@@ -1,4 +1,4 @@
-import type { JobInput, SourceSlug } from "@radar/shared";
+import type { JobInput, Sector, SourceSlug } from "@radar/shared";
 
 export const USER_AGENT = "RadarDemandaTech/0.1 (proyecto de portfolio)";
 
@@ -16,8 +16,10 @@ export async function fetchJson(url: string): Promise<unknown> {
  */
 export interface SourceAdapter {
   slug: SourceSlug;
+  /** Sector laboral de todas las ofertas que trae esta fuente. */
+  sector: Sector;
   /** Entrega las ofertas crudas de a páginas, respetando los límites de la fuente. */
   fetchPages(log: (msg: string) => void): AsyncGenerator<unknown[]>;
-  /** Convierte una oferta cruda a nuestra forma; null si no es válida o no es tech. */
+  /** Convierte una oferta cruda a nuestra forma; null si no es válida o no corresponde a la fuente. */
   toJobInput(raw: unknown): JobInput | null;
 }

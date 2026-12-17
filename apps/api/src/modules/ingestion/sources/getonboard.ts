@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { JobInput, Seniority, WorkMode } from "@radar/shared";
+import type { JobInput, Sector, Seniority, WorkMode } from "@radar/shared";
 import { htmlToText } from "../html.ts";
 import { fetchJson, sleep } from "../source-adapter.ts";
 import type { SourceAdapter } from "../source-adapter.ts";
@@ -19,6 +19,17 @@ export const GETONBOARD_CATEGORIES = [
   "mobile-developer",
   "cybersecurity",
   "technical-support",
+] as const;
+
+/** Categorías administrativas de Get on Board. */
+export const GETONBOARD_ADMIN_CATEGORIES = [
+  "operations-management",
+  "hr",
+  "sales",
+  "digital-marketing",
+  "advertising-media",
+  "customer-support",
+  "education-coaching",
 ] as const;
 
 const RelationSchema = z.object({ data: z.object({ id: z.coerce.string() }).nullable() });
@@ -83,7 +94,7 @@ export function parseRawJob(raw: unknown): GetOnBoardRawJob | null {
 }
 
 /** Convierte una oferta de Get on Board a nuestra forma normalizada. */
-export function toJobInput(raw: GetOnBoardRawJob): JobInput {
+export function toJobInput(raw: GetOnBoardRawJob, sector: Sector = "it"): JobInput {
   const a = raw.attributes;
   const sections = [a.description, a.functions, a.desirable ? `Deseables:\n${a.desirable}` : null]
     .filter((s): s is string => typeof s === "string" && s.trim() !== "")
@@ -108,6 +119,7 @@ export function toJobInput(raw: GetOnBoardRawJob): JobInput {
     currency: hasSalary ? "USD" : null,
     salaryPeriod: hasSalary ? "month" : null,
     publishedAt: new Date(a.published_at * 1000),
+    sector,
   };
 }
 
@@ -116,25 +128,33 @@ export function pageUrl(category: string, page: number): string {
   return `${GETONBOARD_API}/categories/${category}/jobs?per_page=100&page=${page}&expand=${expand}`;
 }
 
-/** Adaptador de Get on Board para el importador genérico. */
-export const getOnBoardAdapter: SourceAdapter = {
-  slug: "getonboard",
-  async *fetchPages(log) {
-    for (const category of GETONBOARD_CATEGORIES) {
-      let page = 1;
-      let totalPages = 1;
-      do {
-        const body = GetOnBoardPageSchema.parse(await fetchJson(pageUrl(category, page)));
-        totalPages = body.meta.total_pages;
-        log(`  getonboard: ${category} ${page}/${totalPages}`);
-        yield body.data;
-        page++;
-        await sleep(500);
-      } while (page <= totalPages);
-    }
-  },
-  toJobInput(raw) {
-    const parsed = parseRawJob(raw);
-    return parsed === null ? null : toJobInput(parsed);
-  },
-};
+function createGetOnBoardAdapter(categories: readonly string[], sector: Sector): SourceAdapter {
+  return {
+    slug: "getonboard",
+    sector,
+    async *fetchPages(log) {
+      for (const category of categories) {
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const body = GetOnBoardPageSchema.parse(await fetchJson(pageUrl(category, page)));
+          totalPages = body.meta.total_pages;
+          log(`  getonboard ${sector}: ${category} ${page}/${totalPages}`);
+          yield body.data;
+          page++;
+          await sleep(500);
+        } while (page <= totalPages);
+      }
+    },
+    toJobInput(raw) {
+      const parsed = parseRawJob(raw);
+      return parsed === null ? null : toJobInput(parsed, sector);
+    },
+  };
+}
+
+/** Adaptador de Get on Board para el sector IT. */
+export const getOnBoardAdapter = createGetOnBoardAdapter(GETONBOARD_CATEGORIES, "it");
+
+/** Adaptador de Get on Board para Administración: no usa el filtro que descarta roles no técnicos. */
+export const getOnBoardAdminAdapter = createGetOnBoardAdapter(GETONBOARD_ADMIN_CATEGORIES, "admin");

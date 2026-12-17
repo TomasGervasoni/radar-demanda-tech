@@ -19,12 +19,12 @@ if (corsOrigins.includes("*")) {
 }
 
 const app = buildApp({
-  listJobs: (params) => listJobs(pool, params),
-  wildcardProfile: (filter) => wildcardProfile(pool, filter),
-  education: (filter) => educationReport(pool, filter),
-  ranking: (filter, limit) => ranking(pool, filter, limit),
-  trend: (id, filter) => trend(pool, id, filter),
-  dataStatus: () => dataStatus(pool),
+  listJobs: (params, sector) => listJobs(pool, params, sector),
+  wildcardProfile: (filter, sector) => wildcardProfile(pool, filter, sector),
+  education: (filter, sector) => educationReport(pool, filter, sector),
+  ranking: (filter, limit, sector) => ranking(pool, filter, limit, sector),
+  trend: (id, filter, sector) => trend(pool, id, filter, sector),
+  dataStatus: (sector) => dataStatus(pool, sector),
 }, { corsOrigins });
 // Cookies para la sesión web y límite de intentos solo en las rutas que lo piden (global: false).
 await app.register(cookie);

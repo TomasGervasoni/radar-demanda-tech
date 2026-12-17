@@ -1,4 +1,4 @@
-import { PROFILES, StatsFilterSchema } from "@radar/shared";
+import { ADMIN_PROFILES, ADMIN_ROLE_NAMES, PROFILES, StatsFilterSchema } from "@radar/shared";
 import type { Profile, StatsFilter } from "@radar/shared";
 
 /** Nombres en español para mostrar (heurística 2: el lenguaje del usuario). */
@@ -17,6 +17,12 @@ export const PROFILE_LABELS: Readonly<Record<Profile, string>> = {
 };
 
 export const PROFILE_OPTIONS = PROFILES.map((value) => ({ value, label: PROFILE_LABELS[value] }));
+
+/** Perfiles del sector Administración, con los nombres del catálogo compartido. */
+export const ADMIN_PROFILE_OPTIONS = ADMIN_PROFILES.map((value) => ({
+  value,
+  label: ADMIN_ROLE_NAMES[value] ?? value,
+}));
 
 /** Lee los filtros de la URL; lo inválido se ignora en vez de romper la página. */
 export function parseFilters(searchParams: Record<string, string | string[] | undefined>): StatsFilter {
