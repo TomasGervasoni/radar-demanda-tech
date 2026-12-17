@@ -2,14 +2,14 @@
 
 :root {
   color-scheme: dark;
-  --background: #090b10;
-  --surface: #10141b;
-  --surface-elevated: #171c25;
-  --line: #252c38;
-  --line-strong: #3a4555;
+  --background: #090808;
+  --surface: #11100f;
+  --surface-elevated: #1a1816;
+  --line: #302c28;
+  --line-strong: #49423b;
   --foreground: #f3f6fa;
-  --secondary: #b3bdcc;
-  --muted: #8490a2;
+  --secondary: #c2bbb2;
+  --muted: #948b82;
   --accent: #34d399;
   --accent-hover: #6ee7b7;
   --on-accent: #052e21;
@@ -97,7 +97,8 @@ select:disabled {
 }
 
 .bg-gray-50,
-.bg-gray-100 {
+.bg-gray-100,
+.bg-gray-200 {
   background-color: var(--surface-elevated);
 }
 
